@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Logic Lights</title>
+<meta name="theme-color" content="#2c1a38">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Code Tree">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<link rel="stylesheet" href="kit.css">
+<style>
+:root{--bar:#2c1a38;--stage:#4a2c5e}
+#stage{overflow:hidden}#board{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#board text{font-weight:800;text-anchor:middle}
+#cases{display:grid;grid-auto-flow:column;gap:3px 5px;font-size:15px;align-items:center}
+#cases b{padding-right:6px;font-weight:700;white-space:nowrap}
+#cases button{display:grid;gap:3px;border-radius:9px;padding:3px;border:2px solid transparent}
+#cases button.now{border-color:#4a2c5e}
+#cases i{font-style:normal;font-weight:800;width:32px;height:24px;border-radius:6px;display:grid;place-items:center;background:#d3cbdb}
+#cases i.y{background:#ffd23c}#cases i.g{border:2px solid #4a2c5e}
+#cases .hd{display:grid;gap:3px;padding:5px 0}#cases .hd span{height:24px;display:grid;align-items:center;white-space:nowrap}
+#pal{display:flex;gap:8px;flex-wrap:wrap;flex:1;justify-content:center}
+#pal button{background:#fff;border-radius:12px;padding:5px 10px;touch-action:none;display:grid;justify-items:center;font-size:14px}
+#pal svg{width:62px;height:38px}
+#acts{display:flex;gap:8px;margin-left:auto}
+@media(max-width:700px){#cases i{width:28px;height:21px}#cases .hd span{height:21px}#cases{font-size:14px;gap:2px}#pal svg{width:50px;height:30px}#acts,#pal{width:100%}#acts #go{flex:1}}
+@media(max-height:520px){#cases i{height:15px;font-size:12px;width:26px}#cases .hd span{height:15px;font-size:12px}#pal svg{height:28px}}
+</style>
+</head>
+<body>
+<div id="app">
+<header><a class="ic" id="home" href="./"></a><button class="ic" id="map"></button><h1 id="ttl"></h1><button class="ic" id="snd"></button><button class="ic" id="par"></button></header>
+<div id="say"><p id="msg" aria-live="polite"></p><button id="hint" hidden>Hint</button></div>
+<div id="stage"><svg id="board" role="img" aria-label="Circuit board"></svg></div>
+<div id="bar"><div id="cases"></div><div id="pal"></div><div id="acts"><button class="big" id="go"></button><button class="big" id="reset" aria-label="Reset"></button><button class="big" id="undo" aria-label="Undo"></button></div></div>
+</div>
+<div class="ov" id="ov" hidden><div class="card" id="card" role="dialog" aria-modal="true" tabindex="-1"></div></div>
+<script src="kit.js"></script>
+<script>
+{
+// want: one rule per lamp. par: gates in the shortest circuit I know. sol: that circuit, as [gate, input, input] with # for earlier gates; out: what feeds each lamp.
+const LEVELS=[
+ {name:'Safe door',n:2,use:'and',want:[(a,b)=>a&&b],sol:[['and','A','B']],goal:'The lamp may only light when both switches are on. Tap a gate, then drag from dot to dot to connect wires.',hint:'Connect A and B to the two left dots of the AND gate. Connect its right dot to the lamp.',fact:'AND is on only when both inputs are on. A microwave uses it: door closed AND start pressed.'},
+ {name:'Two doorbells',n:2,use:'and or',want:[(a,b)=>a||b],sol:[['or','A','B']],goal:'Front door or back door: either button should ring. Which gate does that?',hint:'Try the OR gate and tap the switches to see what it does.',fact:'OR is on when at least one input is on.'},
+ {name:'Night light',n:1,use:'not',want:[a=>!a],sol:[['not','A']],goal:'Switch A is a daylight sensor. The lamp should be on when A is off.',hint:'NOT turns on into off, and off into on.',fact:'Street lamps work like this: NOT daylight.'},
+ {name:'Secret trick',n:2,use:'and or not',want:[(a,b)=>a&&!b],sol:[['not','B'],['and','A','#0']],goal:'On only when A is on and B is off. Now you need two gates.',hint:'Send B through a NOT first. Then join it with A in an AND.',fact:'You can read it as A AND NOT B, just like a sentence.'},
+ {name:'Never both',n:2,use:'and or not',want:[(a,b)=>!(a&&b)],sol:[['and','A','B'],['not','#0']],goal:'On all the time, except when both switches are on.',hint:'First find a gate that notices "both on". Then flip its answer.',fact:'AND followed by NOT is called NAND. You can build a whole computer from NAND gates alone.'},
+ {name:'Three keys',n:3,use:'and or',want:[(a,b,c)=>a&&b&&c],sol:[['and','A','B'],['and','#0','C']],goal:'A treasure chest with three keys. All three must be on, but a gate only has two inputs.',hint:'Join A and B first. Then join that answer with C.',fact:'The answer of one gate can be the question of the next.'},
+ {name:'Burglar alarm',n:3,use:'and or not',want:[(a,b,c)=>(a||b)&&c],sol:[['or','A','B'],['and','#0','C']],goal:'A is the door, B is the window, C arms the alarm. Ring if the door or the window opens while it is armed.',hint:'(A OR B) AND C. Build the part in brackets first.',fact:'Brackets decide what happens first, as in maths.'},
+ {name:'All quiet',n:2,use:'and or not',want:[(a,b)=>!a&&!b],sol:[['or','A','B'],['not','#0']],goal:'On only when both switches are off. It works with three gates. Can you do it with two?',hint:'"Both off" means the same as "not even one is on".',fact:'NOT A AND NOT B equals NOT (A OR B). The rule is named after Augustus De Morgan.'},
+ {name:'Stair light',n:2,use:'and or not',want:[(a,b)=>a!=b],sol:[['or','A','B'],['and','A','B'],['not','#1'],['and','#0','#2']],goal:'One switch downstairs, one upstairs. The light is on when exactly one of them is on.',hint:'At least one is on, AND NOT both are on. You know both halves already.',fact:'You just built a gate called XOR. From now on you get it ready-made.'},
+ {name:'Odd one out',n:3,use:'and or not xor',want:[(a,b,c)=>(a+b+c)%2==1],sol:[['xor','A','B'],['xor','#0','C']],goal:'New gate: XOR is on when its inputs differ. Light the lamp when an odd number of switches is on.',hint:'Put A and B into one XOR, and its answer with C into another.',fact:'This checks if a number of ones is odd. Computers use it to notice damaged data.'},
+ {name:'Matching pair',n:3,use:'and or not xor',want:[(a,b,c)=>a==b&&c],sol:[['xor','A','B'],['not','#0'],['and','#1','C']],goal:'On when A and B are the same, and C is on.',hint:'XOR notices "different". What turns "different" into "same"?',fact:'Checking whether two things are equal is one of the most common jobs in a program.'},
+ {name:'The vote',n:3,use:'and or',want:[(a,b,c)=>a+b+c>1],sol:[['and','A','B'],['or','A','B'],['and','#1','C'],['or','#0','#2']],goal:'Three friends vote. The lamp shows yes when at least two of them say yes.',hint:'Yes if A AND B. Or if C agrees with at least one of A and B.',fact:'Some aircraft computers vote like this, so one broken computer cannot win.'},
+ {name:'Adding machine',n:2,lamps:['2','1'],use:'and or not xor',want:[(a,b)=>a&&b,(a,b)=>a!=b],sol:[['and','A','B'],['xor','A','B']],out:['#0','#1'],goal:'Two lamps show A + B. Lamp 1 counts as one, lamp 2 counts as two. So 1 + 1 lights only lamp 2.',hint:'Look at each lamp alone. When is lamp 2 on? When is lamp 1 on? One gate each.',fact:'This is a half adder. You built a machine that does maths.'},
+ {name:'Real calculator',n:3,lamps:['2','1'],use:'and or not xor',want:[(a,b,c)=>a+b+c>1,(a,b,c)=>(a+b+c)%2==1],sol:[['xor','A','B'],['xor','#0','C'],['and','A','B'],['and','#0','C'],['or','#2','#3']],out:['#4','#1'],goal:'Now add three: A + B + C. All three on makes 3, so both lamps are on.',hint:'Lamp 1 is "Odd one out". Lamp 2 is "The vote". Try to share gates between them.',fact:'A chain of these full adders is how a processor adds big numbers.'}
+];
+const GATE={and:[2,(a,b)=>a&&b],or:[2,(a,b)=>a||b],xor:[2,(a,b)=>a!=b],not:[1,a=>!a]};
+const SHAPE={and:'M-44-28H4a28 28 0 0 1 0 56H-44z',or:'M-44-28H-8Q28-26 44 0 28 26-8 28H-44Q-28 0-44-28z',xor:'M-36-28H-4Q28-26 44 0 28 26-4 28H-36Q-20 0-36-28zM-46-28Q-30 0-46 28',not:'M-40-28 26 0-40 28zM42 0a8 8 0 1 1-16 0 8 8 0 0 1 16 0'};
+const FILL={and:'#7fd0ff',or:'#9be38a',xor:'#ff9fc4',not:'#ffb37a'};
+const drawGate=t=>`<path d="${SHAPE[t]}" fill="${FILL[t]}" stroke="#22102e" stroke-width="3" stroke-linejoin="round"/><text x="${t=='not'?-19:t=='and'?-10:-2}" y="6" font-size="${t=='not'?15:17}" fill="#22102e">${t.toUpperCase()}</text>`;
+const K=Kit({key:'logic-1',levels:LEVELS,load}),{$,S}=K,IN='ABC';
+let l,cir,undoS=[],sw=[],uid=1,W=1,H=1,drag=null,palDrag=0,arm=null,running=0,marks={},fails=0,bad=null;
+const lampIds=()=>l.want.map((_,i)=>'L'+i),combos=()=>Array.from({length:2**l.n},(_,i)=>Array.from({length:l.n},(_,b)=>!!(i>>(l.n-1-b)&1)));
+const wireTo=(t,p)=>cir.w.find(w=>w.t==t&&w.p==p);
+function evalAt(id,inp,m={}){
+ if(id in m)return m[id];if(IN.includes(id))return inp[IN.indexOf(id)];
+ if(id[0]=='L'){const w=wireTo(id,0);return w?evalAt(w.f,inp,m):undefined}
+ const g=cir.g.find(g=>g.id==id),[n,f]=GATE[g.t],a=[];for(let p=0;p<n;p++){const w=wireTo(id,p);a.push(w?evalAt(w.f,inp,m):undefined)}
+ return m[id]=a.includes(undefined)?undefined:f(...a);
+}
+const needs=(id,x)=>id==x||cir.w.some(w=>w.t==id&&needs(w.f,x));
+// ---- geometry, in screen pixels; gates keep their place as a share of the board ----
+const gx=g=>Math.max(130,Math.min(W-130,g.x*W)),gy=g=>Math.max(36,Math.min(H-36,g.y*H));
+const inY=i=>H*(i+1)/(l.n+1),lampY=i=>H*(i+1)/(l.want.length+1);
+const outP=id=>IN.includes(id)?[76,inY(IN.indexOf(id))]:(g=>[gx(g)+52,gy(g)])(cir.g.find(g=>g.id==id));
+const inP=(id,p)=>{if(id[0]=='L')return[W-78,lampY(+id[1])];const g=cir.g.find(g=>g.id==id);return[gx(g)-52,gy(g)+(GATE[g.t][0]>1?(p?15:-15):0)]};
+const curve=([a,b],[c,d])=>{const k=Math.max(30,Math.abs(c-a)*.45);return`M${a} ${b}C${a+k} ${b} ${c-k} ${d} ${c} ${d}`};
+const outs=()=>[...IN.slice(0,l.n),...cir.g.map(g=>g.id)],ins=()=>[...cir.g.flatMap(g=>GATE[g.t][0]>1?[[g.id,0],[g.id,1]]:[[g.id,0]]),...lampIds().map(i=>[i,0])];
+function draw(){
+ const r=$('stage').getBoundingClientRect();W=r.width;H=r.height;$('board').setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const m={},wire=(d,on,x='')=>`<path d="${d}" fill="none" stroke="#22102e" stroke-width="10" stroke-linecap="round" opacity=".55"/><path d="${d}" fill="none" stroke="${on?'#ffd23c':'#a78fba'}" stroke-width="${on?6:4}" stroke-linecap="round" ${x}/>`;
+ let g='<defs><pattern id="dots" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="16" cy="16" r="1.600" fill="#ffffff2e"/></pattern></defs><rect width="100%" height="100%" fill="url(#dots)"/>';
+ g+=`<g transform="translate(${W/2} ${H-30})" opacity="${drag?.g?1:.35}"><rect x="-44" y="-20" width="88" height="40" rx="12" fill="${drag?.g&&overBin(drag.x,drag.y)?'#ff7a6b':'#22102e'}"/><path d="M-9-7H9M-3-7v-4h6v4M-6-7l1.500 17h9L6-7" fill="none" stroke="#fff" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+ for(const w of cir.w)g+=wire(curve(outP(w.f),inP(w.t,w.p)),evalAt(w.f,sw,m));
+ for(let i=0;i<l.n;i++){const y=inY(i),on=sw[i];g+=`<g transform="translate(40 ${y})"><rect x="-32" y="-34" width="56" height="68" rx="14" fill="${on?'#ffd23c':'#d9d0e2'}" stroke="#22102e" stroke-width="3"/><text x="-4" y="-10" font-size="19" fill="#22102e">${IN[i]}</text><rect x="-24" y="0" width="40" height="22" rx="11" fill="#22102e"/><circle cx="${on?5:-13}" cy="11" r="8" fill="#fff"/></g>`}
+ lampIds().forEach((id,i)=>{const on=evalAt(id,sw,m);g+=`<g transform="translate(${W-42} ${lampY(i)})">${on?'<circle r="46" fill="#ffd23c" opacity=".28"/>':''}<path d="M-12 22C-14 11-24 6-24-8a24 24 0 0 1 48 0C24 6 14 11 12 22z" fill="${on?'#ffe06b':'#75588a'}" stroke="#22102e" stroke-width="3" stroke-linejoin="round"/><path d="M-9 28H9M-6 34H6" stroke="#d9d0e2" stroke-width="4" stroke-linecap="round"/>${l.lamps?`<text y="1" font-size="20" fill="${on?'#22102e':'#fff'}">${l.lamps[i]}</text>`:''}</g>`});
+ for(const q of cir.g)g+=`<g transform="translate(${gx(q)} ${gy(q)})">${drawGate(q.t)}</g>`;
+ for(const id of outs()){const[x,y]=outP(id);g+=`<circle cx="${x}" cy="${y}" r="${arm==id?14:10}" fill="${evalAt(id,sw,m)?'#ffd23c':'#fff'}" stroke="#22102e" stroke-width="3"/>`}
+ for(const[id,p]of ins()){const[x,y]=inP(id,p),b=bad&&bad[0]==id&&bad[1]==p;g+=`<circle cx="${x}" cy="${y}" r="9" fill="${wireTo(id,p)?'#22102e':'#fff'}" stroke="${b?'#ff7a6b':'#22102e'}" stroke-width="${b?6:3}"/>${b?`<circle cx="${x}" cy="${y}" r="20" fill="none" stroke="#ff7a6b" stroke-width="4" stroke-dasharray="6 5"/>`:''}`}
+ if(drag?.f)g+=wire(curve(outP(drag.f),[drag.x,drag.y]),false,'stroke-dasharray="2 9"');
+ if(drag?.t)g+=wire(curve([drag.x,drag.y],inP(...drag.t)),false,'stroke-dasharray="2 9"');
+ if(drag?.new)g+=`<g transform="translate(${drag.x} ${drag.y})" opacity=".85">${drawGate(drag.new)}</g>`;
+ $('board').innerHTML=g;
+}
+function table(){
+ const lamps=l.lamps?l.lamps.map(n=>'Goal '+n):['Goal'],you=l.lamps?l.lamps.map(n=>'Yours '+n):['Yours'];
+ $('cases').innerHTML=`<div class="hd">${[...IN.slice(0,l.n),...lamps,...you].map(t=>`<span>${t}</span>`).join('')}</div>`+combos().map((c,i)=>{const m=marks[i];
+  return`<button data-c="${i}" class="${c.every((v,j)=>v==sw[j])?'now':''}" aria-label="Case ${i+1}">${c.map(v=>`<i class="${v?'y':''}">${+v}</i>`).join('')}${l.want.map(f=>`<i class="g ${f(...c)?'y':''}">${+!!f(...c)}</i>`).join('')}${l.want.map((f,k)=>`<i ${m?`style="background:${m[k]?'#9be38a':'#ff9b8f'}"`:''}>${m?(m[k]?'✓':'✗'):''}</i>`).join('')}</button>`}).join('');
+}
+const paint=()=>{draw();table();const c=undoS.length||cir.g.length||cir.w.length;$('undo').disabled=!c};
+function edit(fn){running=0;goBtn();undoS.push(JSON.stringify(cir));if(undoS.length>80)undoS.shift();fn();marks={};bad=null;arm=null;S.data[S.lv]=cir;K.save();paint()}
+function connect(f,t,p){
+ if(needs(f,t))return K.say('That would make the current run in a circle. Try another dot.'),K.beep('bump');
+ edit(()=>{cir.w=cir.w.filter(w=>!(w.t==t&&w.p==p));cir.w.push({f,t,p})});K.beep('on');
+}
+function place(t,x,y){edit(()=>cir.g.push({id:'g'+uid++,t,x:x/W,y:y/H}));K.beep('tap')}
+function autoPlace(t){let best,bd=-1;for(let i=1;i<8;i++)for(let j=1;j<6;j++){const x=130+(W-260)*i/8,y=H*j/6;const d=Math.min(400,...cir.g.map(g=>Math.hypot(gx(g)-x,gy(g)-y)))-Math.hypot(x-W/2,y-H/2)*.35;if(d>bd||best==null){bd=d;best=[x,y]}}place(t,...best)}
+const overBin=(x,y)=>Math.abs(x-W/2)<60&&y>H-62||y>H+4||y<-10;
+const removeGate=id=>{cir.g=cir.g.filter(g=>g.id!=id);cir.w=cir.w.filter(w=>w.f!=id&&w.t!=id)};
+// ---- pointer: ports first, then gates, switches, wires ----
+const at=e=>{const r=$('board').getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+const nearOut=(x,y,d=28)=>{let b,m=d;for(const id of outs()){const[a,c]=outP(id),q=Math.hypot(a-x,c-y);if(q<m){m=q;b=id}}return b&&[b,m]};
+const nearIn=(x,y,d=28)=>{let b,m=d;for(const q of ins()){const[a,c]=inP(...q),z=Math.hypot(a-x,c-y);if(z<m){m=z;b=q}}return b&&[b,m]};
+const gateAt=(x,y)=>[...cir.g].reverse().find(g=>Math.abs(gx(g)-x)<48&&Math.abs(gy(g)-y)<34);
+const wireAt=(x,y)=>{let b,m=13;const p=document.createElementNS('http://www.w3.org/2000/svg','path');for(const w of cir.w){p.setAttribute('d',curve(outP(w.f),inP(w.t,w.p)));const n=p.getTotalLength();for(let i=0;i<=n;i+=6){const q=p.getPointAtLength(i),z=Math.hypot(q.x-x,q.y-y);if(z<m){m=z;b=w}}}return b};
+$('board').addEventListener('pointerdown',e=>{
+ if(drag||e.button>0)return;if(running){running=0;goBtn()}const[x,y]=at(e),o=nearOut(x,y),n=nearIn(x,y);drag={p:e.pointerId,x,y,x0:x,y0:y};
+ try{$('board').setPointerCapture(e.pointerId)}catch{}
+ if(n&&(!o||n[1]<=o[1])){const w=wireTo(...n[0]);drag.port=n[0];if(w){drag.f=w.f;drag.old=w}else drag.t=n[0]}
+ else if(o){drag.f=o[0];drag.tapOut=o[0]}
+ else{const g=gateAt(x,y);if(g){drag.g=g;drag.ox=gx(g)-x;drag.oy=gy(g)-y;drag.was=JSON.stringify(cir)}}
+});
+addEventListener('pointermove',e=>{
+ if(!drag||e.pointerId!=drag.p)return;[drag.x,drag.y]=at(e);
+ if(!drag.mv&&Math.hypot(drag.x-drag.x0,drag.y-drag.y0)<8)return;
+ if(!drag.mv){drag.mv=true;if(drag.old)cir.w=cir.w.filter(w=>w!=drag.old);if(drag.pal)drag.new=drag.pal}
+ if(drag.g){drag.g.x=(drag.x+drag.ox)/W;drag.g.y=(drag.y+drag.oy)/H}
+ draw();
+});
+function up(e){
+ if(!drag||e.pointerId!=drag.p)return;const d=drag;drag=null;const[x,y]=[d.x,d.y];
+ if(d.pal){if(d.mv)palDrag=Date.now();if(d.mv&&e.type=='pointerup'&&!overBin(x,y))place(d.pal,x,y);else draw();return}
+ if(!d.mv){
+  if(d.port){if(arm)connect(arm,...d.port);else{K.say('Drag from this dot to a white dot on the left side of a gate, or to a switch.');draw()}}
+  else if(d.tapOut){arm=arm==d.tapOut?null:d.tapOut;draw()}
+  else if(d.g)draw();
+  else if(x<76){const i=[...Array(l.n).keys()].find(i=>Math.abs(inY(i)-y)<40);if(i!=null)flip(i)}
+  else{const w=wireAt(x,y);if(w){edit(()=>cir.w=cir.w.filter(q=>q!=w));K.beep('off')}else if(arm){arm=null;draw()}}
+  return}
+ if(e.type=='pointercancel'){if(d.old)cir.w.push(d.old);if(d.was)cir=JSON.parse(d.was);return draw()}
+ if(d.g){const now=JSON.stringify(cir),bin=overBin(x,y);cir=JSON.parse(d.was);edit(()=>{cir=JSON.parse(now);if(bin)removeGate(d.g.id)});K.beep(bin?'off':'tap');return}
+ if(d.old)cir.w.push(d.old);
+ if(d.f){const n=nearIn(x,y,44),g=!n&&gateAt(x,y);let t=n?.[0];if(g)t=[g.id,wireTo(g.id,0)&&GATE[g.t][0]>1?1:0];
+  if(t&&d.old&&t[0]==d.old.t&&t[1]==d.old.p)return draw();
+  if(d.old)edit(()=>cir.w=cir.w.filter(w=>w!=d.old));
+  if(t)connect(d.f,...t);else draw();return}
+ if(d.t){const o=nearOut(x,y,44);if(o)connect(o[0],...d.t);else draw()}
+}
+addEventListener('pointerup',up);addEventListener('pointercancel',up);
+$('pal').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||drag||running)return;const[x,y]=at(e);drag={p:e.pointerId,x,y,x0:x,y0:y,pal:b.dataset.t};try{b.setPointerCapture(e.pointerId)}catch{}});
+$('pal').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||running||drag?.mv||Date.now()-palDrag<300)return;drag=null;autoPlace(b.dataset.t)});
+$('cases').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||running)return;sw=combos()[b.dataset.c];K.beep('tap');draw();table()});
+function flip(i){sw[i]=!sw[i];K.beep(sw[i]?'on':'off');draw();table()}
+addEventListener('keydown',e=>{const i=IN.indexOf(e.key.toUpperCase());if(i>=0&&e.key.length==1&&i<l.n&&$('ov').hidden&&!running)flip(i)});
+// ---- test every case ----
+const goBtn=()=>$('go').innerHTML=K.I.go+(running?'Testing':'Test');
+let runs=0;
+async function test(){
+ if(running||drag)return;bad=null;arm=null;
+ // walk back from the lamps to find a missing wire
+ const miss=(id)=>{const n=id[0]=='L'?1:IN.includes(id)?0:GATE[cir.g.find(g=>g.id==id).t][0];for(let p=0;p<n;p++){const w=wireTo(id,p);if(!w)return[id,p];const r=miss(w.f);if(r)return r}};
+ for(const i of lampIds()){const r=miss(i);if(r){bad=r;K.say(r[0][0]=='L'?'A lamp has no wire yet. Connect something to the marked dot.':'The marked dot has no wire yet, so the gate cannot decide.');K.beep('bump');return draw()}}
+ const me=running=++runs;goBtn();marks={};K.say(l.goal);let wrong=-1;const cs=combos();
+ for(let i=0;i<cs.length;i++){sw=[...cs[i]];marks[i]=l.want.map((f,k)=>!!f(...sw)==!!evalAt('L'+k,sw));const ok=marks[i].every(Boolean);if(!ok&&wrong<0)wrong=i;draw();table();K.beep(ok?'good':'bump');await new Promise(r=>setTimeout(r,cs.length>4?430:600));if(running!=me)return}
+ running=0;goBtn();
+ if(wrong>=0){fails++;sw=[...cs[wrong]];draw();table();if(fails>1)K.hintOn();const s=cs[wrong].map((v,i)=>`${IN[i]} ${v?'on':'off'}`).join(', ');return K.say(`Not every case fits yet. The board shows the first one that does not: ${s}.`)}
+ const n=cir.g.length,par=l.sol.length;K.say('Every case fits.');K.win(n<=par?3:n<=par+2?2:1,`You used ${n} gates. It can be done with ${par}.`);
+}
+$('go').onclick=test;$('reset').innerHTML=K.I.reset;$('undo').innerHTML=K.I.undo;
+$('reset').onclick=()=>{if(cir.g.length||cir.w.length){edit(()=>cir={g:[],w:[]});K.say('Board cleared. Undo brings it back.')}K.beep('off')};
+$('undo').onclick=()=>{running=0;goBtn();if(undoS.length)cir=JSON.parse(undoS.pop());else if(cir.w.length)cir.w.pop();else if(cir.g.length)removeGate(cir.g.at(-1).id);else return;marks={};bad=null;arm=null;S.data[S.lv]=cir;K.save();K.beep('off');paint()};
+function load(i){
+ l=LEVELS[i];running=0;drag=null;fails=0;undoS=[];marks={};bad=null;arm=null;sw=Array(l.n).fill(false);cir=S.data[i]||{g:[],w:[]};
+ for(const g of cir.g)uid=Math.max(uid,+g.id.slice(1)+1);
+ $('pal').innerHTML=l.use.split(' ').map(t=>`<button data-t="${t}" aria-label="${t} gate"><svg viewBox="-50 -32 100 64" aria-hidden="true"><g style="text-anchor:middle;font-weight:800">${drawGate(t)}</g></svg></button>`).join('');
+ goBtn();table();paint();
+}
+new ResizeObserver(()=>l&&draw()).observe($('stage'));
+K.begin();
+}
+</script>
+</body>
+</html>

@@ -1,12 +1,12 @@
 {
-  "name": "Paint Boat",
-  "short_name": "Paint Boat",
-  "description": "Program a boat with blocks. It paints your pattern on the sea.",
+  "name": "Code Tree",
+  "short_name": "Code Tree",
+  "description": "Three kinds of coding puzzles on one tree: programs, logic and secret codes.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#17899c",
+  "background_color": "#bfe6f5",
   "theme_color": "#0f3d4c",
   "icons": [
     {

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Secret Codes</title>
+<meta name="theme-color" content="#4d1029">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Code Tree">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<link rel="stylesheet" href="kit.css">
+<style>
+:root{--bar:#4d1029;--stage:#8a2450;--desk:#fbeff4}
+#stage{display:grid;place-items:center;padding:14px}
+.col{display:flex;flex-direction:column;align-items:center;gap:clamp(12px,2.5vh,26px);max-width:100%}
+.duo{display:flex;gap:clamp(18px,4vw,56px);align-items:center;justify-content:center;flex-wrap:wrap}
+.num{font-size:clamp(54px,9vh,92px);line-height:1;color:#fff;font-weight:800}
+.lead{color:#fff;margin:0;text-align:center}
+.bits{display:flex;gap:clamp(6px,1.4vw,14px)}
+.bit{width:clamp(56px,13vw,118px);height:clamp(92px,19vw,168px);border-radius:16px;background:#5d1636;color:#f6c9da;display:grid;align-content:space-evenly;justify-items:center;font-size:clamp(24px,5vw,42px);font-weight:800}
+.bit small{font-size:17px;background:#0003;border-radius:8px;padding:0 10px}.bit.y{background:#ffd23c;color:#4d1029}
+.keys{display:grid;gap:7px;grid-template-columns:repeat(3,64px)}.keys button,.abc button{height:50px;border-radius:11px;background:#fff;font-size:20px;font-weight:800}
+.abc{display:grid;grid-template-columns:repeat(9,minmax(0,50px));gap:6px;width:100%;justify-content:center}.abc button{height:46px}
+.slots{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.slot{background:#fff;border-radius:14px;padding:7px;display:grid;gap:5px;justify-items:center;min-width:58px}
+.slot em{font-style:normal;font-size:24px;font-weight:800;line-height:1.1;min-height:27px}.slot em.b{font:800 19px/1.4 ui-monospace,Consolas,monospace}.slot small{font-size:14px}
+.slot u{text-decoration:none;width:46px;height:46px;border-radius:10px;border:3px solid #8a2450;display:grid;place-items:center;font-size:25px;font-weight:800}
+.slot.now u{background:#ffeaa6}.slot.ok u{background:#c9f0c4;border-color:#17803f}.slot.no u{border-style:dashed;background:#ffd8d2}
+.pix{display:grid;gap:3px;touch-action:none;background:#5d1636;padding:8px;border-radius:14px}
+.pix .c{background:#fff;border-radius:4px;aspect-ratio:1}.pix .c.y{background:#22102e}.pix .k{color:#fff;display:flex;align-items:center;justify-content:flex-end;gap:4px;padding-right:9px;font-size:18px;white-space:nowrap;border-radius:7px}
+.pix .k.mono{font:800 18px ui-monospace,Consolas,monospace;letter-spacing:2px}.pix .k.no{background:#ff9b8f;color:#4d1029}.pix .t{color:#ffd23c;text-align:center;font-size:17px}
+.pix .k i{font-style:normal;min-width:26px;text-align:center;border-radius:6px;background:#fff;color:#22102e;padding:0 4px}.pix .k i.d{background:#22102e;color:#fff}
+.pix .x{box-shadow:inset 0 0 0 4px #ffb8d0}.pix .x.y{box-shadow:inset 0 0 0 4px #ffd23c}.pix .pick{outline:4px solid #ffd23c}
+.wheel{display:grid;justify-items:center;gap:8px;color:#fff}.wheel svg{width:min(44vh,300px,80vw);height:auto}.wheel svg text{text-anchor:middle;font-weight:800;font-size:17px}
+.wheel div{display:flex;gap:10px;align-items:center}.wheel button{width:56px;height:46px;border-radius:12px;background:#fff;color:#22102e;font-size:24px;font-weight:800}
+.tab{display:grid;grid-template-columns:repeat(13,minmax(0,42px));gap:4px;color:#fff;font-size:15px;text-align:center}.tab span{background:#5d1636;border-radius:7px;padding:2px 0;line-height:1.2}.tab b{display:block;font-size:17px}
+.msg{font:800 clamp(18px,3.2vw,28px)/1.5 ui-monospace,Consolas,monospace;color:#fff;text-align:center;max-width:22em}.msg.s{color:#f6c9da}
+#rounds{flex:1;font-size:16px}#go{min-width:150px}
+@media(max-width:600px){.abc button{height:42px}.tab{font-size:13px;gap:3px}.slot{min-width:46px;padding:5px}.slot u{width:40px;height:40px}.slot em.b{font-size:14px}.pix .k{font-size:14px;gap:2px;padding-right:5px}.pix .k.mono{font-size:13px;letter-spacing:0}.pix .k i{min-width:20px}}
+</style>
+</head>
+<body>
+<div id="app">
+<header><a class="ic" id="home" href="./"></a><button class="ic" id="map"></button><h1 id="ttl"></h1><button class="ic" id="snd"></button><button class="ic" id="par"></button></header>
+<div id="say"><p id="msg" aria-live="polite"></p><button id="hint" hidden>Hint</button></div>
+<div id="stage"></div>
+<div id="bar"><div id="rounds"></div><button class="big" id="reset" aria-label="Clear"></button><button class="big" id="go">Check</button></div>
+</div>
+<div class="ov" id="ov" hidden><div class="card" id="card" role="dialog" aria-modal="true" tabindex="-1"></div></div>
+<script src="kit.js"></script>
+<script>
+{
+const V5=[16,8,4,2,1];
+const LEVELS=[
+ {t:'bits',v:[4,2,1],sum:1,rounds:[5,3,6],name:'Three switches',goal:'Computers only know on and off. Turn on the cards that add up to the big number.',hint:'Start with the biggest card that still fits. Then fill up the rest.',fact:'On is written 1 and off is 0. So 5 is 101 for a computer.'},
+ {t:'bits',v:V5,rounds:[9,21,30],name:'Five switches',goal:'Five cards now. Each card is worth twice the one to its right. Make the number.',hint:'Does 16 fit? If yes, turn it on and see what is left. Then try 8, and so on.',fact:'With 5 switches you can make every number from 0 to 31. With 8 it is 0 to 255.'},
+ {t:'read',v:V5,hide:2,rounds:[6,18,29],name:'Read binary',goal:'Other way round: which number do these cards show? In the last round the card values are hidden.',hint:'Add up only the cards with a 1. From left to right they are worth 16, 8, 4, 2, 1.',fact:'You can read binary now. There are 10 kinds of people: those who can, and those who cannot.'},
+ {t:'pixel',kind:'bits',pic:['10000001','11000011','11111111','10111101','11111111','11100111','01111110','00111100'],name:'Hidden picture',goal:'Every picture on a screen is numbers. 1 means dark, 0 means white. Paint the squares.',hint:'Go row by row. The first digit belongs to the first square.',fact:'Your iPad does this with millions of squares, and with three colour numbers for each.'},
+ {t:'pixel',kind:'num',pic:['00100','01110','01010','01110','11111','10101'],name:'Picture in numbers',goal:'Now each row is just one number. Turn it into switches, then paint them.',hint:'Row 1 is 4. Only the column worth 4 is dark. Row 2 is 14, which is 8 + 4 + 2.',fact:'Six small numbers were enough to store a whole rocket.'},
+ {t:'pixel',kind:'rle',pic:['00010000','00011000','00011100','00011110','00010000','11111111','01111110','00111100'],name:'Squeezed picture',goal:'Another way to store a picture: count the squares. 3 white, 1 dark, 4 white, and so on.',hint:'Each row has 8 squares. Count along from the left and paint only the dark numbers.',fact:'This is called run-length encoding. Making files smaller like this is compression.'},
+ {t:'word',word:'TIGER',clue:'bits',tab:1,name:'Letters are numbers',goal:'A is 1, B is 2, up to Z is 26. Each code is one letter. Which animal is it?',hint:'10100 is 16 + 4 = 20. Letter 20 is T.',fact:'Real computers do it the same way, with a longer list. There, a capital A is 65.'},
+ {t:'word',word:'PLANET',clue:'dec',shift:3,wheel:1,name:'Caesar\'s secret',goal:'Every letter was moved 3 places forward. Turn the wheel to 3, find the secret letter inside, and read the real one outside.',hint:'With the wheel on 3, look for S on the inner ring. The letter outside it is P.',fact:'Julius Caesar is said to have used exactly this code with 3 places, about 2000 years ago.'},
+ {t:'word',word:'ROBOT',clue:'enc',shift:5,wheel:1,name:'Send a secret',goal:'Your turn to hide a word. Write ROBOT in secret letters, 5 places forward.',hint:'Turn the wheel to 5. Find R outside and write down the letter inside.',fact:'Writing it in secret is called encryption. Reading it again is decryption.'},
+ {t:'crack',text:'MEET ME UNDER THE OLD TREE TONIGHT',shift:11,name:'Code breaker',goal:'You caught this message, but nobody told you the number. Crack it.',hint:'There are only 25 possible turns. Try them until real words appear, then press Check.',fact:'A code with only 25 keys is weak. The strongest modern ones have more keys than there are atoms on Earth.'},
+ {t:'word',word:'ORANGE',clue:'vig',key:[1,2,3],wheel:1,name:'Changing key',goal:'Harder to crack: the number under each letter says how far that letter was moved.',hint:'Work letter by letter and set the wheel each time. P moved back by 1 is O.',fact:'A changing key like this puzzled code breakers for about 300 years.'},
+ {t:'parity',data:['1011','0110','1100','0001'],name:'Guard squares',goal:'Set the outlined guard squares so that every row and every column has an even number of dark squares.',hint:'Count the dark squares in a row. If the count is odd, make its guard dark. Do the same for the columns, corner last.',fact:'These are called parity bits. You will need them in the next level.'},
+ {t:'flip',rounds:[[7,[1,3]],[22,[4,0]],[35,[2,5]]],name:'Find the error',goal:'Every row and column had an even number of dark squares. Then one square was damaged. Tap it.',hint:'Find the row with an odd count and the column with an odd count. The bad square is where they meet.',fact:'This is how computers repair data by themselves. QR codes use a stronger version, so they work even when dirty.'},
+ {t:'word',word:'PYTHON',clue:'bits',shift:4,wheel:1,tab:1,name:'Master code',goal:'Two locks at once. Turn the switches into letters, then move every letter back by 4.',hint:'10100 is 20, so T. Four letters back from T is P.',fact:'You combined two codes. Python is also a real programming language, and Paint Boat can show you your programs in it.'}
+];
+const K=Kit({key:'codes-1',levels:LEVELS,load}),{$}=K,AZ='ABCDEFGHIJKLMNOPQRSTUVWXYZ',mv=(c,n)=>AZ[(AZ.indexOf(c)+n+260)%26],five=n=>n.toString(2).padStart(5,'0');
+let l,rd,ans,bad=0,mark=null,cur=0,turn=0,done=false,busy=false;
+const want=()=>l.word.split('').map(c=>l.clue=='enc'?mv(c,l.shift):c);
+const clue=i=>{const c=l.word[i];return l.clue=='enc'?`<em>${c}</em>`:l.clue=='dec'?`<em>${mv(c,l.shift)}</em>`:l.clue=='vig'?`<em>${mv(c,l.key[i%l.key.length])}</em><small>moved ${l.key[i%l.key.length]}</small>`:`<em class="b">${five(AZ.indexOf(mv(c,l.shift||0))+1)}</em>`};
+const runsOf=r=>{const o=[];let c='0',n=0;for(const x of r){if(x==c)n++;else{o.push([c,n]);c=x;n=1}}o.push([c,n]);return o.filter(a=>a[1])};
+// a 6 x 6 board with even rows and columns, then one square flipped
+const board=([seed,[r,c]])=>{let s=seed*7919+13;const g=Array.from({length:5},()=>Array.from({length:5},()=>{s=(s*1103515245+12345)%2147483648;return s>>16&1}));g.forEach(a=>a.push(a.reduce((x,y)=>x^y)));g.push(g[0].map((_,i)=>g.reduce((x,a)=>x^a[i],0)));g[r][c]^=1;return g};
+const wheel=()=>{const ring=(r,f,col)=>[...AZ].map((c,i)=>{const a=i/26*2*Math.PI-Math.PI/2;return`<text x="${(150+Math.cos(a)*r).toFixed(1)}" y="${(156+Math.sin(a)*r).toFixed(1)}" fill="${col}">${f(i)}</text>`}).join('');
+ return`<div class="wheel"><svg viewBox="0 0 300 300" role="img" aria-label="Code wheel, turned by ${turn}"><circle cx="150" cy="150" r="146" fill="#fff"/><circle cx="150" cy="150" r="114" fill="#ffd23c"/><circle cx="150" cy="150" r="78" fill="#4d1029"/>${[...AZ].map((_,i)=>{const a=(i+.5)/26*2*Math.PI-Math.PI/2;return`<path d="M${150+Math.cos(a)*78} ${150+Math.sin(a)*78}L${150+Math.cos(a)*146} ${150+Math.sin(a)*146}" stroke="#4d102933" stroke-width="1.500"/>`}).join('')}${ring(130,i=>AZ[i],'#22102e')}${ring(96,i=>AZ[(i+turn)%26],'#4d1029')}<text x="150" y="137" fill="#fff" style="font-size:15px">outside: real</text><text x="150" y="157" fill="#ffd23c" style="font-size:15px">inside: secret</text><text x="150" y="192" fill="#fff" style="font-size:30px">${turn}</text></svg><div><button data-w="-1" aria-label="Turn back">−</button><span>Turn the wheel</span><button data-w="1" aria-label="Turn forward">+</button></div></div>`};
+const tab=()=>`<div class="tab">${[...AZ].map((c,i)=>`<span><b>${c}</b>${i+1}</span>`).join('')}</div>`;
+function draw(){
+ let h='';const n=l.rounds?.[rd];
+ if(l.t=='bits')h=`<div class="col"><div class="num">${n}</div><div class="bits">${l.v.map((v,i)=>`<button class="bit ${ans[i]?'y':''}" data-b="${i}" aria-pressed="${!!ans[i]}"><span>${v}</span><small>${+!!ans[i]}</small></button>`).join('')}</div>${l.sum?`<p class="lead">${l.v.filter((_,i)=>ans[i]).join(' + ')||0} = ${l.v.reduce((s,v,i)=>s+(ans[i]?v:0),0)}</p>`:''}</div>`;
+ if(l.t=='read')h=`<div class="duo"><div class="bits">${l.v.map((v,i)=>{const on=five(n)[i]=='1';return`<div class="bit ${on?'y':''}"><span>${rd>=l.hide?'?':v}</span><small>${+on}</small></div>`}).join('')}</div><div class="col" style="gap:10px"><div class="num" aria-live="polite">${ans||'?'}</div><div class="keys">${[1,2,3,4,5,6,7,8,9].map(k=>`<button data-k="${k}">${k}</button>`).join('')}<button data-k="x" aria-label="Delete">⌫</button><button data-k="0">0</button></div></div></div>`;
+ if(l.t=='pixel'){const w=l.pic[0].length,k=l.kind;
+  h=`<div class="pix" style="grid-template-columns:auto repeat(${w},min(${k=='num'?62:50}px,${k=='rle'?7:8}vw,${(k=='num'?52:58)/(l.pic.length+(k=='num'))}vh))">${k=='num'?'<span></span>'+V5.map(v=>`<span class="t">${v}</span>`).join(''):''}${l.pic.map((r,y)=>`<span class="k ${k=='bits'?'mono':''} ${mark?.includes(y)?'no':''}">${k=='bits'?r:k=='num'?parseInt(r,2):runsOf(r).map(([c,n])=>`<i class="${c=='1'?'d':''}">${n}</i>`).join('')}</span>${[...r].map((_,x)=>`<div class="c ${ans[y][x]?'y':''}" data-p="${y},${x}"></div>`).join('')}`).join('')}</div>`}
+ if(l.t=='word'){const main=`<div class="col"><div class="slots">${[...l.word].map((_,i)=>`<button class="slot ${done?'ok':mark?(mark[i]?'ok':'no'):''} ${i==cur&&!done?'now':''}" data-s="${i}" aria-label="Letter ${i+1}">${clue(i)}<u>${ans[i]||''}</u></button>`).join('')}</div>${l.tab?tab():''}<div class="abc">${[...AZ].map(c=>`<button data-l="${c}">${c}</button>`).join('')}<button data-l="x" aria-label="Delete">⌫</button></div></div>`;h=l.wheel?`<div class="duo">${main}${wheel()}</div>`:main}
+ if(l.t=='crack'){const sec=l.text.replace(/[A-Z]/g,c=>mv(c,l.shift));h=`<div class="duo"><div class="col"><p class="lead">The secret message</p><div class="msg s">${sec}</div><p class="lead">Moved back by ${turn}</p><div class="msg">${sec.replace(/[A-Z]/g,c=>mv(c,-turn))}</div></div>${wheel()}</div>`}
+ if(l.t=='parity'||l.t=='flip'){const m=l.t=='flip'?board(n):ans;h=`<div class="pix" style="grid-template-columns:repeat(${m[0].length},min(76px,14vw,8.500vh))">${m.map((r,y)=>r.map((v,x)=>`<button class="c ${v?'y':''} ${l.t=='parity'&&(x==4||y==4)?'x':''} ${l.t=='flip'&&ans?.[0]==y&&ans[1]==x?'pick':''}" data-p="${y},${x}" aria-label="Row ${y+1}, column ${x+1}, ${v?'dark':'white'}"></button>`).join('')).join('')}</div>`}
+ const st=$('stage'),y=st.scrollTop;st.innerHTML=h;st.scrollTop=y;
+ $('rounds').textContent=l.rounds?`Round ${rd+1} of ${l.rounds.length}`:'';
+}
+function fresh(){mark=null;cur=0;ans=l.t=='bits'?l.v.map(()=>0):l.t=='read'?'':l.t=='pixel'?l.pic.map(r=>[...r].map(()=>0)):l.t=='word'?[]:l.t=='parity'?[...l.data.map(r=>[...r].map(Number).concat(0)),[0,0,0,0,0]]:null}
+function load(i){l=LEVELS[i];rd=0;bad=0;turn=0;done=false;busy=false;fresh();draw();$('stage').scrollTop=0}
+const wrong=t=>{bad++;K.say(t);K.beep('bump');if(bad>1)K.hintOn();draw()};
+function check(){
+ if(done||busy)return;const n=l.rounds?.[rd];
+ if(l.t=='bits'){const s=l.v.reduce((s,v,i)=>s+(ans[i]?v:0),0);if(s!=n)return wrong(`Your cards make ${s}. You need ${n}, so ${s<n?'add '+(n-s)+' more':'take '+(s-n)+' away'}.`)}
+ if(l.t=='read'){if(ans=='')return K.say('Type the number first.');if(+ans!=n){const a=ans;ans='';return wrong(`Not ${a}. Add up only the cards that show a 1.`)}}
+ if(l.t=='pixel'){mark=l.pic.map((r,y)=>r==ans[y].join('')?-1:y).filter(y=>y>=0);if(mark.length)return wrong(mark.length==1?'Almost! Look at the marked row again.':`${mark.length} rows do not match yet. They are marked.`);mark=null}
+ if(l.t=='word'){const w=want();if([...l.word].some((_,i)=>!ans[i]))return K.say('Fill in every letter first.');mark=w.map((c,i)=>c==ans[i]);if(mark.includes(false)){cur=mark.indexOf(false);return wrong('The green letters are right. Look at the others again.')}}
+ if(l.t=='crack'&&turn!=l.shift)return wrong('Those are not real words yet. Turn the wheel further.');
+ if(l.t=='parity'){const odd=[];ans.forEach((r,y)=>r.reduce((a,b)=>a+b)%2&&odd.push('row '+(y+1)));ans[0].forEach((_,x)=>ans.reduce((a,r)=>a+r[x],0)%2&&odd.push('column '+(x+1)));if(odd.length)return wrong(`Still an odd number of dark squares in ${odd.slice(0,2).join(' and ')}.`)}
+ if(l.t=='flip'){if(!ans)return K.say('Tap the square you think is damaged first.');if(ans[0]!=n[1][0]||ans[1]!=n[1][1]){const m=board(n),r=m[ans[0]].reduce((a,b)=>a+b)%2,c=m.reduce((a,q)=>a+q[ans[1]],0)%2;return wrong(r?'That row is right! Now find the column with an odd count.':c?'That column is right! Now find the row with an odd count.':'Row and column of that square are both even, so it is fine.')}}
+ if(l.rounds&&rd+1<l.rounds.length){K.beep('good');K.say('Right! Here is the next one.');busy=true;const me=l;setTimeout(()=>{if(l!=me)return;busy=false;rd++;fresh();draw()},700);return}
+ done=true;draw();K.say('Cracked!');K.win(bad?bad<3?2:1:3,`${bad==1?'One try':bad+' tries'} went wrong. Can you do it without?`,'again');
+}
+const type=c=>{if(done)return;if(c=='x'){if(!ans[cur]&&cur>0)cur--;ans[cur]=''}else{ans[cur]=c;const e=[...l.word].findIndex((_,i)=>i>cur&&!ans[i]);cur=e>=0?e:Math.min(cur+1,l.word.length-1)}mark=null;K.beep('tap');draw()};
+const digit=c=>{if(done||busy)return;ans=c=='x'?ans.slice(0,-1):(ans+c).slice(0,2);K.beep('tap');draw()};
+$('stage').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b||done||busy)return;const d=b.dataset;
+ if(d.b){ans[d.b]=+!ans[d.b];K.beep(ans[d.b]?'on':'off');draw()}
+ else if(d.k)digit(d.k);else if(d.l)type(d.l);else if(d.s){cur=+d.s;draw()}
+ else if(d.w){turn=(turn+ +d.w+26)%26;K.beep('tap');draw()}
+ else if(d.p){const[y,x]=d.p.split(',').map(Number);if(l.t=='flip')ans=[y,x];else if(x==4||y==4)ans[y][x]^=1;else return K.say('Those squares are the message. Change only the outlined guards.');K.beep('tap');draw()}
+});
+// paint pixels by tapping or sliding
+let pen=null,px=0,py=0;
+$('stage').addEventListener('pointerdown',e=>{const c=e.target.closest('div.c');if(!c||done||l.t!='pixel')return;const[y,x]=c.dataset.p.split(',');pen=+!ans[y][x];px=e.clientX;py=e.clientY;try{e.target.releasePointerCapture(e.pointerId)}catch{}dot(c)});
+const dot=c=>{const[y,x]=c.dataset.p.split(',');if(ans[y][x]==pen)return;ans[y][x]=pen;c.classList.toggle('y',!!pen);K.beep(pen?'on':'off')};
+addEventListener('pointermove',e=>{if(pen==null)return;
+ // a fast finger skips squares, so walk the line since the last event
+ const n=Math.ceil(Math.hypot(e.clientX-px,e.clientY-py)/12)||1;for(let i=1;i<=n;i++){const c=document.elementFromPoint(px+(e.clientX-px)*i/n,py+(e.clientY-py)*i/n)?.closest('div.c');if(c)dot(c)}px=e.clientX;py=e.clientY});
+for(const t of['pointerup','pointercancel'])addEventListener(t,()=>pen=null);
+addEventListener('keydown',e=>{if(!$('ov').hidden||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toUpperCase();if(l.t=='word'&&/^[A-Z]$/.test(k))type(k);else if(l.t=='read'&&/^\d$/.test(k))digit(k);else if(k=='BACKSPACE'){if(l.t=='word')type('x');if(l.t=='read')digit('x')}else if((l.wheel||l.t=='crack')&&/^ARROW(LEFT|RIGHT)$/.test(k)){turn=(turn+(k=='ARROWRIGHT'?1:25))%26;draw()}});
+$('go').onclick=check;$('reset').innerHTML=K.I.reset;$('reset').onclick=()=>{if(done||busy)return;fresh();if(l.t=='crack')turn=0;K.say(l.goal);K.beep('off');draw()};
+K.begin();
+}
+</script>
+</body>
+</html>

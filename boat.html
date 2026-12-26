@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Paint Boat</title>
+<meta name="description" content="Program a boat with blocks. It paints your pattern on the sea.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f3d4c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Paint Boat">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<style>
+:root{color-scheme:light;--sea:#17899c;--ink:#0f3d4c;--paper:#fff;--desk:#e4f1f3;--move:#1c6fb8;--turn:#7446b8;--loop:#b8336a;--iff:#a85a00;--col:#0d7f6c;--var:#c0431c;--fn:#3f5a68;--go:#17803f;--sun:#ffc93c}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--desk);color:var(--ink);font:600 16px/1.35 ui-rounded,"SF Pro Rounded",Nunito,"Segoe UI","Noto Sans Tamil",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button,select,input{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+svg{display:block}
+[hidden]{display:none!important}
+#app{height:100%;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) minmax(480px,1fr);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:var(--ink)}
+header{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:8px 12px;color:#fff}
+header h1{font-size:20px;line-height:1.1;margin:0;flex:1}
+.ic{color:inherit;width:44px;height:44px;border-radius:12px;background:#ffffff1f;display:grid;place-items:center;flex:none}
+.ic svg{width:24px;height:24px}
+#stage{position:relative;overflow:hidden;background:var(--sea)}
+#board{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#watch{position:absolute;left:12px;top:12px;background:#fff;border-radius:10px;padding:5px 12px;font-weight:800}
+#desk{background:var(--desk);display:grid;grid-template:auto minmax(0,1fr) auto/minmax(150px,auto) minmax(0,1fr);gap:10px;padding:12px}
+#say{grid-column:1/-1;display:flex;gap:10px;align-items:center;min-height:58px}
+#say p{margin:0;flex:1;font-size:17px}
+#say .ic{background:#fff}
+#hint{background:var(--sun);border-radius:12px;min-height:44px;padding:0 16px;flex:none}
+#pal{display:flex;flex-direction:column;gap:7px;align-items:stretch;overflow:hidden}
+#prog{overflow:auto;background:#fff;border-radius:16px;padding:12px;touch-action:pan-y;display:flex;flex-direction:column;gap:12px}
+.start{align-self:flex-start;background:var(--ink);color:#fff;border-radius:10px;padding:4px 12px;margin-bottom:5px;font-size:15px;display:inline-block}
+.defb .start{background:var(--fn)}
+.list{display:flex;flex-direction:column;gap:4px;align-items:flex-start;min-height:46px;border-radius:12px;padding:3px}
+#main{flex:1}
+.active{box-shadow:inset 0 0 0 2px #8fc6d0;background:#eef8fa}
+.blk .active{background:#ffffff47;box-shadow:inset 0 0 0 2px #fff}
+.blk{color:#fff;border-radius:11px;min-height:42px;padding:0 10px;display:flex;align-items:center;gap:7px;touch-action:none;cursor:grab;white-space:nowrap;text-align:start}
+.blk>svg{width:20px;height:20px;flex:none}
+.f,.b{background:var(--move)}.r,.l{background:var(--turn)}.rep{background:var(--loop)}.if{background:var(--iff)}.c{background:var(--col)}.set,.add{background:var(--var)}.fn{background:var(--fn)}
+.box{display:block;padding:5px 5px 7px 10px;max-width:100%}
+.hd{display:flex;align-items:center;gap:7px;min-height:38px}.hd svg{width:20px;height:20px}
+.box .list{background:#ffffff2e;min-width:170px;padding:5px}
+.list[data-tip]:not(:has(.mark))::before{content:attr(data-tip);font-size:14px;padding:6px 4px;pointer-events:none}
+.els{padding:4px 0}
+.v{min-width:44px;height:34px;border-radius:9px;background:#fff;color:var(--ink);font-weight:800;padding:0 9px;display:inline-grid;place-items:center}
+.v i{width:22px;height:22px;border-radius:50%;display:block}
+.on{outline:4px solid var(--sun);outline-offset:0}
+.stuck{outline:4px dashed var(--ink);outline-offset:1px}
+.src{opacity:.25}
+.mark{height:6px;width:150px;border-radius:3px;background:var(--ink);flex:none}
+#ghost{position:fixed;left:0;top:0;z-index:50;pointer-events:none;box-shadow:0 8px 18px #0f3d4c55}
+.run #pal,.run #prog .blk{pointer-events:none}.run #pal{opacity:.45}
+#bar{grid-column:1/-1;display:flex;gap:8px;align-items:center}
+#cnt{flex:none;min-width:76px;text-align:center;font-size:15px;line-height:1.2}
+.big{min-height:52px;border-radius:14px;font-size:18px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;background:#fff;padding:0 14px}
+.big svg{width:22px;height:22px;flex:none}
+#go{background:var(--go);color:#fff;flex:1}
+#go.stop{background:#b3261e}
+.ov{position:fixed;inset:0;background:#0f3d4cb0;display:grid;place-items:center;padding:16px;z-index:20;overflow:auto}
+.card{background:#fff;border-radius:22px;padding:22px;width:min(440px,100%)}
+.card.wide{width:min(900px,100%)}
+.card h2{margin:0 0 10px;font-size:30px;line-height:1.05}
+.card p{margin:8px 0}
+.stars{display:flex;gap:4px}.stars svg{width:52px;height:52px}
+.row{display:flex;gap:10px;margin-top:16px}.row>*{flex:1}
+.pri{background:var(--go);color:#fff}.sec{background:var(--desk)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+#grid button{background:var(--sea);color:#fff;border-radius:14px;padding:10px;display:grid;gap:6px;justify-items:center;font-size:15px;line-height:1.15;align-content:space-between}
+#grid button:disabled{background:#d5e2e5;color:#48646e;cursor:default}
+#grid button>svg{width:64px;height:54px}
+#grid .stars svg{width:17px;height:17px}
+#grid .std{background:var(--ink)}
+label{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 0}
+select,input{font-size:17px;min-height:46px;border-radius:12px;border:2px solid #7aa6b2;background:#fff;padding:0 12px;min-width:120px}
+#ans{width:130px;text-align:center;font-size:24px}
+details{margin-top:12px}summary{cursor:pointer;min-height:32px}
+pre{margin:6px 0 0;background:var(--ink);color:#e4f1f3;border-radius:12px;padding:12px;font:500 14px/1.5 ui-monospace,Consolas,monospace;overflow:auto;max-height:26vh;user-select:text;-webkit-user-select:text}
+.ov.won{background:none;place-items:center end;pointer-events:none}.ov.won .card{pointer-events:auto;box-shadow:0 10px 40px #0f3d4c66}
+#pop{position:fixed;z-index:30;background:#fff;border-radius:18px;padding:12px;width:236px;box-shadow:0 10px 40px #0f3d4c66;border:2px solid var(--ink)}
+#pop output{display:flex;align-items:center;justify-content:space-between;font-size:28px;font-weight:800;height:56px}
+#pop output svg{width:56px;height:56px}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.keys button,.opt{height:44px;border-radius:10px;background:var(--desk);font-size:19px;font-weight:800}
+.keys .ok{background:var(--go);color:#fff}
+.opt{display:flex;width:100%;align-items:center;gap:10px;padding:0 12px;font-size:16px;margin-bottom:6px}
+.opt i{width:26px;height:26px;border-radius:50%;flex:none}
+#boat{transition:opacity .4s}
+@keyframes miss{50%{opacity:.35}}.missing{animation:miss 1.6s ease-in-out 3}
+@media(prefers-reduced-motion:reduce){.missing{animation:none}}
+@media(orientation:portrait),(max-width:820px){
+#app{grid-template:auto minmax(0,.8fr) minmax(0,1.2fr)/minmax(0,1fr)}
+#desk{grid-template:auto minmax(0,1fr) auto auto/minmax(0,1fr);gap:8px;padding:9px}
+#prog{grid-row:2}#pal{grid-row:3;flex-flow:row wrap;gap:6px}#pal .blk{min-height:42px;padding:0 9px;font-size:15px}
+.ov.won{place-items:end center}
+}
+@media(orientation:portrait) and (min-width:700px){#pal .blk{min-height:48px;font-size:17px;padding:0 14px}}
+@media(max-width:480px){#app{grid-template-rows:auto minmax(0,.62fr) minmax(0,1.38fr)}#say{min-height:46px}#say p{font-size:15px;line-height:1.25}header{padding:5px 9px}#pal .blk{font-size:14px;padding:0 7px;gap:4px;min-height:40px}#pal .v{min-width:30px;height:28px;padding:0 5px}#pal .blk>svg{width:16px;height:16px}#pal .blk:not(.c) .v{display:none}.big{font-size:16px;padding:0 11px;min-height:48px}#cnt{min-width:58px;font-size:14px}#step span{display:none}.card{padding:16px}}
+@media(orientation:landscape) and (max-height:520px){
+#app{grid-template:auto minmax(0,1fr)/minmax(0,.7fr) minmax(470px,1.3fr)}header{padding:2px 9px}.ic{height:40px}
+#desk{grid-template:auto minmax(0,1fr) auto/minmax(150px,auto) minmax(0,1fr);padding:6px;gap:6px}#prog{grid-row:auto;padding:7px}#pal{grid-row:auto;flex-flow:column wrap;gap:4px;align-content:flex-start}#pal .blk{min-height:36px;font-size:14px}#say{min-height:44px}#say p{font-size:15px;line-height:1.25}.big{min-height:44px}}
+</style>
+</head>
+<body>
+<div id="app">
+<header><a class="ic" id="home" href="./"></a><button class="ic" id="map"></button><h1 id="ttl"></h1><button class="ic" id="snd"></button><button class="ic" id="par"></button></header>
+<div id="stage"><svg id="board" role="img"></svg><div id="watch" hidden></div></div>
+<main id="desk">
+<div id="say"><button class="ic" id="read"></button><p id="msg" aria-live="polite"></p><button id="hint" hidden></button></div>
+<div id="pal"></div>
+<div id="prog"></div>
+<div id="bar"><button class="big" id="go"></button><button class="big" id="step"></button><button class="big" id="reset"></button><button class="big" id="undo"></button><div id="cnt"></div></div>
+</main>
+</div>
+<div id="pop" role="dialog" hidden></div>
+<div class="ov" id="ov" hidden><div class="card" id="card" role="dialog" aria-modal="true" tabindex="-1"></div></div>
+<script>
+{
+// ---------- Words. # marks where a block's value goes. lv: name, goal, hint for each level. ----------
+const TXT={
+en:{name:'English',voice:'en',f:'forward #',b:'back #',r:'turn right #',l:'turn left #',rep:'repeat # times',if:'if #',els:'else',c:'colour #',set:'size = #',add:'size + #',fn:'stamp',size:'size',
+ start:'Start',def:'My stamp',even:'round is even',red:'at a red buoy',green:'at a green buoy',cols:['red','yellow','violet','pink','green'],
+ go:'Go',stop:'Stop',inside:'Put blocks in here',hollow:'The marked repeat is empty. Drag blocks inside it, and the boat will repeat them.',nopaint:'The boat has not painted anything yet. It needs a forward block.',cleared:'Program cleared. Undo brings it back.',step:'Step',reset:'Reset',undo:'Undo',hint:'Hint',again:'Improve it',next:'Next',levels:'Levels',home:'Back to the tree',close:'Close',sound:'Sound',read:'Read aloud',parent:'For parents',blocks:'blocks',best:'3 stars',
+ empty:'Your program is empty. Drag a block in, or tap one.',off:'The paint left the line at the marked block. Check its number.',miss:'Everything painted so far is right. The rest of the line is still missing.',max:n=>`This one allows ${n} blocks at most. Look for a pattern that repeats.`,long:'That program is too long to run. Try smaller repeats.',
+ win:'Pattern complete',tip:n=>`It can be done with ${n} blocks. Can you find how?`,all:'You solved every level. The studio is yours: invent your own.',code:'See it as Python code',
+ studio:'Studio',free:'No target here. Combine any blocks and see what the boat paints. Your program is kept.',
+ gate:'For grown-ups',ask:'What is',wrong:'Not quite. Try again.',lang:'Language',from:'First level',to:'Last level',wipe:'Reset all progress',sure:'Tap again to reset',wiped:'Progress reset',inst:'Install as an app',
+ lv:[['Fish hook','Paint along the line. Tap a number to change it. The labels show lengths in steps.','Forward 100, turn right 90, and so on. The last two pieces are 50 each.'],
+ ['Twin peaks','Each peak is a 60° corner. How far must the boat turn at the tip to come back down?','A full U-turn is 180°. For a 60° corner the boat turns 180 − 60. Start by turning right 30.'],
+ ['Square','Four sides, four turns. Do it with only 3 blocks.','Put forward and turn right inside repeat.'],
+ ['Triangle','Same idea, three sides. Careful: the turn is not 60°.','Going all the way round is always 360°. Divide it by the number of corners. First turn right 30.'],
+ ['Hexagon','Six sides. Work out the turn before you press Go.','360 ÷ 6.'],
+ ['Staircase','Find the piece that repeats. It has two turns.','One stair is forward, right 90, forward, left 90.'],
+ ['Star','Five points, and the boat goes round twice before it is back.','Twice round is 720°. Share it between 5 corners. First turn right 18.'],
+ ['Two-tone','Every side changes colour halfway.','One side is colour, forward, colour, forward, turn.'],
+ ['Square flower','Six squares around one point. Put a loop inside a loop.','The inner loop paints a square. After each square, turn right 60.'],
+ ['Sunburst','12 rays from one centre. Sail out and back again.','Forward 90, back 90, then turn 360 ÷ 12.'],
+ ['Snowflake','Six arms. Each arm carries two small branches at 45°.','Do one arm first: out 50, left 45, out and back 30, right 90, out and back 30, left 45, back 50.'],
+ ['Square spiral','The first side is 10, and every side is 10 longer than the last. The variable size can remember that.','Set size to 10 before the loop. In the loop: forward size, turn, size + 10.'],
+ ['Tunnel','Five squares from one corner. The first side is 20, and each square is 20 bigger.','Outer loop: paint one square with side size, then size + 20.'],
+ ['Striped ring','12 sides, two colours taking turns. Let "round is even" decide.','In the loop: if round is even, one colour, else the other. Then forward 40 and turn 30.'],
+ ['Buoy channel','At a red buoy turn right, at a green one left. Only 6 blocks allowed.','Repeat 8: forward 50, then if at a red buoy, right 90, else left 90.'],
+ ['Open water','Some corners have no buoy, so the boat goes straight on there. 8 blocks at most.','You need two ifs: one for red and one for green. Leave both else parts empty.'],
+ ['Three flags','Teach the boat your own block: build a flag in My stamp, then use it three times.','Stamp: forward 50, a square of 30, back 50. The flags are 70 and 110 apart.'],
+ ['Grand bloom','8 petals in two colours. A petal is two curves, each made of 9 tiny steps: forward 10, turn 10.','Stamp: repeat 2 (repeat 9 (forward 10, right 10), right 90). Then turn 45 after every petal.']]},
+de:{name:'Deutsch',voice:'de',f:'vor #',b:'zurück #',r:'rechts drehen #',l:'links drehen #',rep:'wiederhole # mal',if:'wenn #',els:'sonst',c:'Farbe #',set:'Größe = #',add:'Größe + #',fn:'Stempel',size:'Größe',
+ start:'Start',def:'Mein Stempel',even:'Runde ist gerade',red:'bei roter Boje',green:'bei grüner Boje',cols:['Rot','Gelb','Violett','Rosa','Grün'],
+ go:'Los',stop:'Stopp',inside:'Blöcke hier hinein',hollow:'Die markierte Wiederholung ist leer. Zieh Blöcke hinein, dann wiederholt das Boot sie.',nopaint:'Das Boot hat noch nichts gemalt. Es braucht einen Block vor.',cleared:'Programm gelöscht. Rückgängig holt es zurück.',step:'Schritt',reset:'Reset',undo:'Rückgängig',hint:'Tipp',again:'Verbessern',next:'Weiter',levels:'Level',home:'Zurück zum Baum',close:'Schließen',sound:'Ton',read:'Vorlesen',parent:'Für Eltern',blocks:'Blöcke',best:'3 Sterne',
+ empty:'Dein Programm ist leer. Zieh einen Block hinein oder tipp einen an.',off:'Beim markierten Block hat die Farbe die Linie verlassen. Prüf seine Zahl.',miss:'Bis hierhin stimmt alles. Der Rest der Linie fehlt noch.',max:n=>`Hier sind höchstens ${n} Blöcke erlaubt. Such ein Muster, das sich wiederholt.`,long:'Das Programm ist zu lang. Nimm kleinere Wiederholungen.',
+ win:'Muster fertig',tip:n=>`Es geht mit ${n} Blöcken. Findest du heraus, wie?`,all:'Du hast alle Level gelöst. Im Studio kannst du eigene Muster erfinden.',code:'Als Python-Code ansehen',
+ studio:'Studio',free:'Hier gibt es kein Ziel. Kombiniere Blöcke und schau, was das Boot malt. Dein Programm bleibt gespeichert.',
+ gate:'Für Erwachsene',ask:'Was ist',wrong:'Nicht ganz. Versuch es noch einmal.',lang:'Sprache',from:'Erstes Level',to:'Letztes Level',wipe:'Fortschritt löschen',sure:'Zum Löschen nochmal tippen',wiped:'Fortschritt gelöscht',inst:'Als App installieren',
+ lv:[['Angelhaken','Mal die Linie nach. Tipp auf eine Zahl, um sie zu ändern. Die Schilder zeigen die Längen in Schritten.','Vor 100, rechts drehen 90 und so weiter. Die letzten zwei Stücke sind je 50 lang.'],
+ ['Zwei Gipfel','Jeder Gipfel ist eine 60°-Ecke. Wie weit muss das Boot an der Spitze drehen?','Eine ganze Kehrtwende sind 180°. Für eine 60°-Ecke dreht das Boot 180 − 60. Dreh am Anfang 30 nach rechts.'],
+ ['Quadrat','Vier Seiten, vier Drehungen. Schaff es mit nur 3 Blöcken.','Leg vor und rechts drehen in wiederhole.'],
+ ['Dreieck','Dieselbe Idee mit drei Seiten. Vorsicht: Die Drehung ist nicht 60°.','Einmal ganz herum sind immer 360°. Teil das durch die Zahl der Ecken. Dreh zuerst 30 nach rechts.'],
+ ['Sechseck','Sechs Seiten. Rechne die Drehung aus, bevor du auf Los drückst.','360 ÷ 6.'],
+ ['Treppe','Finde das Stück, das sich wiederholt. Es hat zwei Drehungen.','Eine Stufe ist vor, rechts 90, vor, links 90.'],
+ ['Stern','Fünf Zacken. Das Boot fährt zweimal herum, bis es zurück ist.','Zweimal herum sind 720°. Verteil das auf 5 Ecken. Dreh zuerst 18 nach rechts.'],
+ ['Zweifarbig','Jede Seite wechselt in der Mitte die Farbe.','Eine Seite ist Farbe, vor, Farbe, vor, drehen.'],
+ ['Quadratblume','Sechs Quadrate um einen Punkt. Leg eine Schleife in eine Schleife.','Die innere Schleife malt ein Quadrat. Dreh nach jedem Quadrat 60 nach rechts.'],
+ ['Sonne','12 Strahlen aus einer Mitte. Fahr hinaus und wieder zurück.','Vor 90, zurück 90, dann 360 ÷ 12 drehen.'],
+ ['Schneeflocke','Sechs Arme. Jeder Arm hat zwei kleine Zweige mit 45°.','Mach erst einen Arm: 50 hinaus, links 45, 30 hin und zurück, rechts 90, 30 hin und zurück, links 45, 50 zurück.'],
+ ['Eckige Spirale','Die erste Seite ist 10, jede weitere ist 10 länger. Die Variable Größe kann sich das merken.','Setz Größe vor der Schleife auf 10. In der Schleife: vor Größe, drehen, Größe + 10.'],
+ ['Tunnel','Fünf Quadrate aus einer Ecke. Die erste Seite ist 20, jedes Quadrat ist 20 größer.','Äußere Schleife: ein Quadrat mit der Seite Größe malen, dann Größe + 20.'],
+ ['Streifenring','12 Seiten, zwei Farben im Wechsel. Lass „Runde ist gerade“ entscheiden.','In der Schleife: wenn Runde gerade ist, die eine Farbe, sonst die andere. Dann vor 40 und 30 drehen.'],
+ ['Bojenkanal','Bei roter Boje rechts, bei grüner links. Nur 6 Blöcke erlaubt.','Wiederhole 8: vor 50, dann wenn bei roter Boje rechts 90, sonst links 90.'],
+ ['Offenes Wasser','An manchen Punkten ist keine Boje, dort geht es geradeaus. Höchstens 8 Blöcke.','Du brauchst zwei Mal wenn: einmal für Rot, einmal für Grün. Beide sonst bleiben leer.'],
+ ['Drei Flaggen','Bring dem Boot einen eigenen Block bei: Bau eine Flagge in Mein Stempel und nutze sie dreimal.','Stempel: vor 50, ein Quadrat mit 30, zurück 50. Die Flaggen stehen 70 und 110 auseinander.'],
+ ['Große Blüte','8 Blätter in zwei Farben. Ein Blatt sind zwei Bögen aus je 9 kleinen Schritten: vor 10, drehen 10.','Stempel: wiederhole 2 (wiederhole 9 (vor 10, rechts 10), rechts 90). Dann nach jedem Blatt 45 drehen.']]},
+ta:{name:'தமிழ்',voice:'ta',f:'முன்னே #',b:'பின்னே #',r:'வலது திரும்பு #',l:'இடது திரும்பு #',rep:'# முறை செய்',if:'# என்றால்',els:'இல்லையெனில்',c:'நிறம் #',set:'அளவு = #',add:'அளவு + #',fn:'முத்திரை',size:'அளவு',
+ start:'தொடக்கம்',def:'என் முத்திரை',even:'சுற்று இரட்டை எண்',red:'சிவப்பு மிதவை',green:'பச்சை மிதவை',cols:['சிவப்பு','மஞ்சள்','ஊதா','இளஞ்சிவப்பு','பச்சை'],
+ go:'போ',stop:'நிறுத்து',inside:'கட்டைகளை இங்கே வை',hollow:'குறியிட்ட "முறை செய்" கட்டை காலியாக உள்ளது. கட்டைகளை அதன் உள்ளே இழு.',nopaint:'படகு இன்னும் எதையும் வரையவில்லை. முன்னே கட்டை தேவை.',cleared:'நிரல் அழிக்கப்பட்டது. பின்வாங்கு அழுத்தினால் திரும்ப வரும்.',step:'ஒரு அடி',reset:'மறுபடி',undo:'பின்வாங்கு',hint:'குறிப்பு',again:'மேம்படுத்து',next:'அடுத்து',levels:'நிலைகள்',home:'மரத்துக்குத் திரும்பு',close:'மூடு',sound:'ஒலி',read:'படித்துக் காட்டு',parent:'பெற்றோருக்கு',blocks:'கட்டைகள்',best:'3 நட்சத்திரம்',
+ empty:'நிரல் காலியாக உள்ளது. ஒரு கட்டையை இழு அல்லது தொடு.',off:'குறியிட்ட கட்டையில் வண்ணம் கோட்டை விட்டு விலகியது. அதன் எண்ணைச் சரிபார்.',miss:'இதுவரை எல்லாம் சரி. கோட்டின் மீதி இன்னும் உள்ளது.',max:n=>`இங்கே அதிகபட்சம் ${n} கட்டைகள். திரும்பத் திரும்ப வரும் வடிவத்தைத் தேடு.`,long:'நிரல் மிக நீளமானது. சிறிய எண்களை முயற்சி செய்.',
+ win:'வடிவம் முடிந்தது',tip:n=>`${n} கட்டைகளில் முடியும். எப்படி என்று கண்டுபிடி!`,all:'எல்லா நிலைகளையும் முடித்துவிட்டாய். இனி ஸ்டுடியோவில் நீயே உருவாக்கு.',code:'Python நிரலாகப் பார்',
+ studio:'ஸ்டுடியோ',free:'இங்கே இலக்கு இல்லை. கட்டைகளைச் சேர்த்து படகு என்ன வரைகிறது என்று பார். உன் நிரல் சேமிக்கப்படும்.',
+ gate:'பெரியவர்களுக்கு',ask:'விடை என்ன',wrong:'சரியில்லை. மீண்டும் முயலவும்.',lang:'மொழி',from:'முதல் நிலை',to:'கடைசி நிலை',wipe:'முன்னேற்றத்தை அழி',sure:'அழிக்க மீண்டும் தொடவும்',wiped:'அழிக்கப்பட்டது',inst:'செயலியாக நிறுவு',
+ lv:[['தூண்டில்','கோட்டின் மேல் வண்ணம் தீட்டு. எண்ணைத் தொட்டு மாற்று. நீளங்கள் படத்தில் உள்ளன.','முன்னே 100, வலது 90, அப்படியே தொடர். கடைசி இரண்டு துண்டுகள் 50.'],
+ ['இரு சிகரங்கள்','ஒவ்வொரு சிகரமும் 60° கோணம். உச்சியில் படகு எவ்வளவு திரும்ப வேண்டும்?','முழுதாகத் திரும்ப 180°. 60° மூலைக்கு 180 − 60 திரும்பு. முதலில் வலது 30.'],
+ ['சதுரம்','நான்கு பக்கம், நான்கு திருப்பம். 3 கட்டைகளில் செய்.','முன்னே, வலது இரண்டையும் "முறை செய்" கட்டைக்குள் வை.'],
+ ['முக்கோணம்','அதே யோசனை, மூன்று பக்கம். கவனம்: திருப்பம் 60° அல்ல.','ஒரு முழுச் சுற்று 360°. அதை மூலைகளின் எண்ணிக்கையால் வகு. முதலில் வலது 30.'],
+ ['அறுகோணம்','ஆறு பக்கம். போ அழுத்தும் முன் திருப்பத்தைக் கணக்கிடு.','360 ÷ 6.'],
+ ['படிக்கட்டு','திரும்ப வரும் துண்டைக் கண்டுபிடி. அதில் இரண்டு திருப்பங்கள்.','ஒரு படி: முன்னே, வலது 90, முன்னே, இடது 90.'],
+ ['நட்சத்திரம்','ஐந்து முனைகள். படகு இரண்டு முறை சுற்றிய பிறகே திரும்பி வரும்.','இரண்டு சுற்று 720°. அதை 5 ஆல் வகு. முதலில் வலது 18.'],
+ ['இரு நிறம்','ஒவ்வொரு பக்கமும் நடுவில் நிறம் மாறும்.','ஒரு பக்கம்: நிறம், முன்னே, நிறம், முன்னே, திரும்பு.'],
+ ['சதுரப் பூ','ஒரு புள்ளியைச் சுற்றி ஆறு சதுரங்கள். சுழற்சிக்குள் சுழற்சி வை.','உள் சுழற்சி ஒரு சதுரம் வரையும். பிறகு வலது 60.'],
+ ['சூரியன்','நடுவிலிருந்து 12 கதிர்கள். வெளியே போய்த் திரும்பி வா.','முன்னே 90, பின்னே 90, பிறகு 360 ÷ 12 திரும்பு.'],
+ ['பனித்துகள்','ஆறு கைகள். ஒவ்வொன்றிலும் 45° யில் இரண்டு கிளைகள்.','முதலில் ஒரு கை: முன்னே 50, இடது 45, 30 போய் வா, வலது 90, 30 போய் வா, இடது 45, பின்னே 50.'],
+ ['சதுரச் சுருள்','முதல் பக்கம் 10. ஒவ்வொரு பக்கமும் 10 அதிகம். "அளவு" அதை நினைவில் வைக்கும்.','சுழற்சிக்கு முன் அளவு = 10. உள்ளே: முன்னே அளவு, திரும்பு, அளவு + 10.'],
+ ['சுரங்கம்','ஒரே மூலையிலிருந்து ஐந்து சதுரங்கள். முதல் பக்கம் 20, ஒவ்வொன்றும் 20 பெரியது.','வெளிச் சுழற்சி: அளவு பக்கமுள்ள ஒரு சதுரம், பிறகு அளவு + 20.'],
+ ['வரி வளையம்','12 பக்கங்கள், இரண்டு நிறங்கள் மாறி மாறி.','சுற்று இரட்டை எண் என்றால் ஒரு நிறம், இல்லையெனில் மற்றது. பிறகு முன்னே 40, திருப்பம் 30.'],
+ ['மிதவை வழி','சிவப்பு மிதவையில் வலது, பச்சையில் இடது. 6 கட்டைகள் மட்டும்.','8 முறை: முன்னே 50, சிவப்பு மிதவை என்றால் வலது 90, இல்லையெனில் இடது 90.'],
+ ['திறந்த கடல்','சில இடங்களில் மிதவை இல்லை, அங்கே நேராகப் போ. அதிகபட்சம் 8 கட்டைகள்.','இரண்டு "என்றால்" தேவை: சிவப்புக்கு ஒன்று, பச்சைக்கு ஒன்று. "இல்லையெனில்" காலி.'],
+ ['மூன்று கொடிகள்','உன் சொந்தக் கட்டையை உருவாக்கு: என் முத்திரையில் ஒரு கொடி, அதை மூன்று முறை பயன்படுத்து.','முத்திரை: முன்னே 50, 30 சதுரம், பின்னே 50. கொடிகளின் இடைவெளி 70, 110.'],
+ ['பெரும் மலர்','இரண்டு நிறங்களில் 8 இதழ்கள். ஒரு இதழ் இரண்டு வளைவுகள்; ஒரு வளைவு 9 சிறு அடிகள்: முன்னே 10, திருப்பம் 10.','முத்திரை: 2 முறை (9 முறை (முன்னே 10, வலது 10), வலது 90). ஒவ்வொரு இதழுக்கும் பிறகு 45 திரும்பு.']]}
+};
+// ---------- Levels. sol is a shortest known answer: it draws the target and sets the 3 star count. ----------
+let uid=1;
+const mk=(t,v,a,b)=>({id:'b'+uid++,t,...(v!=null&&{v}),...(a&&{a}),...(b&&{b})});
+const F=n=>mk('f',n),B=n=>mk('b',n),Rt=n=>mk('r',n),Lt=n=>mk('l',n),Rep=(n,...a)=>mk('rep',n,a),If=(c,a,b=[])=>mk('if',c,a,b),C=n=>mk('c',n),Set_=n=>mk('set',n),Add=n=>mk('add',n),Fn=()=>mk('fn');
+const channel=(turns,s)=>{let x=0,y=0,d=0;const o=[];for(const t of turns){x+=[0,s,0,-s][d];y+=[-s,0,s,0][d];if(t!='-'){o.push([x,y,t=='R'?'red':'green']);d=(d+(t=='R'?1:3))%4}}return o};
+const LEVELS=[
+ {use:'f r',sol:[F(100),Rt(90),F(50),Rt(90),F(50)]},
+ {use:'f r l',sol:[Rt(30),F(100),Rt(120),F(100),Lt(120),F(100),Rt(120),F(100)]},
+ {use:'f r rep',sol:[Rep(4,F(100),Rt(90))]},
+ {use:'f r rep',sol:[Rt(30),Rep(3,F(150),Rt(120))]},
+ {use:'f r rep',sol:[Rep(6,F(70),Rt(60))]},
+ {use:'f r l rep',sol:[Rep(5,F(30),Rt(90),F(30),Lt(90))]},
+ {use:'f r rep',sol:[Rt(18),Rep(5,F(150),Rt(144))]},
+ {use:'f r rep c',sol:[Rt(30),Rep(3,C(1),F(70),C(3),F(70),Rt(120))]},
+ {use:'f r rep c',sol:[Rep(6,Rep(4,F(60),Rt(90)),Rt(60))]},
+ {use:'f b r rep',sol:[Rep(12,F(90),B(90),Rt(30))]},
+ {use:'f b r l rep',sol:[Rep(6,F(50),Lt(45),F(30),B(30),Rt(90),F(30),B(30),Lt(45),B(50),Rt(60))]},
+ {use:'f r rep set add',sol:[Set_(10),Rep(14,F('size'),Rt(90),Add(10))]},
+ {use:'f r rep set add',sol:[Set_(20),Rep(5,Rep(4,F('size'),Rt(90)),Add(20))]},
+ {use:'f r rep if c',conds:['even'],sol:[Rep(12,If('even',[C(2)],[C(1)]),F(40),Rt(30))]},
+ {use:'f r l rep if',conds:['red','green'],max:6,buoys:channel('RLRRLLRL',50),sol:[Rep(8,F(50),If('red',[Rt(90)],[Lt(90)]))]},
+ {use:'f r l rep if',conds:['red','green'],max:8,buoys:channel('-R-LR-R--L--',40),sol:[Rep(12,F(40),If('red',[Rt(90)]),If('green',[Lt(90)]))]},
+ {use:'f b r l rep fn',max:18,sol:[Fn(),Rt(90),F(70),Lt(90),Fn(),Rt(90),F(110),Lt(90),Fn()],def:[F(50),Rep(4,F(30),Rt(90)),B(50)]},
+ {use:'f r rep if c fn',conds:['even'],sol:[Rep(8,If('even',[C(2)],[C(3)]),Fn(),Rt(45))],def:[Rep(2,Rep(9,F(10),Rt(10)),Rt(90))]}
+];
+const STUDIO=LEVELS.length;
+LEVELS.push({free:true,use:'f b r l rep if c set add fn',conds:['even'],sol:[]});
+const PAINT=['#ff5a4f','#ffd23c','#ab8bff','#ff8cc0','#5fdc6b'],DEF={f:50,b:50,r:90,l:90,rep:4,c:1,set:10,add:10};
+const KEY='paintboat-2',$=i=>document.getElementById(i),still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+// ---------- Program engine: turns blocks into a list of moves ----------
+const count=l=>l.reduce((n,k)=>n+1+count(k.a||[])+count(k.b||[]),0);
+function compile(p,buoys=[]){
+ const e={x:0,y:0,h:0,c:0,size:10},ops=[],rounds=[];let depth=0;
+ const num=v=>v=='size'?e.size:v,push=(k,o={})=>{if(ops.length>=4000)throw 'long';ops.push({id:k.id,t:k.t,...e,rounds:rounds.map(r=>[...r]),...o})};
+ const test=c=>c=='even'?(rounds.at(-1)?.[1]||0)%2==0:buoys.some(b=>b[2]==c&&Math.hypot(b[0]-e.x,b[1]-e.y)<3);
+ let guard=0;
+ const run=l=>{for(const k of l){if(++guard>20000)throw 'long';
+  if(k.t=='f'||k.t=='b'){const n=num(k.v)*(k.t=='b'?-1:1),x0=e.x,y0=e.y,r=e.h*Math.PI/180;e.x+=Math.sin(r)*n;e.y-=Math.cos(r)*n;push(k,{x0,y0})}
+  else if(k.t=='r'||k.t=='l'){e.h+=num(k.v)*(k.t=='l'?-1:1);push(k)}
+  else if(k.t=='c'){e.c=k.v;push(k)}
+  else if(k.t=='set'){e.size=k.v;push(k)}
+  else if(k.t=='add'){e.size+=k.v;push(k)}
+  else if(k.t=='rep'){for(let i=1;i<=k.v;i++){rounds.push([k.id,i,k.v]);run(k.a);rounds.pop()}}
+  else if(k.t=='if')run(test(k.v)?k.a:k.b);
+  else if(k.t=='fn'){if(depth>0)continue;depth++;run(p.def);depth--}}};
+ run(p.main);return ops;
+}
+const segsOf=ops=>ops.filter(o=>o.x0!=null&&Math.hypot(o.x-o.x0,o.y-o.y0)>.01);
+const near=(px,py,s)=>{const dx=s.x-s.x0,dy=s.y-s.y0,q=Math.max(0,Math.min(1,((px-s.x0)*dx+(py-s.y0)*dy)/(dx*dx+dy*dy)));return Math.hypot(px-s.x0-q*dx,py-s.y0-q*dy)<1.5};
+const covered=(s,by)=>{const n=Math.max(1,Math.ceil(Math.hypot(s.x-s.x0,s.y-s.y0)/2));for(let i=0;i<=n;i++){const x=s.x0+(s.x-s.x0)*i/n,y=s.y0+(s.y-s.y0)*i/n;if(!by.some(t=>t.c==s.c&&near(x,y,t)))return false}return true};
+LEVELS.forEach(l=>{
+ l.t=segsOf(compile({main:l.sol,def:l.def||[]},l.buoys));l.par=count(l.sol)+count(l.def||[]);
+ const xs=[0],ys=[0];for(const s of l.t){xs.push(s.x);ys.push(s.y)}
+ let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);if(l.free){x0=y0=-170;x1=y1=170}
+ l.k=Math.max(x1-x0,y1-y0,60)/260;const m=62*l.k;l.box=[x0-m,y0-m,x1-x0+2*m,y1-y0+2*m];
+});
+
+// ---------- Saved on this device only ----------
+let S={lang:'en',mute:false,from:1,to:STUDIO,stars:{},lv:0,progs:{}};
+try{const old=JSON.parse(localStorage.getItem('kutti-paintboat-1')||'{}');if(old.lang)S.lang=old.lang;Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
+// Language and sound are shared with the other themes.
+try{const g=JSON.parse(localStorage.getItem('codetree-1')||'{}');if(g.lang)S.lang=g.lang;if(g.mute!=null)S.mute=g.mute}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem('codetree-1',JSON.stringify({lang:S.lang,mute:S.mute}))}catch{}};
+const T=()=>TXT[S.lang]||TXT.en;
+// Two levels past the last solved one are open, so nobody gets stuck on a single puzzle.
+const inRange=i=>i>=S.from-1&&i<S.to,open=i=>i==STUDIO||(inRange(i)&&i<=Math.max(S.from-2,...Object.keys(S.stars).map(Number))+3);
+
+// ---------- Drawings ----------
+const ln=(d,w=2.6)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const I={f:ln('<path d="M12 20V4M5 11l7-7 7 7"/>'),b:ln('<path d="M12 4v16M5 13l7 7 7-7"/>'),r:ln('<path d="M5 20v-5a6 6 0 0 1 6-6h9M15 3.500 20.500 9 15 14.500"/>'),l:ln('<path d="M19 20v-5a6 6 0 0 0-6-6H4M9 3.500 3.500 9 9 14.500"/>'),rep:ln('<path d="M20 12a8 8 0 1 1-2.500-5.800M20.500 2v5h-5"/>'),if:ln('<path d="M12 21v-7M12 14 5 7M12 14l7-7M5 12V7h5M14 7h5v5"/>'),c:ln('<path d="M12 3s7 7.500 7 12a7 7 0 0 1-14 0c0-4.500 7-12 7-12z"/>'),set:ln('<path d="M3 17V7h18v10zM8 7v4M12 7v6M16 7v4"/>'),add:ln('<path d="M12 5v14M5 12h14"/>'),fn:ln('<path d="M9 13c0-3-2-4-2-6a5 5 0 0 1 10 0c0 2-2 3-2 6zM5 13h14v4H5zM5 21h14"/>'),
+ go:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15L19.500 12z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>',
+ stop:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3" fill="currentColor"/></svg>',
+ step:ln('<path d="M5 5v14l9-7zM19 5v14" fill="currentColor"/>'),undo:ln('<path d="M8 4 3.500 8.500 8 13M4 8.500h10a5.500 5.500 0 0 1 0 11H8"/>'),back:ln('<path d="M4 12a8 8 0 1 0 2.500-5.800M3.500 2v5h5"/>'),
+ home:ln('<path d="M12 21v-7M12 14c-5 0-8-2-8-5a4 4 0 0 1 4-4 4.500 4.500 0 0 1 8 0 4 4 0 0 1 4 4c0 3-3 5-8 5zM8 21h8"/>',2.2),map:ln('<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/>',2.2),par:ln('<circle cx="9" cy="7" r="3.500"/><path d="M2.500 20a6.500 6.500 0 0 1 13 0"/><circle cx="18" cy="12" r="2"/><path d="M18 17a4 4 0 0 1 3.500 3"/>',2.2),
+ snd:on=>ln('<path d="M4 9.500v5h3.500L12 19V5L7.500 9.500z" fill="currentColor"/>'+(on?'<path d="M16 9a4.500 4.500 0 0 1 0 6M19 6a9 9 0 0 1 0 12"/>':'<path d="m16.500 9.500 5 5M21.500 9.500l-5 5"/>'),2.2),read:ln('<path d="M3 5h18v11H12l-5 4v-4H3z"/><path d="M8 10.500h8"/>',2.2)};
+const star=on=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l2.900 6 6.600.900-4.800 4.600 1.200 6.500L12 17.400l-5.900 3.100 1.200-6.500L2.500 9.400l6.600-.900z" fill="${on?'#ffc93c':'#ffffff55'}" stroke="${on?'#c48500':'#8ba9b2'}" stroke-width="1.300" stroke-linejoin="round"/></svg>`;
+const stars=n=>`<div class="stars" role="img" aria-label="${n}/3">${[1,2,3].map(i=>star(i<=n)).join('')}</div>`;
+// Seen from above, bow up. The paint leaves from the centre.
+const BOAT=`<path d="M-15 40Q0 62-20 92M15 40Q0 62 20 92" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".5"/>
+<path d="M4-58C30-26 32 10 26 44H-18C-26 10-24-26 4-58z" fill="#0f3d4c" opacity=".35" transform="translate(5 7)"/>
+<path d="M0-62C26-30 29 8 23 40Q0 46-23 40C-29 8-26-30 0-62z" fill="#fff"/><path d="M0-62C26-30 29 8 23 40Q12 43 6 43 20-6 0-62z" fill="#cfdfe4"/>
+<path d="M0-47C17-24 20 4 16 31Q0 35-16 31C-20 4-17-24 0-47z" fill="#ff7a2f"/><path d="M0-47C17-24 20 4 16 31Q8 33 4 33 14-6 0-47z" fill="#e05f17"/>
+<path d="M-13-12Q0-25 13-12L10 0H-10z" fill="#0f3d4c"/><path d="M-9-11Q-3-17 2-17L-1-3H-7z" fill="#5fa9bd"/>
+<rect x="-9" y="40" width="18" height="14" rx="4" fill="#0f3d4c"/><circle cy="17" r="10" fill="#0f3d4c"/><circle cy="17" r="7" class="paint"/>`;
+const buoy=(b,k)=>`<g transform="translate(${b[0]} ${b[1]}) scale(${k})"><ellipse cx="3" cy="4" rx="14" ry="13" fill="#0f3d4c" opacity=".35"/><circle r="13" fill="#fff"/>${b[2]=='red'?'<circle r="9.500" fill="#e0352b"/>':'<rect x="-8" y="-8" width="16" height="16" rx="2" fill="#168a43"/>'}</g>`;
+const path=(ss,w,col,x='')=>ss.length?`<path d="${ss.map(s=>`M${s.x0.toFixed(2)} ${s.y0.toFixed(2)}L${s.x.toFixed(2)} ${s.y.toFixed(2)}`).join('')}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" ${x}/>`:'';
+const thumb=l=>`<svg viewBox="${l.box.join(' ')}" aria-hidden="true">${l.free?'<path d="M-90 60C-40-140 40-140 0 0S60 130 110-50" fill="none" stroke="#ffd23c" stroke-width="26" stroke-linecap="round"/>':PAINT.map((c,i)=>path(l.t.filter(s=>s.c==i),13*l.k,i?c:'#fff')).join('')}</svg>`;
+
+let prog={main:[],def:[]},undoS=[],fails=0,active='main',said='',stuck=null,P={x:0,y:0,h:0,c:0},R=null;
+const L=()=>LEVELS[S.lv];
+const pose=()=>{$('boat').setAttribute('transform',`translate(${P.x} ${P.y}) rotate(${P.h}) scale(${.42*L().k})`);$('boat').querySelector('.paint').setAttribute('fill',PAINT[P.c])};
+function drawBoard(){
+ const l=L(),[bx,by,bw,bh]=l.box,k=l.k;let g='';
+ const N=Math.ceil(Math.max(bw,bh)*2.2/50)*50,g1=[],g2=[];
+ for(let i=-N;i<=N;i+=50)(i%100?g1:g2).push(`M${i} ${-N}V${N}M${-N} ${i}H${N}`);
+ g+=`<path d="${g1.join('')}" stroke="#ffffff1c" stroke-width="${k}"/><path d="${g2.join('')}" stroke="#ffffff38" stroke-width="${1.2*k}"/>`;
+ // chart details in the margins: a compass rose and depth curves
+ g+=`<g fill="none" stroke="#ffffff30" stroke-width="${2*k}">${[0,1,2].map(i=>`<path d="M${bx-N/2} ${by+bh+(20+i*26)*k}C${bx+bw*.2} ${by+bh-(30-i*26)*k} ${bx+bw*.55} ${by+bh+(70+i*26)*k} ${bx+bw+N/2} ${by+bh-(60-i*26)*k}"/>`).join('')}</g>`;
+ if(!l.free){
+  g+=path(l.t,15*k,'#0d6071')+PAINT.map((c,i)=>path(l.t.filter(s=>s.c==i),4.500*k,i?c:'#fff',`stroke-dasharray="${.1*k} ${8*k}"`)).join('');
+  g+=(l.buoys||[]).map(b=>buoy(b,k)).join('');
+ }
+ g+=`<g id="p0"></g><g id="p1"></g><g id="miss"></g>`;
+ const seen=new Set,put=[[0,0]];let lab='';
+ for(const s of l.t){const n=Math.round(Math.hypot(s.x-s.x0,s.y-s.y0));if(n<20||seen.has(n)||seen.size>3)continue;seen.add(n);
+  const mx=(s.x+s.x0)/2,my=(s.y+s.y0)/2,ux=(s.y-s.y0)/n,uy=-(s.x-s.x0)/n,o=19*k;
+  // put the label on the side with more free water
+  const free=q=>Math.min(...l.t.filter(t=>t!=s).map(t=>{const w=[0,.25,.5,.75,1].map(z=>Math.hypot(t.x0+(t.x-t.x0)*z-mx-ux*o*q,t.y0+(t.y-t.y0)*z-my-uy*o*q));return Math.min(...w)}),99*k),q=free(1)>=free(-1)?1:-1;
+  const lx=mx+ux*o*q,ly=my+uy*o*q;if(put.some(p=>Math.abs(p[0]-lx)<34*k&&Math.abs(p[1]-ly)<22*k)&&n<50)continue;put.push([lx,ly]);
+  lab+=`<g transform="translate(${mx+ux*o*q} ${my+uy*o*q}) scale(${k})"><rect x="-16" y="-10" width="32" height="20" rx="6" fill="#fff"/><text text-anchor="middle" y="5" font-size="14" font-weight="800" fill="#0f3d4c">${n}</text></g>`}
+ g+=lab+`<g id="boat">${BOAT}</g><g id="bub"></g>`;
+ $('board').setAttribute('viewBox',l.box.join(' '));$('board').innerHTML=g;home();
+}
+function home(){P={x:0,y:0,h:0,c:0};for(const i of['p0','p1','miss','bub'])$(i).innerHTML='';stuck=null;$('watch').hidden=true;pose()}
+
+// ---------- Blocks on screen ----------
+const lists=()=>{const o={main:prog.main,def:prog.def},w=l=>l.forEach(k=>{if(k.a){o[k.id]=k.a;w(k.a)}if(k.b){o[k.id+'-e']=k.b;w(k.b)}});w(prog.main);w(prog.def);return o};
+const find=id=>{for(const[li,a]of Object.entries(lists())){const i=a.findIndex(k=>k.id==id);if(i>=0)return{a,i,k:a[i],li}}};
+const val=k=>k.t=='c'?`<i style="background:${PAINT[k.v]}"></i>`:k.t=='if'?T()[k.v]:k.v=='size'?T().size:k.v+(k.t=='r'||k.t=='l'?'°':'');
+const label=(k,tag='button')=>I[k.t]+T()[k.t].split('#').map(s=>s.trim()&&`<span>${s.trim()}</span>`).join(k.v==null?'':`<${tag} class="v" ${tag=='button'?`data-v="${k.id}" aria-label="${k.t=='c'?T().cols[k.v]:val(k)}"`:''}>${val(k)}</${tag}>`);
+const list=(id,a)=>`<div class="list ${active==id?'active':''}" data-list="${id}" ${id=='main'?'id="main"':''} ${a.length||id=='main'||id=='def'||find(id.replace('-e',''))?.k.t!='rep'?'':`data-tip="${T().inside}"`}>${a.map(blk).join('')}</div>`;
+const blk=k=>`<div class="blk ${k.t} ${k.a?'box':''}" data-id="${k.id}" tabindex="0" role="group" aria-label="${T()[k.t].replace('#',k.t=='c'?T().cols[k.v]:k.v==null?'':val(k))}">${k.a?`<div class="hd">${label(k)}</div>${list(k.id,k.a)}${k.b?`<div class="els">${T().els}</div>${list(k.id+'-e',k.b)}`:''}`:label(k)}</div>`;
+const uses=t=>L().use.split(' ').includes(t);
+function draw(focus){
+ if(!lists()[active])active='main';
+ const el=$('prog'),y=el.scrollTop;
+ el.innerHTML=(uses('fn')?`<div class="defb"><div class="start">${T().def}</div>${list('def',prog.def)}</div>`:'')+`<div style="flex:1;display:flex;flex-direction:column"><div class="start">${T().start}</div>${list('main',prog.main)}</div>`;
+ el.scrollTop=y;
+ if(stuck)el.querySelector(`[data-id="${stuck}"]`)?.classList.add('stuck');
+ if(focus)el.querySelector(`[data-id="${focus}"]`)?.focus();
+ const n=count(prog.main)+count(prog.def),l=L();
+ $('cnt').innerHTML=l.free?`${n} ${T().blocks}`:`${n}${l.max?' / '+l.max:''} ${T().blocks}<br>${T().best}: ${l.par}`;
+ $('cnt').style.color=l.max&&n>l.max?'#b3261e':'';
+ const can=undoS.length||n;$('undo').disabled=!can;$('undo').style.opacity=can?1:.45;
+}
+function edit(fn){halt();undoS.push(JSON.stringify(prog));if(undoS.length>80)undoS.shift();fn();stuck=null;if($('p0').childElementCount||$('bub').innerHTML)home();S.progs[S.lv]=prog;save();draw()}
+const make=t=>mk(t,t=='if'?L().conds[0]:DEF[t],t=='rep'||t=='if'?[]:null,t=='if'?[]:null);
+function add(t){if(t=='fn'&&inDef(active))active='main';edit(()=>{const k=make(t);lists()[active].push(k);if(k.a)active=k.id;draw()});beep('tap');$('prog').querySelector('.active')?.lastElementChild?.scrollIntoView({block:'nearest'})}
+const inDef=li=>{if(li=='def')return true;if(li=='main')return false;return inDef(find(li.replace('-e',''))?.li||'main')};
+const hasFn=k=>k.t=='fn'||[...(k.a||[]),...(k.b||[])].some(hasFn);
+
+// ---------- Value picker ----------
+let pick=null;
+function openPick(id){
+ const k=find(id).k,btn=$('prog').querySelector(`[data-v="${id}"]`);pick={id,k,s:String(k.v),fresh:true};
+ drawPick();const p=$('pop');p.hidden=false;const r=btn.getBoundingClientRect(),h=p.offsetHeight,w=p.offsetWidth;
+ p.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right+10+w<innerWidth?r.right+10:r.left-w-10))+'px';p.style.top=Math.max(8,Math.min(innerHeight-h-8,r.top-h/2))+'px';p.querySelector('button').focus({focusVisible:false,preventScroll:true});
+}
+function drawPick(){
+ const{k,s}=pick,p=$('pop');
+ if(k.t=='c')p.innerHTML=PAINT.map((c,i)=>`<button class="opt" data-o="${i}"><i style="background:${c}"></i>${T().cols[i]}</button>`).join('');
+ else if(k.t=='if')p.innerHTML=L().conds.map(c=>`<button class="opt" data-o="${c}">${T()[c]}</button>`).join('');
+ else{const ang=k.t=='r'||k.t=='l',n=+s||0,a=(k.t=='l'?-n:n)*Math.PI/180,big=Math.abs(n)%360>180?1:0;
+  p.innerHTML=`<output><span>${s=='size'?T().size:(s||'0')+(ang?'°':'')}</span>${ang?`<svg viewBox="-30 -30 60 60" aria-hidden="true"><circle r="24" fill="#e4f1f3"/><path d="M0 0V-24" stroke="#7aa6b2" stroke-width="3"/>${n%360?`<path d="M0 0V-24A24 24 0 ${big} ${k.t=='l'?0:1} ${24*Math.sin(a)} ${-24*Math.cos(a)}z" fill="#7446b8" opacity=".35"/>`:''}<path d="M0 0L${24*Math.sin(a)} ${-24*Math.cos(a)}" stroke="#7446b8" stroke-width="5" stroke-linecap="round"/></svg>`:''}</output>${uses('set')&&(k.t=='f'||k.t=='b')?`<button class="opt" data-o="size" style="background:var(--var);color:#fff">${T().size}</button>`:''}<div class="keys">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')}${k.t=='add'?'<button data-k="-" aria-label="minus">±</button>':'<button data-k="x" aria-label="delete">⌫</button>'}<button data-k="0">0</button><button class="ok" data-k="ok">OK</button></div>`}
+}
+function closePick(v){const p=pick;pick=null;$('pop').hidden=true;if(!p||v===undefined)return;if(v!==p.k.v){edit(()=>{find(p.id).k.v=v})}$('prog').querySelector(`[data-v="${p.id}"]`)?.focus({focusVisible:false})}
+function key(c){
+ const lim={f:400,b:400,r:360,l:360,rep:99,set:200,add:99}[pick.k.t];
+ if(c=='ok'){if(pick.s=='size')return closePick('size');let n=Math.min(lim,+pick.s||0);if(pick.k.t=='rep')n=Math.max(1,n);return closePick(n)}
+ if(pick.s=='size')pick.s='';
+ if(c=='-')pick.s=pick.s.startsWith('-')?pick.s.slice(1):'-'+pick.s;
+ else if(c=='x')pick.s=pick.fresh?'':pick.s.slice(0,-1);
+ else{const t=(pick.fresh?'':pick.s)+c;if(Math.abs(+t)<=lim)pick.s=String(+t)}
+ pick.fresh=false;drawPick();
+}
+$('pop').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const o=b.dataset.o;if(o)closePick(pick.k.t=='c'?+o:o);else key(b.dataset.k)});
+document.addEventListener('keydown',e=>{if(!pick||pick.k.t=='c'||pick.k.t=='if')return;const c=/^[0-9]$/.test(e.key)?e.key:{Backspace:'x',Enter:'ok','-':pick.k.t=='add'?'-':0}[e.key];if(c){e.preventDefault();e.stopPropagation();key(c)}},true);
+addEventListener('pointerdown',e=>{if(pick&&!e.target.closest('#pop'))key2close()},true);
+const key2close=()=>pick.k.t=='c'||pick.k.t=='if'?closePick():key('ok');
+
+// ---------- Drag, tap and keyboard ----------
+// Browsers drop a tap that comes right after a drag, so touch taps on buttons are taken from pointerup instead of click.
+let press=null,touch=false,drag=null,noClick=0;
+addEventListener('pointerdown',e=>{touch=e.pointerType=='touch';press=touch?{b:e.target.closest('button'),x:e.clientX,y:e.clientY}:null},true);
+addEventListener('pointercancel',()=>press=null,true);
+addEventListener('pointerup',e=>{const p=press;press=null;if(p?.b?.isConnected&&!p.b.disabled&&Math.hypot(e.clientX-p.x,e.clientY-p.y)<14)p.b.click()});
+addEventListener('click',e=>{if(touch&&e.isTrusted&&e.detail&&e.target.closest('button')){e.stopPropagation();e.preventDefault()}},true);
+document.addEventListener('pointerdown',e=>{
+ const el=e.target.closest('#desk .blk');if(!el||e.button>0||drag||R?.auto)return;
+ drag={el,p:e.pointerId,x:e.clientX,y:e.clientY,t:el.dataset.t,id:el.dataset.id};
+});
+document.addEventListener('pointermove',e=>{
+ if(!drag||e.pointerId!=drag.p)return;
+ if(!drag.g){
+  if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;
+  if(!drag.el.isConnected){drag=null;return}
+  press=null;try{drag.el.setPointerCapture(drag.p)}catch{}
+  const r=drag.el.getBoundingClientRect(),g=drag.el.cloneNode(true);
+  g.id='ghost';g.style.width=r.width+'px';g.style.height=r.height+'px';drag.dx=drag.x-r.left;drag.dy=drag.y-r.top;document.body.append(g);drag.g=g;
+  if(drag.id)drag.el.classList.add('src');
+  drag.fn=drag.t=='fn'||(drag.id&&hasFn(find(drag.id).k));
+  drag.m=Object.assign(document.createElement('div'),{className:'mark'});
+ }
+ drag.g.style.transform=`translate(${e.clientX-drag.dx}px,${e.clientY-drag.dy}px)`;
+ // follow the block's own top edge vertically, which feels right with tall blocks
+ target(e.clientX,Math.min(e.clientY,e.clientY-drag.dy+21));
+ const b=$('prog').getBoundingClientRect();if(e.clientY<b.top+30)$('prog').scrollTop-=8;if(e.clientY>b.bottom-30)$('prog').scrollTop+=8;
+});
+function target(x,y){
+ drag.to=null;drag.m.remove();const b=$('prog').getBoundingClientRect();
+ if(x<b.left-10||x>b.right+20||y<b.top-20||y>b.bottom+20)return;
+ let li=null;
+ for(const e of $('prog').querySelectorAll('.list')){if(drag.el.contains(e))continue;const r=e.getBoundingClientRect();if(y>r.top-4&&y<r.bottom+4&&x>r.left-60&&!(drag.fn&&inDef(e.dataset.list)))li=e}
+ li=li||$('main');
+ const kids=[...li.children].filter(c=>c.dataset.id&&c!=drag.el);
+ let i=kids.findIndex(c=>{const r=c.getBoundingClientRect();return y<r.top+Math.min(r.height/2,21)});if(i<0)i=kids.length;
+ li.insertBefore(drag.m,kids[i]||null);drag.to=[li.dataset.list,i];
+}
+function drop(e){
+ if(!drag||e.pointerId!=drag.p)return;const d=drag;drag=null;if(!d.g)return;
+ noClick=Date.now();d.g.remove();d.m.remove();d.el.classList.remove('src');
+ if(e.type=='pointercancel'||(!d.to&&!d.id))return;
+ edit(()=>{const li=d.to&&lists()[d.to[0]];let k;if(d.id){const f=find(d.id);k=f.a.splice(f.i,1)[0]}else{k=make(d.t);if(k.a)active=k.id}if(li){li.splice(d.to[1],0,k);if(!d.id&&!k.a)active=d.to[0]}});
+ beep(d.to?'tap':'off');
+}
+document.addEventListener('pointerup',drop);document.addEventListener('pointercancel',drop);
+$('desk').addEventListener('click',e=>{
+ if(R?.auto||(e.isTrusted&&Date.now()-noClick<250))return;
+ const v=e.target.closest('.v'),p=e.target.closest('#pal .blk'),li=e.target.closest('.list'),b=e.target.closest('#prog .blk');
+ if(p)add(p.dataset.t);
+ else if(v)openPick(v.dataset.v);
+ else if(e.target.closest('#prog')){const h=b&&find(b.dataset.id),n=h?.k.a&&!(li&&b.contains(li))?h.k.id:li?.dataset.list||'main';if(n!=active){active=n;draw()}}
+});
+$('prog').addEventListener('keydown',e=>{
+ const id=e.target.dataset?.id;if(!id||R?.auto)return;const{a,i,k}=find(id),to={ArrowUp:i-1,ArrowDown:i+1}[e.key];
+ if(e.key=='Delete'||e.key=='Backspace'){e.preventDefault();edit(()=>a.splice(i,1));draw((a[i]||a[i-1])?.id)}
+ else if(to>=0&&to<a.length){e.preventDefault();edit(()=>{a.splice(i,1);a.splice(to,0,k)});draw(id)}
+ else if(k.a&&(e.key=='Enter'||e.key==' ')){e.preventDefault();active=active==id?'main':id;draw(id)}
+});
+document.addEventListener('contextmenu',e=>{if(e.target.closest('.blk'))e.preventDefault()});
+
+// ---------- Running ----------
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const goBtn=()=>{const on=!!R?.auto;$('go').innerHTML=on?`${I.stop}<span>${T().stop}</span>`:`${I.go}<span>${T().go}</span>`;$('go').classList.toggle('stop',on)};
+function halt(){R=null;goBtn();document.body.classList.remove('run');document.querySelectorAll('.on').forEach(e=>e.classList.remove('on'))}
+async function play(auto){
+ if(drag?.g)return;
+ if(!R){
+  const l=L(),n=count(prog.main)+count(prog.def);
+  if(!count(prog.main))return say(T().empty);
+  if(l.max&&n>l.max)return say(T().max(l.max));
+  const hollow=l=>{for(const k of l){if(k.t=='rep'&&!k.a.length)return k.id;const h=hollow([...(k.a||[]),...(k.b||[])]);if(h)return h}},h=hollow([...prog.main,...prog.def]);
+  if(h){home();stuck=h;draw();return say(T().hollow)}
+  let ops;try{ops=compile(prog,l.buoys)}catch(e){if(e!='long')throw e;return say(T().long)}
+  home();draw();say(l.free?T().free:goal());
+  R={ops,i:0,busy:false,ms:Math.max(8,Math.min(420,7000/ops.length))};
+ }
+ R.auto=auto;goBtn();document.body.classList.toggle('run',auto);
+ if(R.busy)return;const me=R;me.busy=true;
+ do{if(me.i<me.ops.length)await act(me.ops[me.i++],me);if(R!=me)return}while(me.auto&&me.i<me.ops.length);
+ me.busy=false;
+ if(me.i>=me.ops.length)judge(me.ops);
+}
+function act(o,me){
+ const pr=$('prog');pr.querySelectorAll('.on').forEach(e=>e.classList.remove('on'));
+ const el=pr.querySelector(`[data-id="${o.id}"]`);el?.classList.add('on');if(me.ms>100)el?.scrollIntoView({block:'nearest'});
+ for(const[id,i,n]of o.rounds){const b=pr.querySelector(`[data-v="${id}"]`);if(b)b.textContent=`${i}/${n}`}
+ if(uses('set')){$('watch').hidden=false;$('watch').textContent=`${T().size} = ${o.size}`}
+ const ms=me.auto?me.ms:320,a={...P},k=L().k,move=o.x0!=null;P.c=o.c;
+ if(ms>90)beep(move?'step':o.t=='r'||o.t=='l'?'turn':'tap');
+ let u,v;
+ if(move){const mkl=(w,c)=>{const e=document.createElementNS('http://www.w3.org/2000/svg','line');for(const[n,x]of Object.entries({x1:o.x0,y1:o.y0,x2:o.x0,y2:o.y0,stroke:c,'stroke-width':w,'stroke-linecap':'round'}))e.setAttribute(n,x);return e};u=mkl(13*k,'#fff');v=mkl(9*k,PAINT[o.c]);$('p0').append(u);$('p1').append(v)}
+ const at=q=>{P.x=a.x+(o.x-a.x)*q;P.y=a.y+(o.y-a.y)*q;P.h=a.h+(o.h-a.h)*q;pose();for(const e of[u,v])if(e){e.setAttribute('x2',P.x);e.setAttribute('y2',P.y)}};
+ if(!move&&o.h==a.h){at(1);return wait(Math.min(ms,180))}
+ if(still()||ms<16){at(1);return me.i%Math.ceil(16/ms)?Promise.resolve():wait(16)}
+ const t0=performance.now();
+ return new Promise(res=>{const f=t=>{if(R!=me)return res();const q=Math.min(1,Math.max(0,(t-t0)/ms));at(q);q<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)});
+}
+function judge(ops){
+ const l=L();halt();draw();if(l.free){beep('win');return}
+ const ss=segsOf(ops),bad=ss.find(s=>!covered(s,l.t)),miss=l.t.filter(t=>!covered(t,ss));
+ if(!bad&&!miss.length)return win();
+ fails++;const k=l.k;
+ if(bad){stuck=bad.id;draw();$('bub').innerHTML=`<g transform="translate(${(bad.x+bad.x0)/2} ${(bad.y+bad.y0)/2}) scale(${k})"><circle r="17" fill="#fff" stroke="#0f3d4c" stroke-width="3"/><text text-anchor="middle" y="8" font-size="24" font-weight="800" fill="#0f3d4c">?</text></g>`}
+ else $('miss').innerHTML=path(miss,5*k,'#fff','class="missing"');
+ beep('bump');say(bad?T().off:ss.length?T().miss:T().nopaint);$('hint').hidden=fails<2;
+}
+function python(){
+ const s=['import turtle as boat','boat.setheading(90)'],col=['red','gold','blueviolet','hotpink','limegreen'];let vars='abcdefgh';
+ const w=(l,ind,d)=>{if(!l.length)s.push(ind+'pass');for(const k of l){const p=x=>s.push(ind+x);
+  if(k.t=='f')p(`boat.forward(${k.v})`);if(k.t=='b')p(`boat.back(${k.v})`);if(k.t=='r')p(`boat.right(${k.v})`);if(k.t=='l')p(`boat.left(${k.v})`);
+  if(k.t=='c')p(`boat.pencolor("${col[k.v]}")`);if(k.t=='set')p(`size = ${k.v}`);if(k.t=='add')p(`size = size + ${k.v}`);if(k.t=='fn')p('stamp()');
+  if(k.t=='rep'){const v=d?'round_'+vars[d]:'round';p(`for ${v} in range(1, ${k.v+1}):`);w(k.a,ind+'    ',d+1)}
+  if(k.t=='if'){p(`if ${k.v=='even'?(d>1?'round_'+vars[d-1]:d?'round':'0')+' % 2 == 0':`buoy() == "${k.v}"`}:`);w(k.a,ind+'    ',d);if(k.b.length){p('else:');w(k.b,ind+'    ',d)}}}};
+ const sized=/"(set|add)"|"size"/.test(JSON.stringify(prog));if(sized)s.push('size = 10');
+ if(uses('fn')&&prog.def.length){s.push('','def stamp():');if(/"(set|add)"/.test(JSON.stringify(prog.def)))s.push('    global size');w(prog.def,'    ',0);s.push('')}
+ w(prog.main,'',0);return s.join('\n');
+}
+function win(){
+ const l=L(),n=count(prog.main)+count(prog.def),st=n<=l.par?3:n<=Math.ceil(l.par*1.5)?2:1,lv=S.lv;
+ S.stars[lv]=Math.max(S.stars[lv]||0,st);save();beep('win');say(T().win);$('hint').hidden=true;
+ const more=lv+1<S.to&&lv+1<STUDIO;
+ setTimeout(()=>{if(S.lv!=lv||R)return;
+ show(`<h2>${T().win}</h2>${stars(st)}<p>${st<3?T().tip(l.par):more?'':T().all}</p><details><summary>${T().code}</summary><pre></pre></details><div class="row"><button class="big sec" data-a="close">${st<3?T().again:T().close}</button>${more?`<button class="big pri" data-a="next">${T().next}</button>`:`<button class="big pri" data-a="studio">${T().studio}</button>`}</div>`,'won');$('card').querySelector('pre').textContent=python()},still()?500:900);
+}
+
+// ---------- Sound and reading aloud ----------
+let ac;
+function beep(k){
+ if(S.mute)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+ const N={tap:[[520,0]],off:[[330,0]],step:[[392,0]],turn:[[494,0]],bump:[[196,0],[165,.12]],win:[[523,0],[659,.13],[784,.26],[1047,.39]]}[k];
+ for(const[f,t]of N){const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(k=='step'||k=='turn'?.05:.12,s+.02);g.gain.exponentialRampToValueAtTime(.001,s+.24);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+.3)}}catch{}
+}
+const sy=window.speechSynthesis;
+// Only voices that live on the device, so no text is sent anywhere.
+const voice=()=>sy?.getVoices().find(v=>v.localService&&v.lang.toLowerCase().startsWith(T().voice));
+const voices=()=>$('read').hidden=!voice();
+sy?.addEventListener?.('voiceschanged',voices);
+$('read').onclick=()=>{const v=voice();if(!v)return;const u=new SpeechSynthesisUtterance(said);u.voice=v;u.lang=v.lang;sy.cancel();sy.speak(u)};
+const say=t=>{said=t;$('msg').textContent=t},goal=()=>L().free?T().free:T().lv[S.lv][1];
+
+// ---------- Screens ----------
+let back,q,inst=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e});
+const show=(h,c='')=>{$('ov').className='ov '+c;$('card').className='card '+(c=='wide'?c:'');if($('ov').hidden)back=document.activeElement;$('card').innerHTML=h;$('ov').hidden=false;$('app').inert=true;$('card').focus({preventScroll:true})};
+const hide=()=>{$('ov').hidden=true;$('app').inert=false;back?.isConnected&&back.focus?.({preventScroll:true,focusVisible:false})};
+const xbtn=()=>`<div class="row"><button class="big sec" data-a="close">${T().close}</button></div>`;
+const showMap=()=>show(`<h2>${T().levels}</h2><div id="grid">${LEVELS.map((l,i)=>l.free?`<button data-lv="${i}" class="std">${thumb(l)}<span>${T().studio}</span><span></span></button>`:inRange(i)?`<button data-lv="${i}" ${open(i)?'':'disabled'}>${thumb(l)}<span>${i+1}. ${T().lv[i][0]}</span>${stars(S.stars[i]||0)}</button>`:'').join('')}</div>${xbtn()}`,'wide');
+const gate=()=>{q=[13+Math.floor(Math.random()*6),14+Math.floor(Math.random()*5)];show(`<h2>${T().gate}</h2><form id="gt"><p>${T().ask} ${q[0]} × ${q[1]}?</p><input id="ans" inputmode="numeric" autocomplete="off" aria-label="${q[0]} × ${q[1]}"><p id="no" aria-live="polite"></p><div class="row"><button type="button" class="big sec" data-a="close">${T().close}</button><button class="big pri">OK</button></div></form>`);$('ans').focus()};
+const parent=()=>{const o=v=>LEVELS.slice(0,STUDIO).map((_,i)=>`<option ${i+1==v?'selected':''}>${i+1}</option>`).join('');
+ show(`<h2>${T().parent}</h2><label>${T().lang}<select id="s-lang">${Object.entries(TXT).map(([k,v])=>`<option value="${k}" ${k==S.lang?'selected':''}>${v.name}</option>`).join('')}</select></label><label>${T().from}<select id="s-from">${o(S.from)}</select></label><label>${T().to}<select id="s-to">${o(S.to)}</select></label><button class="big sec" data-a="wipe" id="wipe" style="width:100%;margin-top:14px">${T().wipe}</button>${inst?`<button class="big pri" data-a="inst" style="width:100%;margin-top:10px">${T().inst}</button>`:''}${xbtn()}`)};
+$('ov').addEventListener('submit',e=>{e.preventDefault();if(+$('ans').value==q[0]*q[1])parent();else{$('no').textContent=T().wrong;$('ans').value='';$('ans').focus()}});
+$('ov').addEventListener('change',e=>{
+ const i=e.target.id,v=e.target.value;
+ if(i=='s-lang'){S.lang=v;save();words();parent()}
+ if(i=='s-from'||i=='s-to'){S[i.slice(2)]=+v;if(S.from>S.to)S[i=='s-from'?'to':'from']=+v;save();if(!open(S.lv))load(S.from-1);parent()}
+});
+$('ov').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
+ if(b.dataset.lv){hide();load(+b.dataset.lv)}
+ if(a=='close')hide();if(a=='next'){hide();load(S.lv+1)}if(a=='studio'){hide();load(STUDIO)}
+ if(a=='inst'&&inst){inst.prompt();inst=null;hide()}
+ if(a=='wipe'){if(b.dataset.ok){S.stars={};S.progs={};load(S.from-1);b.textContent=T().wiped;delete b.dataset.ok}else{b.dataset.ok=1;b.textContent=T().sure}}
+});
+document.addEventListener('keydown',e=>{if(e.key!='Escape')return;if(pick)closePick();else if(!$('ov').hidden)hide()});
+function words(){
+ const t=T();document.documentElement.lang=S.lang;
+ $('ttl').textContent=L().free?t.studio:`${S.lv+1}. ${t.lv[S.lv][0]}`;
+ for(const[i,h,n]of[['home',I.home,t.home],['map',I.map,t.levels],['snd',I.snd(!S.mute),t.sound],['par',I.par,t.parent],['read',I.read,t.read],['undo',I.undo,t.undo],['reset',I.back,t.reset]]){$(i).innerHTML=h;$(i).setAttribute('aria-label',n);$(i).title=n}
+ $('snd').setAttribute('aria-pressed',!S.mute);
+ goBtn();$('step').innerHTML=I.step+`<span>${t.step}</span>`;$('step').setAttribute('aria-label',t.step);$('hint').textContent=t.hint;$('board').setAttribute('aria-label',$('ttl').textContent);
+ $('pal').innerHTML=L().use.split(' ').map(k=>`<button class="blk ${k}" data-t="${k}">${label({t:k,v:k=='if'?null:DEF[k]},'b')}</button>`).join('');
+ say(goal());voices();draw();
+}
+function load(i){
+ halt();closePick();S.lv=i;const p=S.progs[i];prog=p?.main&&p?.def?p:{main:[],def:[]};
+ for(const id of JSON.stringify(prog).matchAll(/"id":"b(\d+)"/g))uid=Math.max(uid,+id[1]+1);
+ save();undoS=[];fails=0;active='main';stuck=null;$('hint').hidden=true;drawBoard();words();$('prog').scrollTop=0;
+}
+$('go').onclick=()=>{if(R?.auto){halt();home();draw()}else play(true)};
+$('step').onclick=()=>{if(!R?.auto&&!R?.busy)play(false)};
+// Reset empties the program. It goes through edit(), so Undo can bring it back.
+$('reset').onclick=()=>{const n=count(prog.main)+count(prog.def);if(n)edit(()=>{prog={main:[],def:[]};active='main'});halt();home();draw();say(n?T().cleared:goal());beep('off')};
+$('undo').onclick=()=>{halt();
+ if(undoS.length)prog=JSON.parse(undoS.pop());
+ else{ // No history, for example after reopening the app: take the last block out.
+  let l=prog.main.length?prog.main:prog.def;if(!l.length)return;
+  for(let k;(k=l.at(-1)).a;){const n=k.b?.length?k.b:k.a;if(!n.length)break;l=n}
+  l.pop()}
+ S.progs[S.lv]=prog;save();home();draw();beep('off')};
+$('hint').onclick=()=>{say(T().lv[S.lv][2]);beep('tap')};
+$('map').onclick=()=>{if(R)halt();showMap()};$('par').onclick=()=>{if(R)halt();gate()};
+$('snd').onclick=()=>{S.mute=!S.mute;save();$('snd').innerHTML=I.snd(!S.mute);$('snd').setAttribute('aria-pressed',!S.mute);beep('tap')};
+load(open(S.lv)?S.lv:S.from-1);
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>

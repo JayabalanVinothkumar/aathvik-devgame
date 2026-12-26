@@ -1,0 +1,75 @@
+// Shared parts of the theme pages: header, messages, levels, stars, sound, parent corner, saving.
+// Kit({key, levels:[{name, goal, hint, fact}], load(i)}) returns the helpers a theme needs.
+function Kit({ key, levels, load }) {
+  const $ = i => document.getElementById(i);
+  const S = { stars: {}, lv: 0, from: 1, to: levels.length, data: {} }, G = { lang: 'en', mute: false };
+  try { Object.assign(S, JSON.parse(localStorage.getItem(key) || '{}')); Object.assign(G, JSON.parse(localStorage.getItem('codetree-1') || '{}')); } catch {}
+  const save = () => { try { localStorage.setItem(key, JSON.stringify(S)); localStorage.setItem('codetree-1', JSON.stringify(G)); } catch {} };
+  const ln = (d, w = 2.4) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const I = {
+    home: ln('<path d="M12 21v-7M12 14c-5 0-8-2-8-5a4 4 0 0 1 4-4 4.500 4.500 0 0 1 8 0 4 4 0 0 1 4 4c0 3-3 5-8 5zM8 21h8"/>'),
+    map: ln('<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/>'),
+    par: ln('<circle cx="9" cy="7" r="3.500"/><path d="M2.500 20a6.500 6.500 0 0 1 13 0"/><circle cx="18" cy="12" r="2"/><path d="M18 17a4 4 0 0 1 3.500 3"/>'),
+    snd: on => ln('<path d="M4 9.500v5h3.500L12 19V5L7.500 9.500z" fill="currentColor"/>' + (on ? '<path d="M16 9a4.500 4.500 0 0 1 0 6M19 6a9 9 0 0 1 0 12"/>' : '<path d="m16.500 9.500 5 5M21.500 9.500l-5 5"/>')),
+    go: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15L19.500 12z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>',
+    undo: ln('<path d="M8 4 3.500 8.500 8 13M4 8.500h10a5.500 5.500 0 0 1 0 11H8"/>'),
+    reset: ln('<path d="M4 12a8 8 0 1 0 2.500-5.800M3.500 2v5h5"/>'),
+  };
+  const star = on => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l2.900 6 6.600.900-4.800 4.600 1.200 6.500L12 17.400l-5.900 3.100 1.200-6.500L2.500 9.400l6.600-.900z" fill="${on ? '#ffc93c' : '#ffffff55'}" stroke="${on ? '#c48500' : '#a39db0'}" stroke-width="1.300" stroke-linejoin="round"/></svg>`;
+  const stars = n => `<div class="stars" role="img" aria-label="${n}/3">${[1, 2, 3].map(i => star(i <= n)).join('')}</div>`;
+
+  // Browsers drop a tap that comes right after a drag, so touch taps on buttons are taken from pointerup instead of click.
+  let press = null, touch = false;
+  addEventListener('pointerdown', e => { touch = e.pointerType == 'touch'; press = touch ? { b: e.target.closest('button'), x: e.clientX, y: e.clientY } : null; }, true);
+  addEventListener('pointercancel', () => press = null, true);
+  addEventListener('pointerup', e => { const p = press; press = null; if (p?.b?.isConnected && !p.b.disabled && Math.hypot(e.clientX - p.x, e.clientY - p.y) < 14) p.b.click(); });
+  addEventListener('click', e => { if (touch && e.isTrusted && e.detail && e.target.closest('button')) { e.stopPropagation(); e.preventDefault(); } }, true);
+
+  let ac;
+  function beep(k) {
+    if (G.mute) return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume();
+      const N = { tap: [[520, 0]], off: [[330, 0]], on: [[660, 0]], good: [[587, 0], [784, .1]], bump: [[196, 0], [165, .12]], win: [[523, 0], [659, .13], [784, .26], [1047, .39]] }[k];
+      for (const [f, t] of N) { const o = ac.createOscillator(), g = ac.createGain(), s = ac.currentTime + t; o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(.1, s + .02); g.gain.exponentialRampToValueAtTime(.001, s + .24); o.connect(g).connect(ac.destination); o.start(s); o.stop(s + .3); }
+    } catch {}
+  }
+
+  const say = t => $('msg').textContent = t;
+  const inRange = i => i >= S.from - 1 && i < S.to;
+  // Two levels past the last solved one are open too, so nobody gets stuck on a single puzzle.
+  const open = i => inRange(i) && i <= Math.max(S.from - 2, ...Object.keys(S.stars).map(Number)) + 3;
+
+  let back, q;
+  const show = (h, wide) => { if ($('ov').hidden) back = document.activeElement; $('card').className = 'card ' + (wide ? 'wide' : ''); $('card').innerHTML = h; $('ov').hidden = false; $('app').inert = true; $('card').focus({ preventScroll: true }); };
+  const hide = () => { $('ov').hidden = true; $('app').inert = false; back?.isConnected && back.focus?.({ preventScroll: true, focusVisible: false }); };
+  const btn = (a, t, c = 'sec') => `<button class="big ${c}" data-a="${a}">${t}</button>`;
+  const showMap = () => show(`<h2>Levels</h2><div id="grid">${levels.map((l, i) => inRange(i) ? `<button data-lv="${i}" ${open(i) ? '' : 'disabled'}><b>${i + 1}</b><span>${l.name}</span>${stars(S.stars[i] || 0)}</button>` : '').join('')}</div><div class="row">${btn('close', 'Close')}</div>`, true);
+  const gate = () => { q = [13 + Math.floor(Math.random() * 6), 14 + Math.floor(Math.random() * 5)]; show(`<h2>For grown-ups</h2><form><p>What is ${q[0]} × ${q[1]}?</p><input id="ans" inputmode="numeric" autocomplete="off" aria-label="${q[0]} × ${q[1]}"><p id="no" aria-live="polite"></p><div class="row"><button type="button" class="big sec" data-a="close">Close</button><button class="big pri">OK</button></div></form>`); $('ans').focus(); };
+  const parent = () => { const o = v => levels.map((_, i) => `<option ${i + 1 == v ? 'selected' : ''}>${i + 1}</option>`).join(''); show(`<h2>For parents</h2><label>First level<select id="s-from">${o(S.from)}</select></label><label>Last level<select id="s-to">${o(S.to)}</select></label><div class="row">${btn('wipe', 'Reset progress in this theme')}</div><div class="row">${btn('close', 'Close')}</div>`); };
+  function start(i) { S.lv = i; save(); $('hint').hidden = true; $('ttl').textContent = `${i + 1}. ${levels[i].name}`; say(levels[i].goal); load(i); }
+  $('ov').addEventListener('submit', e => { e.preventDefault(); if (+$('ans').value == q[0] * q[1]) parent(); else { $('no').textContent = 'Not quite. Try again.'; $('ans').value = ''; $('ans').focus(); } });
+  $('ov').addEventListener('change', e => { const i = e.target.id.slice(2); if (i != 'from' && i != 'to') return; S[i] = +e.target.value; if (S.from > S.to) S[i == 'from' ? 'to' : 'from'] = S[i]; save(); if (!open(S.lv)) start(S.from - 1); parent(); });
+  $('ov').addEventListener('click', e => {
+    const b = e.target.closest('button'), a = b?.dataset.a; if (!b) return;
+    if (b.dataset.lv) { hide(); start(+b.dataset.lv); }
+    if (a == 'close') hide(); if (a == 'next') { hide(); start(S.lv + 1); } if (a == 'again') { hide(); start(S.lv); } if (a == 'home') location.href = './';
+    if (a == 'wipe') { if (b.dataset.ok) { S.stars = {}; S.data = {}; start(S.from - 1); b.textContent = 'Progress reset'; delete b.dataset.ok; } else { b.dataset.ok = 1; b.textContent = 'Tap again to reset'; } }
+  });
+  document.addEventListener('keydown', e => { if (e.key == 'Escape' && !$('ov').hidden) hide(); });
+
+  function win(st, tip, again = 'close') {
+    const lv = S.lv; S.stars[lv] = Math.max(S.stars[lv] || 0, st); save(); beep('win'); $('hint').hidden = true;
+    const more = lv + 1 < S.to;
+    setTimeout(() => { if (S.lv == lv) show(`<h2>Solved!</h2>${stars(st)}${st < 3 && tip ? `<p>${tip}</p>` : ''}<p>${levels[lv].fact || ''}</p><div class="row">${btn(again, st < 3 ? 'Improve it' : again == 'again' ? 'Play again' : 'Close')}${more ? btn('next', 'Next', 'pri') : btn('home', 'Back to the tree', 'pri')}</div>`); }, 900);
+  }
+
+  const setSnd = () => { $('snd').innerHTML = I.snd(!G.mute); $('snd').setAttribute('aria-pressed', !G.mute); };
+  for (const [i, h, t] of [['home', I.home, 'Back to the tree'], ['map', I.map, 'Levels'], ['par', I.par, 'For parents']]) { $(i).innerHTML = h; $(i).setAttribute('aria-label', t); $(i).title = t; }
+  $('snd').setAttribute('aria-label', 'Sound'); setSnd();
+  $('map').onclick = showMap; $('par').onclick = gate;
+  $('snd').onclick = () => { G.mute = !G.mute; save(); setSnd(); beep('tap'); };
+  $('hint').onclick = () => { say(levels[S.lv].hint); beep('tap'); };
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+  return { $, S, I, save, say, beep, win, hintOn: () => $('hint').hidden = false, begin: () => start(open(S.lv) ? S.lv : S.from - 1) };
+}

@@ -1,6 +1,6 @@
 // Keeps the game playable offline. Online, the newest version is tried first.
-const PREFIX = 'paintboat-', CACHE = PREFIX + '4';
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-180.png'];
+const PREFIX = 'paintboat-', CACHE = PREFIX + '5';
+const FILES = ['./', 'index.html', 'boat.html', 'logic.html', 'codes.html', 'kit.js', 'kit.css', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-180.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -16,10 +16,9 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
-  const key = e.request.mode === 'navigate' ? './' : e.request;
-  const saved = caches.open(CACHE).then(c => c.match(key));
+  const saved = caches.open(CACHE).then(c => c.match(e.request, { ignoreSearch: true }));
   const fresh = fetch(e.request).then(r => {
-    if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(key, copy)); }
+    if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
     return r;
   });
   const slow = new Promise(r => setTimeout(r, 2500)).then(() => saved);
