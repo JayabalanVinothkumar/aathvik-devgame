@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kutti's paint boat</title>
+<meta name="description" content="Drag blocks to steer a little boat that paints pictures on the water.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Paint boat">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<style>
+:root{color-scheme:light;--sea:#2fb4c8;--ink:#173b4a;--paper:#fff;--sky:#d9f1fb;--f:#1f7fc4;--l:#d9571e;--r:#7a4fc0;--rep:#c93372;--go:#1c8747;--sun:#ffc93c}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--sky);color:var(--ink);font:600 17px/1.35 ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",Nunito,"Noto Sans Tamil","Segoe UI",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button,input,select{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+svg{display:block}
+[hidden]{display:none!important}
+#app{height:100%;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:linear-gradient(#fff 50%,var(--sky) 50%);display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1.35fr) minmax(330px,1fr)}
+header{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--paper)}
+header h1{font-size:22px;line-height:1.1;margin:0;flex:1}
+.ic{width:48px;height:48px;border-radius:16px;background:var(--sky);display:grid;place-items:center;flex:none}
+.ic svg{width:28px;height:28px}
+#stage{position:relative;overflow:hidden;background:var(--sea)}
+#board{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#desk{background:var(--sky);display:flex;flex-direction:column;gap:12px;padding:14px;overflow:hidden}
+#say{display:flex;gap:10px;align-items:center;background:var(--paper);border-radius:20px;padding:10px 12px;min-height:72px}
+#say p{margin:0;flex:1}
+#hint{background:var(--sun);border-radius:14px;min-height:48px;padding:0 14px;flex:none}
+#prog{flex:1;min-height:92px;overflow-y:auto;background:#b9e2f3;border-radius:22px;padding:12px;touch-action:pan-y}
+.list{display:flex;flex-wrap:wrap;gap:7px;align-content:flex-start;align-items:flex-start}
+#root{min-height:100%}
+.cap{width:44px;height:60px;display:grid;place-items:center;flex:none}
+.blk{position:relative;border-radius:16px;color:#fff;width:60px;height:60px;display:grid;place-items:center;flex:none;touch-action:none;cursor:grab;box-shadow:0 4px 0 #0003}
+.blk svg{width:38px;height:38px;pointer-events:none}
+.f{background:var(--f)}.l{background:var(--l)}.r{background:var(--r)}.rep{background:var(--rep)}
+.prep{width:auto;height:auto;min-width:200px;max-width:100%;padding:6px;display:flex;gap:7px;align-items:stretch}
+.prep .hd{display:grid;justify-items:center;align-content:center;gap:4px;flex:none;width:52px}
+.prep .hd svg{width:28px;height:28px}
+.n{width:50px;height:44px;border-radius:13px;background:#fff;color:var(--rep);font-size:21px;font-weight:800}
+.prep .list{flex:1;min-width:128px;min-height:74px;background:#ffffff4d;border-radius:13px;padding:7px}
+.prep.open .list{background:#ffffff8c;box-shadow:inset 0 0 0 3px #fff}
+.on{outline:5px solid var(--sun);outline-offset:1px}
+.stuck{outline:5px dashed var(--ink);outline-offset:1px}
+.src{opacity:.25}
+.mark{width:8px;height:60px;border-radius:4px;background:var(--ink);flex:none}
+#ghost{position:fixed;left:0;top:0;z-index:50;pointer-events:none;opacity:.95}
+#pal{display:flex;gap:9px}
+#pal .blk{flex:1 1 0;width:auto;height:84px;align-content:center;gap:2px;font-size:15px;line-height:1.1;text-align:center}
+.run #pal,.run #prog{pointer-events:none}.run #pal{opacity:.5}
+#bar{display:grid;grid-template-columns:2fr 1fr auto;gap:9px}
+.big{min-height:62px;border-radius:20px;font-size:21px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--paper)}
+.big svg{flex:none;width:28px;height:28px}
+#go{background:var(--go);color:#fff;box-shadow:0 4px 0 #0d5a2c}
+.run #go{opacity:.5}
+#undo{width:62px}
+.ov{position:fixed;inset:0;background:#173b4a8c;display:grid;place-items:center;padding:16px;z-index:20;overflow:auto}
+.card{background:var(--paper);border-radius:30px;padding:24px;width:min(460px,100%);text-align:center}
+.card h2{margin:0 0 10px;font-size:32px;line-height:1.05}
+.card p{margin:8px 0}
+.stars{display:flex;justify-content:center;gap:6px}
+.stars svg{width:78px;height:78px}
+.row{display:flex;gap:10px;margin-top:16px}.row>*{flex:1}
+.pri{background:var(--go);color:#fff}.sec{background:var(--sky)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:12px;margin-top:16px}
+#grid button{background:var(--sea);border-radius:20px;padding:10px 4px;font-size:30px;font-weight:800;min-height:92px}
+#grid button:disabled{background:#e3eaed;color:#66808b;cursor:default}
+#grid .stars svg{width:22px;height:22px}#grid .stars{gap:1px}
+label{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 0;text-align:left}
+select,input{font-size:17px;min-height:48px;border-radius:14px;border:2px solid #8fb4c2;background:#fff;padding:0 12px;min-width:120px}
+#ans{width:130px;text-align:center;font-size:24px}
+#pic{opacity:0;transition:opacity .7s}#boat{transition:opacity .5s}
+.done #pic{opacity:1}.done #boat{opacity:0}
+#pot{position:absolute;left:10px;bottom:10px;background:#fff}
+.ov.won{background:none;place-items:center end}
+.ov.won .card{width:min(420px,41vw);box-shadow:0 10px 0 #173b4a26}
+@media(prefers-reduced-motion:reduce){#pic,#boat{transition:none}}
+@media(orientation:portrait),(max-width:700px){.ov.won{place-items:end center}.ov.won .card{width:min(460px,100%);padding:16px}}
+@media(orientation:portrait),(max-width:700px){
+#app{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}
+#desk{padding:10px;gap:9px}
+#prog{flex:none;height:clamp(96px,22vh,230px)}
+}
+@media(max-width:700px){#pal .blk{height:70px;font-size:14px}.big{min-height:54px;font-size:19px}#say{min-height:62px;font-size:16px}header{padding:6px 10px}header h1{font-size:20px}}
+@media(orientation:landscape) and (max-height:520px){
+#app{grid-template:auto minmax(0,1fr)/minmax(0,1fr) minmax(340px,1.1fr)}
+header{padding:3px 10px}.ic{width:44px;height:44px}#desk{padding:6px;gap:6px}#say{min-height:48px;padding:4px 10px;font-size:15px}#prog{flex:1;height:auto;min-height:80px;padding:8px}#pal .blk{height:52px;font-size:0;gap:0}.big{min-height:46px}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+<button class="ic" id="map"></button><h1 id="ttl"></h1>
+<button class="ic" id="snd"></button><button class="ic" id="par"></button>
+</header>
+<div id="stage"><svg id="board" role="img"></svg><button class="ic" id="pot"></button></div>
+<main id="desk">
+<div id="say"><button class="ic" id="read"></button><p id="msg" aria-live="polite"></p><button id="hint" hidden></button></div>
+<div id="prog"><div class="list" id="root" data-list="root"></div></div>
+<div id="pal"></div>
+<div id="bar"><button class="big" id="go"></button><button class="big" id="reset"></button><button class="big" id="undo"></button></div>
+</main>
+</div>
+<div class="ov" id="ov" hidden><div class="card" id="card" role="dialog" aria-modal="true" tabindex="-1"></div></div>
+<script>
+{
+// ---------- Words. Add a language by copying one block. ----------
+const TXT={
+en:{pot:'Change paint colour',inst:'Install as an app',name:'English',voice:'en',title:"Kutti's paint boat",lv:'Level',f:'Forward',l:'Turn left',r:'Turn right',rep:'Repeat',go:'Go',reset:'Reset',undo:'Undo',hint:'Hint',again:'Again',next:'Next',levels:'Levels',close:'Close',sound:'Sound on or off',read:'Read aloud',parent:'For parents',times:'times, tap to change',
+ empty:'Put a block in the box first.',bump:'There is no dotted line that way. Look at the marked block. What could go there?',short:'Kutti stopped here. What comes next?',win:'You painted it!',tip:n=>`Can you do it with ${n} blocks?`,all:'You finished every level for now!',
+ gate:'For grown-ups',ask:'What is',wrong:'Not quite. Try again.',lang:'Language',from:'First level',to:'Last level',wipe:'Reset all stars',sure:'Tap again to reset',wiped:'Stars reset',
+ say:['Paint the dotted line. Drag Forward into the box. Then press Go.','Turn makes Kutti spin on the spot. Then it can go forward again.','Left or right? Think about where Kutti is looking.','Paint a present! Forward and turn, forward and turn.','Do you see the pattern? Put it inside Repeat. Tap the number to change it.'],
+ hints:['Count from dot to dot. One Forward for each step.','Go up to the corner first. Then turn right, and go on.','Forward, turn left, forward, turn right. Then go on the same way.','After each side, turn right.','One side is Forward, Forward, Turn right. How many sides are there?']},
+de:{pot:'Farbe wechseln',inst:'Als App installieren',name:'Deutsch',voice:'de',title:'Kuttis Malboot',lv:'Level',f:'Vor',l:'Links drehen',r:'Rechts drehen',rep:'Wiederholen',go:'Los',reset:'Zurück',undo:'Rückgängig',hint:'Tipp',again:'Nochmal',next:'Weiter',levels:'Level',close:'Schließen',sound:'Ton an oder aus',read:'Vorlesen',parent:'Für Eltern',times:'Mal, zum Ändern tippen',
+ empty:'Leg zuerst einen Block in das Feld.',bump:'Dort ist keine gepunktete Linie. Schau auf den markierten Block. Was passt dort?',short:'Kutti hat hier angehalten. Was kommt als Nächstes?',win:'Du hast es gemalt!',tip:n=>`Schaffst du es mit ${n} Blöcken?`,all:'Du hast vorerst alle Level geschafft!',
+ gate:'Für Erwachsene',ask:'Was ist',wrong:'Nicht ganz. Versuch es noch einmal.',lang:'Sprache',from:'Erstes Level',to:'Letztes Level',wipe:'Alle Sterne löschen',sure:'Zum Löschen nochmal tippen',wiped:'Sterne gelöscht',
+ say:['Mal die gepunktete Linie nach. Zieh Vor in das Feld. Dann drück auf Los.','Drehen dreht Kutti auf der Stelle. Danach geht es wieder vor.','Links oder rechts? Überleg, wohin Kutti schaut.','Mal ein Geschenk! Vor und drehen, vor und drehen.','Siehst du das Muster? Leg es in Wiederholen. Tipp auf die Zahl, um sie zu ändern.'],
+ hints:['Zähl von Punkt zu Punkt. Ein Vor für jeden Schritt.','Fahr zuerst nach oben bis zur Ecke. Dann dreh rechts und fahr weiter.','Vor, links drehen, vor, rechts drehen. Dann genauso weiter.','Nach jeder Seite rechts drehen.','Eine Seite ist Vor, Vor, Rechts drehen. Wie viele Seiten gibt es?']},
+ta:{pot:'வண்ணத்தை மாற்று',inst:'செயலியாக நிறுவு',name:'தமிழ்',voice:'ta',title:'குட்டியின் வண்ணப் படகு',lv:'நிலை',f:'முன்னே',l:'இடது',r:'வலது',rep:'மீண்டும்',go:'போ',reset:'மறுபடி',undo:'பின்வாங்கு',hint:'குறிப்பு',again:'மறுபடி',next:'அடுத்து',levels:'நிலைகள்',close:'மூடு',sound:'ஒலி',read:'படித்துக் காட்டு',parent:'பெற்றோருக்கு',times:'முறை, மாற்ற தொடவும்',
+ empty:'முதலில் ஒரு கட்டையைப் பெட்டியில் வை.',bump:'அந்தப் பக்கம் புள்ளிக் கோடு இல்லை. குறியிட்ட கட்டையைப் பார். அங்கே என்ன வரலாம்?',short:'குட்டி இங்கே நின்றுவிட்டது. அடுத்து என்ன?',win:'அழகாக வரைந்துவிட்டாய்!',tip:n=>`${n} கட்டைகளில் செய்ய முடியுமா?`,all:'இப்போதைக்கு எல்லா நிலைகளையும் முடித்துவிட்டாய்!',
+ gate:'பெரியவர்களுக்கு',ask:'விடை என்ன',wrong:'சரியில்லை. மீண்டும் முயலவும்.',lang:'மொழி',from:'முதல் நிலை',to:'கடைசி நிலை',wipe:'நட்சத்திரங்களை அழி',sure:'அழிக்க மீண்டும் தொடவும்',wiped:'அழிக்கப்பட்டது',
+ say:['புள்ளிக் கோட்டின் மேல் வண்ணம் தீட்டு. முன்னே கட்டையைப் பெட்டிக்குள் இழு. பிறகு போ அழுத்து.','வலது கட்டை குட்டியை அதே இடத்தில் திருப்பும். பிறகு முன்னே போகலாம்.','இடதா, வலதா? குட்டி எந்தப் பக்கம் பார்க்கிறது?','ஒரு பரிசுப் பெட்டி வரை! முன்னே, வலது, முன்னே, வலது.','ஒரே மாதிரி வருகிறதா? அதை மீண்டும் கட்டைக்குள் வை. எண்ணைத் தொட்டு மாற்று.'],
+ hints:['புள்ளிகளை எண்ணு. ஒரு அடிக்கு ஒரு முன்னே.','முதலில் மேலே மூலை வரை போ. பிறகு வலது திரும்பி முன்னே போ.','முன்னே, இடது, முன்னே, வலது. அப்படியே தொடர்ந்து போ.','ஒவ்வொரு பக்கத்துக்கும் பிறகு வலது திரும்பு.','ஒரு பக்கம்: முன்னே, முன்னே, வலது. மொத்தம் எத்தனை பக்கங்கள்?']}
+};
+// ---------- Levels. One grid step is 100 units. dir: 0 up, 1 right, 2 down, 3 left. ----------
+// way = the picture's line as a correct route. box = visible area. pic(c) = drawing that appears when the line is painted.
+const LEVELS=[
+ {start:[0,0],dir:1,way:'fff',use:['f'],par:3,box:[-90,-150,490,300],pic:c=>`<path d="M0 0-55 8" stroke="${c}" stroke-width="14" stroke-linecap="round"/><path d="M352 6h34l-9-8m9 8-9 8" fill="none" stroke="#d8354f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="318" cy="0" rx="44" ry="33" fill="${c}"/><path d="M276 10a44 33 0 0 0 85 0q-42 16-85 0" fill="#0002"/><circle cx="322" cy="-20" r="13" fill="#fff"/><circle cx="326" cy="-20" r="6" fill="#173b4a"/><path d="M330 10q12 6 20-3" fill="none" stroke="#173b4a" stroke-width="4" stroke-linecap="round"/>`,top:'<g fill="#fff" opacity=".75"><circle cx="40" r="7"/><circle cx="100" r="7"/><circle cx="160" r="7"/><circle cx="220" r="7"/></g>'},
+ {start:[0,2],dir:0,way:'ffrff',use:['f','r'],par:5,box:[-120,-100,460,390],pic:c=>`<path d="M-70 262Q-60 205 0 205T75 262z" fill="#f4d996"/><path d="M200 0V84" stroke="#fff" stroke-width="4"/><path d="M200 84C150 105 150 165 200 190 250 165 250 105 200 84z" fill="${c}"/><path d="M200 84C250 105 250 165 200 190 226 160 226 112 200 84z" fill="#0002"/><path d="M200 182l-30 34h60z" fill="${c}"/><circle cx="188" cy="118" r="10" fill="#fff"/><circle cx="188" cy="116" r="5" fill="#173b4a"/>`},
+ {start:[0,2],dir:1,way:'flfrflf',use:['f','l','r'],par:7,box:[-80,-190,470,460],pic:c=>`<path d="M0 200h100V100h100V0h130q30 130-10 250H20Q0 230 0 200z" fill="#f4d996"/><path d="M200 0h130q30 130-10 250h-60Q300 120 270 0z" fill="#e3bf72"/><path d="M238 0 246-110h48L302 0z" fill="#fff"/><path d="M241-36l3-36h52l3 36z" fill="${c}"/><path d="M276-110h18L302 0h-18z" fill="#0001"/><rect x="236" y="-120" width="68" height="12" rx="5" fill="#173b4a"/><rect x="250" y="-148" width="40" height="30" fill="#ffe27a"/><path d="M242-146Q270-184 298-146z" fill="${c}"/>`},
+ {start:[0,1],dir:0,way:'frfrfrf',use:['f','r'],par:7,box:[-110,-110,320,310],pic:c=>`<rect width="100" height="100" fill="${c}"/><rect width="100" height="100" fill="#fff" opacity=".35"/><path d="M41 0h18v100H41zM0 38h100v18H0z" fill="#fff"/><g fill="#fff" stroke="#173b4a" stroke-width="4" stroke-linejoin="round"><path d="M50-10C20-62-18-40 4-20 16-10 36-9 50-10zM50-10C80-62 118-40 96-20 84-10 64-9 50-10z"/><circle cx="50" cy="-12" r="10"/></g>`},
+ {start:[0,2],dir:0,way:'ffrffrffrff',use:['f','r','rep'],par:4,box:[-100,-160,400,410],pic:c=>`<rect width="200" height="200" fill="#fff5df"/><path d="M150 0h50v200h-50z" fill="#ecdcb8"/><path d="M-34 0 100-120 234 0z" fill="${c}" stroke="${c}" stroke-width="12" stroke-linejoin="round"/><path d="M100-120 234 0h-70z" fill="#0002"/><path d="M76 200v-66a24 24 0 0 1 48 0v66z" fill="#23606f"/><circle cx="114" cy="160" r="4" fill="#ffc93c"/><g fill="#8fdcf0" stroke="#23606f" stroke-width="5"><rect x="26" y="40" width="42" height="42" rx="8"/><rect x="132" y="40" width="42" height="42" rx="8"/></g><circle cx="100" cy="-48" r="17" fill="#ffe27a"/>`}
+];
+const PAINT=['#ff5f57','#ffc928','#8b5cf0','#ff7ab8','#5fce57'];
+const D=[[0,-1],[1,0],[0,1],[-1,0]],KEY='kutti-paintboat-1',$=i=>document.getElementById(i);
+const route=l=>{let [x,y]=l.start,d=l.dir,o=[[x,y]];for(const c of l.way){if(c=='f'){x+=D[d][0];y+=D[d][1];o.push([x,y])}else d=(d+(c=='r'?1:3))%4}return o};
+const edge=(a,b,c,d)=>[a+','+b,c+','+d].sort().join(' ');
+LEVELS.forEach(l=>{l.path=route(l);l.edges=new Set(l.path.slice(1).map((p,i)=>edge(...l.path[i],...p)))});
+const mid=c=>c*100,still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+// ---------- Saved on this device only ----------
+let S={lang:'en',mute:false,from:1,to:LEVELS.length,stars:{},lv:0,pot:0};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const T=()=>TXT[S.lang]||TXT.en;
+const open=i=>i>=S.from-1&&i<S.to&&(i==S.from-1||S.stars[i-1]>0||S.stars[i]>0);
+
+// ---------- Drawings ----------
+const ln=(d,w=4)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const I={
+ f:ln('<path d="M12 20V5M5 11l7-7 7 7"/>'),
+ l:ln('<path d="M19 20v-5a6 6 0 0 0-6-6H4M9 3.500 3.500 9 9 14.500"/>',3.6),
+ r:ln('<path d="M5 20v-5a6 6 0 0 1 6-6h9M15 3.500 20.500 9 15 14.500"/>',3.6),
+ rep:ln('<path d="M20 12a8 8 0 1 1-2.500-5.800M20.500 2v5h-5"/>',3.2),
+ go:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15L19.500 12z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>',
+ undo:ln('<path d="M8 4 3.500 8.500 8 13M4 8.500h10a5.500 5.500 0 0 1 0 11H8"/>',3),
+ back:ln('<path d="M4 12a8 8 0 1 0 2.500-5.800M3.500 2v5h5"/>',3),
+ map:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="2" y="2" width="9" height="9" rx="3"/><rect x="13" y="2" width="9" height="9" rx="3"/><rect x="2" y="13" width="9" height="9" rx="3"/><rect x="13" y="13" width="9" height="9" rx="3"/></svg>',
+ par:ln('<circle cx="9" cy="7" r="3.500"/><path d="M2.500 20a6.500 6.500 0 0 1 13 0"/><circle cx="18" cy="12" r="2"/><path d="M18 17a4 4 0 0 1 3.500 3"/>',2.4),
+ snd:on=>ln('<path d="M4 9.500v5h3.500L12 19V5L7.500 9.500z" fill="currentColor"/>'+(on?'<path d="M16 9a4.500 4.500 0 0 1 0 6M19 6a9 9 0 0 1 0 12"/>':'<path d="m16.500 9.500 5 5M21.500 9.500l-5 5"/>'),2.2),
+ read:ln('<path d="M3 5h18v11H12l-5 4v-4H3z"/><path d="M8 10.500h8"/>',2.4)
+};
+const star=on=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l2.900 6 6.600.900-4.800 4.600 1.200 6.500L12 17.400l-5.900 3.100 1.200-6.500L2.500 9.400l6.600-.900z" fill="${on?'#ffc93c':'#dfe8ec'}" stroke="${on?'#d18f00':'#a9bcc5'}" stroke-width="1.200" stroke-linejoin="round"/></svg>`;
+const stars=n=>`<div class="stars" role="img" aria-label="${n}/3">${[1,2,3].map(i=>star(i<=n)).join('')}</div>`;
+const BOAT=`<path d="M-30 40Q0 64 30 40L22 74Q0 60-22 74z" fill="#fff" opacity=".55"/><path d="M4-54C40-22 40 16 28 48H-20C-32 16-30-22 4-54z" fill="#0002" transform="translate(5 6)"/>
+<path d="M0-56C36-24 38 14 27 46Q0 54-27 46C-38 14-36-24 0-56z" fill="#e8543f"/><path d="M0-42C25-18 27 12 19 37Q0 42-19 37C-27 12-25-18 0-42z" fill="#ffe3b0"/><path d="M0-42C25-18 27 12 19 37Q10 40 4 40 18 8 0-42z" fill="#efc987"/>
+<g fill="#fff" stroke="#173b4a" stroke-width="2"><circle cx="-13" cy="-15" r="12"/><circle cx="13" cy="-15" r="12"/></g><g fill="#173b4a"><circle cx="-12" cy="-19" r="6.500"/><circle cx="12" cy="-19" r="6.500"/></g><g fill="#fff"><circle cx="-14" cy="-21" r="2.200"/><circle cx="10" cy="-21" r="2.200"/></g>
+<circle cy="20" r="15" fill="#5b7480"/><circle cy="20" r="11" class="paint"/>`;
+const PALM=`<ellipse cx="8" cy="12" rx="78" ry="54" fill="#1b8ea3" opacity=".45"/><path d="M-72 6C-70-40-24-50 6-42 48-54 80-20 72 12 66 50 20 50-8 44-46 52-74 38-72 6z" fill="#ffe9b0"/><path d="M-60 22C-40 44-20 36-6 34 26 42 56 36 68 14 64 50 20 50-8 44-36 50-56 42-60 22z" fill="#e6c57c"/><path d="M-6 24Q6-10-2-44" fill="none" stroke="#a56a3c" stroke-width="11" stroke-linecap="round"/><g fill="#36a35a"><path d="M-2-46C-30-76-56-58-62-34-40-48-22-46-2-46zM-2-46C-14-84-46-92-60-78-34-74-18-60-2-46z"/></g><g fill="#56c06a"><path d="M-2-46C22-80 54-66 60-40 36-52 20-48-2-46zM-2-46C4-86 34-96 50-84 26-76 14-62-2-46zM-2-46C-26-38-34-16-28-4-18-22-10-32-2-46z"/></g><circle cx="-6" cy="-38" r="7" fill="#8a5530"/><circle cx="6" cy="-37" r="7" fill="#a56a3c"/>`;
+const ROCK=`<ellipse cx="4" cy="14" rx="44" ry="20" fill="#1b8ea3" opacity=".45"/><path d="M-36 14Q-30-22-4-24 28-22 36 14 0 26-36 14z" fill="#8fa3ad"/><path d="M-4-24Q28-22 36 14 18 20 8 20 20-6-4-24z" fill="#71868f"/><path d="M-24-2Q-18-14-8-16" fill="none" stroke="#c6d3d8" stroke-width="5" stroke-linecap="round"/>`;
+const WAVE='<path d="M-34 0q9-11 18 0t18 0 18 0" fill="none" stroke="#7fdbe6" stroke-width="6" stroke-linecap="round"/>';
+
+let prog=[],undoS=[],fails=0,run=0,uid=1,openRep=null,R={},done=new Set,trail=[],said='',stuck=null;
+const L=()=>LEVELS[S.lv];
+const pose=()=>{
+ $('boat').setAttribute('transform',`translate(${mid(R.x)} ${mid(R.y)}) rotate(${R.a}) scale(.86)`);
+ const d=[...trail,[R.x,R.y]].map(p=>mid(p[0])+','+mid(p[1])).join(' ');
+ for(const i of['tr0','tr1','tr2'])$(i).setAttribute('points',d);
+};
+const colour=()=>PAINT[S.pot%PAINT.length];
+function drawBoard(){
+ const l=L(),[bx,by,bw,bh]=l.box;let g='';
+ for(let y=-9;y<13;y++)for(let x=-9;x<13;x++){
+  const k=Math.abs(Math.imul(x*31+y*17+S.lv*7+5,2654435761)>>>7)%100,px=x*150+k%40+(y%2?70:0),py=y*130+k%31,m=95;
+  const out=px<bx-m||px>bx+bw+m*.7||py<by-m*.5||py>by+bh+m*.7,far=!l.path.some(p=>Math.hypot(mid(p[0])-px,mid(p[1])-py)<120);
+  if(out||far)g+=`<g transform="translate(${px} ${py})">${out&&k<14?PALM:out&&k<27?ROCK:k<72&&far?WAVE:''}</g>`}
+ const pts=l.path.map(p=>mid(p[0])+','+mid(p[1])).join(' '),c=colour(),
+  line=(id,w,col,x='')=>`<polyline id="${id}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${x}/>`;
+ g+=`<polyline points="${pts}" fill="none" stroke="#1d98ad" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/><polyline points="${pts}" fill="none" stroke="#fff" stroke-width="7" stroke-dasharray="1 16.670" stroke-linecap="round"/>`;
+ g+=l.path.map(([x,y])=>`<circle cx="${mid(x)}" cy="${mid(y)}" r="13" fill="#fff" stroke="#173b4a" stroke-width="4"/>`).join('');
+ g+=`<g id="pic">${l.pic(c)}</g>`+line('tr0',30,'#fff')+line('tr1',22,c)+line('tr2',5,'#fff','opacity=".5" transform="translate(-3 -4)"')+`<g id="top" visibility="hidden">${l.top||''}</g>`;
+ g+=`<g id="guide" visibility="hidden">${l.path.slice(1).map((p,i)=>`<path d="M-11-13 11 0-11 13z" fill="#ffe27a" stroke="#173b4a" stroke-width="4" stroke-linejoin="round" transform="translate(${(mid(p[0])+mid(l.path[i][0]))/2} ${(mid(p[1])+mid(l.path[i][1]))/2}) rotate(${Math.atan2(p[1]-l.path[i][1],p[0]-l.path[i][0])*180/Math.PI})"/>`).join('')}</g><g id="boat">${BOAT}</g><g id="bub"></g>`;
+ $('board').setAttribute('viewBox',l.box.join(' '));$('board').innerHTML=g;
+ $('pot').innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9a7 7 0 0 1 14 0" fill="none" stroke="#5b7480" stroke-width="2"/><path d="M3.500 9h17l-2 12h-13z" fill="#5b7480"/><ellipse cx="12" cy="9" rx="8.500" ry="3" fill="${c}"/><path d="M7 10v5a1.700 1.700 0 0 0 3.400 0v-4z" fill="${c}"/></svg>`;
+ $('board').querySelectorAll('.paint').forEach(e=>e.setAttribute('fill',c));
+ home();
+}
+function home(){const l=L();trail=[l.start];done=new Set;R={x:l.start[0],y:l.start[1],d:l.dir,a:l.dir*90};pose();$('bub').innerHTML='';$('board').classList.remove('done');$('top').setAttribute('visibility','hidden');stuck=null}
+
+// ---------- The program box ----------
+const count=b=>b.reduce((n,k)=>n+1+(k.b?count(k.b):0),0);
+const get=id=>id=='root'?prog:prog.find(k=>k.id==id)?.b;
+const holder=id=>{for(const a of [prog,...prog.filter(k=>k.b).map(k=>k.b)]){const i=a.findIndex(k=>k.id==id);if(i>=0)return[a,i]}};
+const blk=k=>k.t=='rep'
+ ?`<div class="blk rep prep ${openRep==k.id?'open':''}" data-id="${k.id}" tabindex="0" role="group" aria-label="${T().rep}"><div class="hd">${I.rep}<button class="n" data-n="${k.id}" aria-label="${k.n} ${T().times}">${k.n}×</button></div><div class="list" data-list="${k.id}">${k.b.map(blk).join('')}</div></div>`
+ :`<div class="blk ${k.t}" data-id="${k.id}" tabindex="0" role="img" aria-label="${T()[k.t]}">${I[k.t]}</div>`;
+function drawProg(focus){
+ $('root').innerHTML=`<div class="cap"><svg viewBox="-44 -60 88 128" width="42" height="58" aria-hidden="true">${BOAT.replace('class="paint"',`fill="${colour()}"`)}</svg></div>`+prog.map(blk).join('');
+ if(stuck)$('root').querySelector(`[data-id="${stuck}"]`)?.classList.add('stuck');
+ if(focus)$('root').querySelector(`[data-id="${focus}"]`)?.focus();
+ $('undo').disabled=!undoS.length;$('undo').style.opacity=undoS.length?1:.45;
+}
+const edit=fn=>{undoS.push(JSON.stringify(prog));if(undoS.length>50)undoS.shift();fn();stuck=null;drawProg()};
+const make=t=>t=='rep'?{id:'b'+uid++,t,n:2,b:[]}:{id:'b'+uid++,t};
+function add(t){edit(()=>{const k=make(t),into=t!='rep'&&get(openRep);(into||prog).push(k);if(t=='rep')openRep=k.id});beep('tap');$('prog').scrollTop=1e5}
+
+// ---------- Drag, tap and keyboard ----------
+// Browsers drop a tap that comes right after a drag, so touch taps on buttons are taken from pointerup instead of click.
+let press=null,touch=false;
+addEventListener('pointerdown',e=>{touch=e.pointerType=='touch';press=touch?{b:e.target.closest('button'),x:e.clientX,y:e.clientY}:null},true);
+addEventListener('pointercancel',()=>press=null,true);
+addEventListener('pointerup',e=>{const p=press;press=null;if(p?.b?.isConnected&&!p.b.disabled&&Math.hypot(e.clientX-p.x,e.clientY-p.y)<14)p.b.click()});
+addEventListener('click',e=>{if(touch&&e.isTrusted&&e.detail&&e.target.closest('button')){e.stopPropagation();e.preventDefault()}},true);
+let drag=null,noClick=0;
+document.addEventListener('pointerdown',e=>{
+ const el=e.target.closest('.blk');if(!el||e.button>0||drag||run||e.target.closest('.n'))return;
+ drag={el,p:e.pointerId,x:e.clientX,y:e.clientY,t:el.dataset.t,id:el.dataset.id};
+});
+document.addEventListener('pointermove',e=>{
+ if(!drag||e.pointerId!=drag.p)return;
+ if(!drag.g){
+  if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;
+  try{drag.el.setPointerCapture(drag.p)}catch{}
+  const r=drag.el.getBoundingClientRect(),g=drag.el.cloneNode(true);
+  g.id='ghost';g.style.width=(drag.t?64:r.width)+'px';g.style.height=(drag.t?64:r.height)+'px';g.style.flex='none';if(drag.t)g.querySelector('span')?.remove();
+  drag.dx=drag.t?32:drag.x-r.left;drag.dy=drag.t?32:drag.y-r.top;document.body.append(g);drag.g=g;
+  if(drag.id)drag.el.classList.add('src');
+  drag.rep=drag.t=='rep'||drag.el.classList.contains('prep');
+  drag.m=Object.assign(document.createElement('div'),{className:'mark'});
+ }
+ drag.g.style.transform=`translate(${e.clientX-drag.dx}px,${e.clientY-drag.dy}px)`;
+ target(e.clientX,e.clientY);
+});
+function target(x,y){
+ const inn=(e,p)=>{const r=e.getBoundingClientRect();return x>r.left-p&&x<r.right+p&&y>r.top-p&&y<r.bottom+p};
+ drag.to=null;drag.m.remove();
+ if(!inn($('prog'),14))return;
+ let li=$('root');
+ if(!drag.rep)for(const e of $('root').querySelectorAll('.prep'))if(inn(e,0)){const h=e.querySelector('.list');if(x>e.querySelector('.hd').getBoundingClientRect().right-8)li=h}
+ const kids=[...li.children].filter(c=>c.dataset.id&&c!=drag.el);
+ let i=kids.findIndex(c=>{const r=c.getBoundingClientRect();return y<r.top||(y<r.bottom+7&&x<r.left+r.width/2)});
+ if(i<0)i=kids.length;
+ li.insertBefore(drag.m,kids[i]||null);drag.to=[li.dataset.list,i];
+}
+function drop(e){
+ if(!drag||e.pointerId!=drag.p)return;const d=drag;drag=null;if(!d.g)return;
+ noClick=Date.now();d.g.remove();d.m.remove();d.el.classList.remove('src');
+ if(e.type=='pointercancel'||(!d.to&&!d.id))return;
+ edit(()=>{let k;if(d.id){const[a,i]=holder(d.id);k=a.splice(i,1)[0]}else{k=make(d.t);if(d.t=='rep')openRep=k.id}if(d.to)get(d.to[0]).splice(d.to[1],0,k)});
+ beep(d.to?'tap':'off');
+}
+document.addEventListener('pointerup',drop);document.addEventListener('pointercancel',drop);
+$('desk').addEventListener('click',e=>{
+ if(run||(e.isTrusted&&Date.now()-noClick<250))return;
+ const n=e.target.closest('.n'),p=e.target.closest('#pal .blk'),r=e.target.closest('.prep');
+ if(n){const k=prog.find(k=>k.id==n.dataset.n);edit(()=>{k.n=k.n>=6?2:k.n+1});beep('tap');$('root').querySelector(`[data-n="${k.id}"]`).focus({focusVisible:false})}
+ else if(p)add(p.dataset.t);
+ else if(r&&!e.target.closest('.prep .blk')){openRep=openRep==r.dataset.id?null:r.dataset.id;drawProg()}
+ else if(e.target.closest('#prog')&&!r&&openRep){openRep=null;drawProg()}
+});
+$('root').addEventListener('keydown',e=>{
+ const id=e.target.dataset?.id;if(!id||run)return;const[a,i]=holder(id),k=a[i],to={ArrowLeft:i-1,ArrowRight:i+1}[e.key];
+ if(e.key=='Delete'||e.key=='Backspace'){e.preventDefault();edit(()=>a.splice(i,1));drawProg((a[i]||a[i-1])?.id)}
+ else if(to>=0&&to<a.length){e.preventDefault();edit(()=>{a.splice(i,1);a.splice(to,0,k)});drawProg(id)}
+ else if(k.b&&(e.key=='Enter'||e.key==' ')){e.preventDefault();openRep=openRep==id?null:id;drawProg(id)}
+});
+document.addEventListener('contextmenu',e=>{if(e.target.closest('.blk'))e.preventDefault()});
+
+// ---------- Running the program ----------
+function* walk(list){for(const k of list){if(k.t=='rep'){for(let i=1;i<=k.n;i++){if(!k.b.length)break;yield{k,round:i};yield*walk(k.b)}}else yield{k}}}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function tween(to,ms,me){
+ if(still()){Object.assign(R,to);pose();return wait(ms)}
+ const a={...R},t0=performance.now();
+ return new Promise(res=>{const f=t=>{if(run!=me)return res();const q=Math.min(1,Math.max(0,(t-t0)/ms)),e=q*q*(3-2*q);for(const k in to)R[k]=a[k]+(to[k]-a[k])*e;pose();q<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)});
+}
+let runs=0;
+async function go(){
+ if(run||drag?.g)return;if(!count(prog)){say(T().empty);return}
+ home();openRep=null;drawProg();
+ const me=run=++runs,l=L();document.body.classList.add('run');$('guide').setAttribute('visibility','hidden');
+ await wait(250);
+ for(const s of walk(prog)){
+  if(run!=me)return;
+  const el=$('root').querySelector(`[data-id="${s.k.id}"]`);
+  if(s.round){el.querySelector('.n').textContent=`${s.round}/${s.k.n}`;continue}
+  $('root').querySelectorAll('.on').forEach(e=>e.classList.remove('on'));el.classList.add('on');el.scrollIntoView({block:'nearest'});
+  if(s.k.t=='f'){
+   const nx=R.x+D[R.d][0],ny=R.y+D[R.d][1];
+   if(!l.edges.has(edge(R.x,R.y,nx,ny))){beep('bump');const o=[R.x,R.y];await tween({x:R.x+D[R.d][0]*.22,y:R.y+D[R.d][1]*.22},200,me);if(run!=me)return;await tween({x:o[0],y:o[1]},220,me);if(run!=me)return;return fail(T().bump,s.k.id)}
+   beep('step');await tween({x:nx,y:ny},480,me);if(run!=me)return;done.add(edge(R.d%2?nx-D[R.d][0]:nx,R.d%2?ny:ny-D[R.d][1],nx,ny));R.x=nx;R.y=ny;trail.push([nx,ny]);
+   if(done.size==l.edges.size)return win();
+  }else{const q=s.k.t=='r'?1:-1;beep('turn');const a=R.a+q*90;await tween({a},380,me);if(run!=me)return;R.a=a;R.d=(R.d+q+4)%4}
+  await wait(110);
+ }
+ if(run==me)fail(T().short,null);
+}
+function stop(){run=0;document.body.classList.remove('run')}
+function fail(m,id){
+ stop();fails++;stuck=id;drawProg();
+ $('bub').innerHTML=`<g transform="translate(${mid(R.x)+34} ${mid(R.y)-52})"><path d="M-20 22-26 38-6 26z" fill="#fff"/><circle r="25" fill="#fff"/><text text-anchor="middle" y="12" font-size="35" font-weight="800" fill="#1f7fc4">?</text></g>`;
+ say(m);$('hint').hidden=fails<2;
+}
+function win(){
+ stop();const l=L(),n=count(prog),st=n<=l.par?3:n<=l.par+2?2:1;
+ S.stars[S.lv]=Math.max(S.stars[S.lv]||0,st);save();drawProg();beep('win');$('board').classList.add('done');$('top').setAttribute('visibility','visible');say(T().win);$('hint').hidden=true;
+ const lv=S.lv,more=lv+1<LEVELS.length&&open(lv+1);
+ setTimeout(()=>{if(S.lv!=lv||run)return;
+ show(`<h2>${T().win}</h2>${stars(st)}${st<3?`<p>${T().tip(l.par)}</p>`:!more?`<p>${T().all}</p>`:''}<div class="row"><button class="big sec" data-a="again">${T().again}</button>${more?`<button class="big pri" data-a="next">${T().next}</button>`:`<button class="big pri" data-a="map">${T().levels}</button>`}</div>`,'won')},still()?700:1500);
+}
+
+// ---------- Sound and reading aloud ----------
+let ac;
+function beep(k){
+ if(S.mute)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+ const N={tap:[[520,0]],off:[[330,0]],step:[[392,0]],turn:[[440,0],[494,.09]],bump:[[196,0],[165,.12]],bloom:[[659,0],[784,.09]],win:[[523,0],[659,.13],[784,.26],[1047,.39]]}[k];
+ for(const[f,t]of N){const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.13,s+.02);g.gain.exponentialRampToValueAtTime(.001,s+.26);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+.3)}}catch{}
+}
+const sy=window.speechSynthesis;
+// Only voices that live on the device, so no text is sent anywhere.
+const voice=()=>sy?.getVoices().find(v=>v.localService&&v.lang.toLowerCase().startsWith(T().voice));
+const voices=()=>$('read').hidden=!voice();
+sy?.addEventListener?.('voiceschanged',voices);
+$('read').onclick=()=>{const v=voice();if(!v)return;const u=new SpeechSynthesisUtterance(said);u.voice=v;u.lang=v.lang;u.rate=.88;sy.cancel();sy.speak(u)};
+const say=t=>{said=t;$('msg').textContent=t};
+
+// ---------- Screens ----------
+let back;
+const show=(h,c='')=>{$('ov').className='ov '+c;if($('ov').hidden)back=document.activeElement;$('card').innerHTML=h;$('ov').hidden=false;$('app').inert=true;$('card').focus({preventScroll:true})};
+const hide=()=>{$('ov').hidden=true;$('app').inert=false;back?.isConnected&&back.focus?.({preventScroll:true,focusVisible:false})};
+const xbtn=()=>`<div class="row"><button class="big sec" data-a="close">${T().close}</button></div>`;
+const showMap=()=>show(`<h2>${T().title}</h2><div id="grid">${LEVELS.map((_,i)=>i>=S.from-1&&i<S.to?`<button data-lv="${i}" ${open(i)?'':'disabled'} aria-label="${T().lv} ${i+1}">${i+1}${stars(S.stars[i]||0)}</button>`:'').join('')}</div>${xbtn()}`);
+let q,inst=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e});
+const gate=()=>{q=[3+Math.floor(Math.random()*6),12+Math.floor(Math.random()*7)];show(`<h2>${T().gate}</h2><form id="gt"><p>${T().ask} ${q[0]} × ${q[1]}?</p><input id="ans" inputmode="numeric" autocomplete="off" aria-label="${q[0]} × ${q[1]}"><p id="no" aria-live="polite"></p><div class="row"><button type="button" class="big sec" data-a="close">${T().close}</button><button class="big pri">OK</button></div></form>`);$('ans').focus()};
+const parent=()=>{const o=v=>LEVELS.map((_,i)=>`<option ${i+1==v?'selected':''}>${i+1}</option>`).join('');
+ show(`<h2>${T().parent}</h2><label>${T().lang}<select id="s-lang">${Object.entries(TXT).map(([k,v])=>`<option value="${k}" ${k==S.lang?'selected':''}>${v.name}</option>`).join('')}</select></label><label>${T().from}<select id="s-from">${o(S.from)}</select></label><label>${T().to}<select id="s-to">${o(S.to)}</select></label><button class="big sec" id="wipe" data-a="wipe" style="width:100%;margin-top:14px">${T().wipe}</button>${inst?`<button class="big pri" data-a="inst" style="width:100%;margin-top:10px">${T().inst}</button>`:''}${xbtn()}`)};
+$('ov').addEventListener('submit',e=>{e.preventDefault();if(+$('ans').value==q[0]*q[1])parent();else{$('no').textContent=T().wrong;$('ans').value='';$('ans').focus()}});
+$('ov').addEventListener('change',e=>{
+ const i=e.target.id,v=e.target.value;
+ if(i=='s-lang'){S.lang=v;save();words();parent()}
+ if(i=='s-from'||i=='s-to'){S[i.slice(2)]=+v;if(S.from>S.to)S[i=='s-from'?'to':'from']=+v;save();if(S.lv<S.from-1||S.lv>=S.to)load(S.from-1);parent()}
+});
+$('ov').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
+ if(b.dataset.lv){hide();load(+b.dataset.lv)}
+ if(a=='close')hide();if(a=='inst'&&inst){inst.prompt();inst=null;hide()}if(a=='again'){hide();home();say(T().say[S.lv])}
+ if(a=='next'){hide();load(S.lv+1)}if(a=='map')showMap();
+ if(a=='wipe'){if(b.dataset.ok){S.stars={};save();load(S.from-1);b.textContent=T().wiped;delete b.dataset.ok}else{b.dataset.ok=1;b.textContent=T().sure}}
+});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('ov').hidden)hide()});
+function words(){
+ const t=T();document.documentElement.lang=S.lang;
+ $('ttl').textContent=`${t.lv} ${S.lv+1}`;
+ for(const[i,h,n]of[['map',I.map,t.levels],['snd',I.snd(!S.mute),t.sound],['par',I.par,t.parent],['read',I.read,t.read],['undo',I.undo,t.undo]]){$(i).innerHTML=h;$(i).setAttribute('aria-label',n)}
+ $('snd').setAttribute('aria-pressed',!S.mute);$('pot').setAttribute('aria-label',t.pot);document.title=t.title;
+ $('go').innerHTML=I.go+t.go;$('reset').innerHTML=I.back+t.reset;$('hint').textContent=t.hint;$('board').setAttribute('aria-label',t.title);
+ $('pal').innerHTML=L().use.map(k=>`<button class="blk ${k}" data-t="${k}">${I[k]}<span>${t[k]}</span></button>`).join('');
+ say(t.say[S.lv]);voices();drawProg();
+}
+function load(i,p){stop();S.lv=i;save();prog=p||[];undoS=[];fails=0;openRep=null;stuck=null;$('hint').hidden=true;drawBoard();words()}
+$('go').onclick=go;
+$('reset').onclick=()=>{stop();home();drawProg();say(T().say[S.lv])};
+$('undo').onclick=()=>{if(run||!undoS.length)return;prog=JSON.parse(undoS.pop());stuck=null;if(!get(openRep))openRep=null;drawProg();beep('off')};
+$('hint').onclick=()=>{say(T().hints[S.lv]);$('guide').setAttribute('visibility','visible');beep('tap')};
+$('pot').onclick=()=>{if(run)return;S.pot=(S.pot+1)%PAINT.length;save();drawBoard();drawProg();beep('tap')};
+$('map').onclick=showMap;$('par').onclick=gate;
+$('snd').onclick=()=>{S.mute=!S.mute;save();$('snd').innerHTML=I.snd(!S.mute);$('snd').setAttribute('aria-pressed',!S.mute);beep('tap')};
+
+load(open(S.lv)?S.lv:S.from-1);
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
