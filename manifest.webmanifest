@@ -1,16 +1,29 @@
 {
-  "name": "Kutti's paint boat",
-  "short_name": "Paint boat",
-  "description": "Drag blocks to steer a little boat that paints pictures on the water.",
+  "name": "Paint Boat",
+  "short_name": "Paint Boat",
+  "description": "Program a boat with blocks. It paints your pattern on the sea.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#2fb4c8",
-  "theme_color": "#ffffff",
+  "background_color": "#17899c",
+  "theme_color": "#0f3d4c",
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
