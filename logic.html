@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Logic Lights</title>
-<meta name="theme-color" content="#2c1a38">
+<meta name="theme-color" content="#432d62">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14,10 +14,11 @@
 <link rel="apple-touch-icon" href="icons/apple-180.png">
 <link rel="stylesheet" href="kit.css">
 <style>
-:root{--bar:#2c1a38;--stage:#4a2c5e}
+:root{--bar:#432d62;--stage:#5a3f7d;--board:url(art/board_cave.webp)}
 #stage{overflow:hidden}#board{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #board text{font-weight:800;text-anchor:middle}
 #cases{display:grid;grid-auto-flow:column;gap:3px 5px;font-size:15px;align-items:center}
+#cases{background:#fffaf0;border-radius:16px;padding:6px 10px;box-shadow:inset 0 2px 0 #3b261626}
 #cases b{padding-right:6px;font-weight:700;white-space:nowrap}
 #cases button{display:grid;gap:3px;border-radius:9px;padding:3px;border:2px solid transparent}
 #cases button.now{border-color:#4a2c5e}
@@ -25,14 +26,17 @@
 #cases i.y{background:#ffd23c}#cases i.g{border:2px solid #4a2c5e}
 #cases .hd{display:grid;gap:3px;padding:5px 0}#cases .hd span{height:24px;display:grid;align-items:center;white-space:nowrap}
 #pal{display:flex;gap:8px;flex-wrap:wrap;flex:1;justify-content:center}
-#pal button{background:#fff;border-radius:12px;padding:5px 10px;touch-action:none;display:grid;justify-items:center;font-size:14px}
+#pal button{background:linear-gradient(#fffaf0,#fbe8c2);box-shadow:0 4px 0 var(--rim);border-radius:12px;padding:5px 10px;touch-action:none;display:grid;justify-items:center;font-size:14px}
 #pal svg{width:62px;height:38px}
 #acts{display:flex;gap:8px;margin-left:auto}
 @media(max-width:700px){#cases i{width:28px;height:21px}#cases .hd span{height:21px}#cases{font-size:14px;gap:2px}#pal svg{width:50px;height:30px}#acts,#pal{width:100%}#acts #go{flex:1}}
 @media(max-height:520px){#cases i{height:15px;font-size:12px;width:26px}#cases .hd span{height:15px;font-size:12px}#pal svg{height:28px}}
 </style>
+<link rel="stylesheet" href="toy.css">
 </head>
 <body>
+<!-- The wooden parts are kept here once, so redrawing the board never reloads a picture. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><image id="i-and" href="art/gate_and.webp" x="-56" y="-40" width="116" height="84"/><image id="i-or" href="art/gate_or.webp" x="-56" y="-40" width="116" height="84"/><image id="i-xor" href="art/gate_xor.webp" x="-56" y="-40" width="116" height="84"/><image id="i-not" href="art/gate_not.webp" x="-56" y="-40" width="116" height="84"/><image id="i-sw0" href="art/switch_off.webp" x="-36" y="-44" width="76" height="90"/><image id="i-sw1" href="art/switch_on.webp" x="-36" y="-44" width="76" height="90"/><image id="i-lamp0" href="art/lamp_off.webp" x="-38" y="-46" width="76" height="94"/><image id="i-lamp1" href="art/lamp_on.webp" x="-38" y="-46" width="76" height="94"/></defs></svg>
 <div id="app">
 <header><a class="ic" id="home" href="./"></a><button class="ic" id="map"></button><h1 id="ttl"></h1><button class="ic" id="snd"></button><button class="ic" id="par"></button></header>
 <div id="say"><p id="msg" aria-live="polite"></p><button id="hint" hidden>Hint</button></div>
@@ -61,9 +65,7 @@ const LEVELS=[
  {name:'Real calculator',n:3,lamps:['2','1'],use:'and or not xor',want:[(a,b,c)=>a+b+c>1,(a,b,c)=>(a+b+c)%2==1],sol:[['xor','A','B'],['xor','#0','C'],['and','A','B'],['and','#0','C'],['or','#2','#3']],out:['#4','#1'],goal:'Now add three: A + B + C. All three on makes 3, so both lamps are on.',hint:'Lamp 1 is "Odd one out". Lamp 2 is "The vote". Try to share gates between them.',fact:'A chain of these full adders is how a processor adds big numbers.'}
 ];
 const GATE={and:[2,(a,b)=>a&&b],or:[2,(a,b)=>a||b],xor:[2,(a,b)=>a!=b],not:[1,a=>!a]};
-const SHAPE={and:'M-44-28H4a28 28 0 0 1 0 56H-44z',or:'M-44-28H-8Q28-26 44 0 28 26-8 28H-44Q-28 0-44-28z',xor:'M-36-28H-4Q28-26 44 0 28 26-4 28H-36Q-20 0-36-28zM-46-28Q-30 0-46 28',not:'M-40-28 26 0-40 28zM42 0a8 8 0 1 1-16 0 8 8 0 0 1 16 0'};
-const FILL={and:'#7fd0ff',or:'#9be38a',xor:'#ff9fc4',not:'#ffb37a'};
-const drawGate=t=>`<path d="${SHAPE[t]}" fill="${FILL[t]}" stroke="#22102e" stroke-width="3" stroke-linejoin="round"/><text x="${t=='not'?-19:t=='and'?-10:-2}" y="6" font-size="${t=='not'?15:17}" fill="#22102e">${t.toUpperCase()}</text>`;
+const drawGate=t=>`<use href="#i-${t}"/><text x="${t=='not'?-21:t=='and'?-10:t=='or'?-6:0}" y="6" font-size="${t=='not'?15:17}" fill="#22102e">${t.toUpperCase()}</text>`;
 const K=Kit({key:'logic-1',levels:LEVELS,load}),{$,S}=K,IN='ABC';
 let l,cir,undoS=[],sw=[],uid=1,W=1,H=1,drag=null,palDrag=0,arm=null,running=0,marks={},fails=0,bad=null;
 const lampIds=()=>l.want.map((_,i)=>'L'+i),combos=()=>Array.from({length:2**l.n},(_,i)=>Array.from({length:l.n},(_,b)=>!!(i>>(l.n-1-b)&1)));
@@ -84,12 +86,12 @@ const curve=([a,b],[c,d])=>{const k=Math.max(30,Math.abs(c-a)*.45);return`M${a} 
 const outs=()=>[...IN.slice(0,l.n),...cir.g.map(g=>g.id)],ins=()=>[...cir.g.flatMap(g=>GATE[g.t][0]>1?[[g.id,0],[g.id,1]]:[[g.id,0]]),...lampIds().map(i=>[i,0])];
 function draw(){
  const r=$('stage').getBoundingClientRect();W=r.width;H=r.height;$('board').setAttribute('viewBox',`0 0 ${W} ${H}`);
- const m={},wire=(d,on,x='')=>`<path d="${d}" fill="none" stroke="#22102e" stroke-width="10" stroke-linecap="round" opacity=".55"/><path d="${d}" fill="none" stroke="${on?'#ffd23c':'#a78fba'}" stroke-width="${on?6:4}" stroke-linecap="round" ${x}/>`;
- let g='<defs><pattern id="dots" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="16" cy="16" r="1.600" fill="#ffffff2e"/></pattern></defs><rect width="100%" height="100%" fill="url(#dots)"/>';
+ const m={},wire=(d,on,x='')=>`<path d="${d}" fill="none" stroke="#22102e" stroke-width="12" stroke-linecap="round" opacity=".6"/><path d="${d}" fill="none" stroke="${on?'#ffd23c':'#d9b98c'}" stroke-width="${on?8:7}" stroke-linecap="round" ${x}/>`;
+ let g='';
  g+=`<g transform="translate(${W/2} ${H-30})" opacity="${drag?.g?1:.35}"><rect x="-44" y="-20" width="88" height="40" rx="12" fill="${drag?.g&&overBin(drag.x,drag.y)?'#ff7a6b':'#22102e'}"/><path d="M-9-7H9M-3-7v-4h6v4M-6-7l1.500 17h9L6-7" fill="none" stroke="#fff" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"/></g>`;
  for(const w of cir.w)g+=wire(curve(outP(w.f),inP(w.t,w.p)),evalAt(w.f,sw,m));
- for(let i=0;i<l.n;i++){const y=inY(i),on=sw[i];g+=`<g transform="translate(40 ${y})"><rect x="-32" y="-34" width="56" height="68" rx="14" fill="${on?'#ffd23c':'#d9d0e2'}" stroke="#22102e" stroke-width="3"/><text x="-4" y="-10" font-size="19" fill="#22102e">${IN[i]}</text><rect x="-24" y="0" width="40" height="22" rx="11" fill="#22102e"/><circle cx="${on?5:-13}" cy="11" r="8" fill="#fff"/></g>`}
- lampIds().forEach((id,i)=>{const on=evalAt(id,sw,m);g+=`<g transform="translate(${W-42} ${lampY(i)})">${on?'<circle r="46" fill="#ffd23c" opacity=".28"/>':''}<path d="M-12 22C-14 11-24 6-24-8a24 24 0 0 1 48 0C24 6 14 11 12 22z" fill="${on?'#ffe06b':'#75588a'}" stroke="#22102e" stroke-width="3" stroke-linejoin="round"/><path d="M-9 28H9M-6 34H6" stroke="#d9d0e2" stroke-width="4" stroke-linecap="round"/>${l.lamps?`<text y="1" font-size="20" fill="${on?'#22102e':'#fff'}">${l.lamps[i]}</text>`:''}</g>`});
+ for(let i=0;i<l.n;i++){const y=inY(i),on=sw[i];g+=`<g transform="translate(36 ${y}) scale(${Math.min(1,H/(l.n+.4)/84)})"><use href="#i-sw${+on}"/><text x="0" y="-9" font-size="21" fill="#22102e">${IN[i]}</text></g>`}
+ lampIds().forEach((id,i)=>{const on=evalAt(id,sw,m);g+=`<g transform="translate(${W-42} ${lampY(i)})">${on?'<circle r="54" cy="-4" fill="#ffe46b" opacity=".3"/><circle r="40" cy="-4" fill="#ffe46b" opacity=".35"/>':''}<use href="#i-lamp${+!!on}"/>${l.lamps?`<text y="0" font-size="22" fill="${on?'#22102e':'#fff'}">${l.lamps[i]}</text>`:''}</g>`});
  for(const q of cir.g)g+=`<g transform="translate(${gx(q)} ${gy(q)})">${drawGate(q.t)}</g>`;
  for(const id of outs()){const[x,y]=outP(id);g+=`<circle cx="${x}" cy="${y}" r="${arm==id?14:10}" fill="${evalAt(id,sw,m)?'#ffd23c':'#fff'}" stroke="#22102e" stroke-width="3"/>`}
  for(const[id,p]of ins()){const[x,y]=inP(id,p),b=bad&&bad[0]==id&&bad[1]==p;g+=`<circle cx="${x}" cy="${y}" r="9" fill="${wireTo(id,p)?'#22102e':'#fff'}" stroke="${b?'#ff7a6b':'#22102e'}" stroke-width="${b?6:3}"/>${b?`<circle cx="${x}" cy="${y}" r="20" fill="none" stroke="#ff7a6b" stroke-width="4" stroke-dasharray="6 5"/>`:''}`}
@@ -140,7 +142,7 @@ function up(e){
   if(d.port){if(arm)connect(arm,...d.port);else{K.say('Drag from this dot to a white dot on the left side of a gate, or to a switch.');draw()}}
   else if(d.tapOut){arm=arm==d.tapOut?null:d.tapOut;draw()}
   else if(d.g)draw();
-  else if(x<76){const i=[...Array(l.n).keys()].find(i=>Math.abs(inY(i)-y)<40);if(i!=null)flip(i)}
+  else if(x<76){const i=[...Array(l.n).keys()].filter(i=>Math.abs(inY(i)-y)<42).sort((a,b)=>Math.abs(inY(a)-y)-Math.abs(inY(b)-y))[0];if(i!=null)flip(i)}
   else{const w=wireAt(x,y);if(w){edit(()=>cir.w=cir.w.filter(q=>q!=w));K.beep('off')}else if(arm){arm=null;draw()}}
   return}
  if(e.type=='pointercancel'){if(d.old)cir.w.push(d.old);if(d.was)cir=JSON.parse(d.was);return draw()}

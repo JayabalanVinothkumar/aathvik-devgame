@@ -7,7 +7,7 @@ function Kit({ key, levels, load }) {
   const save = () => { try { localStorage.setItem(key, JSON.stringify(S)); localStorage.setItem('codetree-1', JSON.stringify(G)); } catch {} };
   const ln = (d, w = 2.4) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const I = {
-    home: ln('<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/>'),
+    home: ln('<path d="M10 5 3.500 12l6.500 7M4 12h16.500"/>'),
     map: ln('<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/>'),
     par: ln('<circle cx="9" cy="7" r="3.500"/><path d="M2.500 20a6.500 6.500 0 0 1 13 0"/><circle cx="18" cy="12" r="2"/><path d="M18 17a4 4 0 0 1 3.500 3"/>'),
     snd: on => ln('<path d="M4 9.500v5h3.500L12 19V5L7.500 9.500z" fill="currentColor"/>' + (on ? '<path d="M16 9a4.500 4.500 0 0 1 0 6M19 6a9 9 0 0 1 0 12"/>' : '<path d="m16.500 9.500 5 5M21.500 9.500l-5 5"/>')),
@@ -40,12 +40,15 @@ function Kit({ key, levels, load }) {
   const [ga, gb] = (new URLSearchParams(location.search).get('g')?.match(/^(\d+)-(\d+)$/) || [0, 1, levels.length]).slice(1).map(Number);
   const inRange = i => i >= Math.max(S.from, ga) - 1 && i < Math.min(S.to, gb);
   const first = () => { const all = levels.map((_, i) => i).filter(inRange); return all.find(i => !S.stars[i]) ?? all[0] ?? ga - 1; };
+  const framed = parent !== window; document.documentElement.classList.toggle('framed', framed);
+  // The finish screen: big wooden stars and Juno. The map is told, so Juno can say something nice.
+  const finish = (n, h) => { show(`<img class="hero" src="art/juno_cheer.webp" alt=""><div class="stars" role="img" aria-label="${n}/3">${[1, 2, 3].map(i => `<img src="art/star_${i <= n ? 'on' : 'off'}.webp" alt="">`).join('')}</div>${h}${Array.from({length:18},(_,i)=>`<i class="bit1" style="left:${(i*53)%100}%;background:${['#e2533f','#ffc52e','#4bbd5c','#3f97e8','#ff8cc0'][i%5]};--x:${(i%5-2)*40}px;animation-delay:${(i%6)*.12}s"></i>`).join('')}`, false, 'won'); if (framed) parent.postMessage('won', '*'); };
   const goMap = () => { if (parent !== window) parent.postMessage('map', '*'); else location.href = './'; };
   // Two levels past the last solved one are open too, so nobody gets stuck on a single puzzle.
   const open = i => inRange(i) && i <= Math.max(Math.max(S.from, ga) - 2, ...Object.keys(S.stars).map(Number).filter(inRange)) + 3;
 
   let back, q;
-  const show = (h, wide) => { if ($('ov').hidden) back = document.activeElement; $('card').className = 'card ' + (wide ? 'wide' : ''); $('card').innerHTML = h; $('ov').hidden = false; $('app').inert = true; $('card').focus({ preventScroll: true }); };
+  const show = (h, wide, c = '') => { $('ov').className = 'ov ' + c; if ($('ov').hidden) back = document.activeElement; $('card').className = 'card ' + (wide ? 'wide' : ''); $('card').innerHTML = h; $('ov').hidden = false; $('app').inert = true; $('card').focus({ preventScroll: true }); };
   const hide = () => { $('ov').hidden = true; $('app').inert = false; back?.isConnected && back.focus?.({ preventScroll: true, focusVisible: false }); };
   const btn = (a, t, c = 'sec') => `<button class="big ${c}" data-a="${a}">${t}</button>`;
   const showMap = () => show(`<h2>Levels</h2><div id="grid">${levels.map((l, i) => inRange(i) ? `<button data-lv="${i}" ${open(i) ? '' : 'disabled'}><b>${i + 1}</b><span>${l.name}</span>${stars(S.stars[i] || 0)}</button>` : '').join('')}</div><div class="row">${btn('close', 'Close')}</div>`, true);
@@ -65,16 +68,19 @@ function Kit({ key, levels, load }) {
   function win(st, tip, again = 'close') {
     const lv = S.lv; S.stars[lv] = Math.max(S.stars[lv] || 0, st); save(); beep('win'); $('hint').hidden = true;
     const more = inRange(lv + 1);
-    setTimeout(() => { if (S.lv == lv) show(`<h2>Solved!</h2>${stars(st)}${st < 3 && tip ? `<p>${tip}</p>` : ''}<p>${levels[lv].fact || ''}</p><div class="row">${btn(again, st < 3 ? 'Improve it' : again == 'again' ? 'Play again' : 'Close')}${more ? btn('next', 'Next', 'pri') : btn('home', 'Back to the map', 'pri')}</div>`); }, 900);
+    setTimeout(() => { if (S.lv == lv) finish(st, `<h2>Solved!</h2>${st < 3 && tip ? `<p>${tip}</p>` : ''}<p>${levels[lv].fact || ''}</p><div class="row">${btn(again, st < 3 ? 'Improve it' : again == 'again' ? 'Play again' : 'Close')}${more ? btn('next', 'Next', 'pri') : btn('home', framed ? 'Finish' : 'Back to the map', 'pri')}</div>`); }, 900);
   }
 
   const setSnd = () => { $('snd').innerHTML = I.snd(!G.mute); $('snd').setAttribute('aria-pressed', !G.mute); };
-  for (const [i, h, t] of [['home', I.home, 'Back to the map'], ['map', I.map, 'Levels'], ['par', I.par, 'For parents']]) { $(i).innerHTML = h; $(i).setAttribute('aria-label', t); $(i).title = t; }
+  for (const [i, h, t] of [['home', I.home, framed ? 'Back to the stones' : 'Back to the map'], ['map', I.map, 'Levels'], ['par', I.par, 'For parents']]) { $(i).innerHTML = h; $(i).setAttribute('aria-label', t); $(i).title = t; }
   $('snd').setAttribute('aria-label', 'Sound'); setSnd();
   $('home').onclick = e => { if (parent !== window) { e.preventDefault(); goMap(); } };
+  // The map asks for a level: at the start in the address (&l=7), later as a message.
+  const asked = +new URLSearchParams(location.search).get('l');
+  addEventListener('message', e => { const n = e.source == parent && /^lv:(\d+)$/.exec(e.data); if (n && open(n[1] - 1)) { hide(); start(n[1] - 1); } });
   $('map').onclick = showMap; $('par').onclick = gate;
   $('snd').onclick = () => { G.mute = !G.mute; save(); setSnd(); beep('tap'); };
   $('hint').onclick = () => { say(levels[S.lv].hint); beep('tap'); };
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
-  return { $, S, I, save, say, beep, win, hintOn: () => $('hint').hidden = false, begin: () => start(open(S.lv) && !(gb - ga < levels.length - 1 && S.stars[S.lv]) ? S.lv : first()) };
+  return { $, S, I, save, say, beep, win, hintOn: () => $('hint').hidden = false, begin: () => start(asked && open(asked - 1) ? asked - 1 : open(S.lv) && !(gb - ga < levels.length - 1 && S.stars[S.lv]) ? S.lv : first()) };
 }

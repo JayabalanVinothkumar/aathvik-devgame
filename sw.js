@@ -1,6 +1,6 @@
 // Keeps the game playable offline. Online, the newest version is tried first.
-const PREFIX = 'paintboat-', CACHE = PREFIX + '6';
-const FILES = ['./', 'index.html', 'boat.html', 'logic.html', 'codes.html', 'kit.js', 'kit.css', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-180.png'];
+const PREFIX = 'paintboat-', CACHE = PREFIX + '7';
+const FILES = ['./', 'index.html', 'boat.html', 'logic.html', 'codes.html', 'kit.js', 'kit.css', 'toy.css', ...['boat_top', 'juno_cheer', 'star_on', 'star_off', 'board_bay', 'board_cave', 'board_vault', 'gate_and', 'gate_or', 'gate_xor', 'gate_not', 'lamp_on', 'lamp_off', 'switch_on', 'switch_off'].map(n => `art/${n}.webp`), 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-180.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
