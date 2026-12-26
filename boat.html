@@ -129,7 +129,7 @@ pre{margin:6px 0 0;background:var(--ink);color:#e4f1f3;border-radius:12px;paddin
 const TXT={
 en:{name:'English',voice:'en',f:'forward #',b:'back #',r:'turn right #',l:'turn left #',rep:'repeat # times',if:'if #',els:'else',c:'colour #',set:'size = #',add:'size + #',fn:'stamp',size:'size',
  start:'Start',def:'My stamp',even:'round is even',red:'at a red buoy',green:'at a green buoy',cols:['red','yellow','violet','pink','green'],
- go:'Go',stop:'Stop',inside:'Put blocks in here',hollow:'The marked repeat is empty. Drag blocks inside it, and the boat will repeat them.',nopaint:'The boat has not painted anything yet. It needs a forward block.',cleared:'Program cleared. Undo brings it back.',step:'Step',reset:'Reset',undo:'Undo',hint:'Hint',again:'Improve it',next:'Next',levels:'Levels',home:'Back to the tree',close:'Close',sound:'Sound',read:'Read aloud',parent:'For parents',blocks:'blocks',best:'3 stars',
+ go:'Go',stop:'Stop',inside:'Put blocks in here',hollow:'The marked repeat is empty. Drag blocks inside it, and the boat will repeat them.',nopaint:'The boat has not painted anything yet. It needs a forward block.',cleared:'Program cleared. Undo brings it back.',step:'Step',reset:'Reset',undo:'Undo',hint:'Hint',again:'Improve it',next:'Next',levels:'Levels',home:'Back to the map',close:'Close',sound:'Sound',read:'Read aloud',parent:'For parents',blocks:'blocks',best:'3 stars',
  empty:'Your program is empty. Drag a block in, or tap one.',off:'The paint left the line at the marked block. Check its number.',miss:'Everything painted so far is right. The rest of the line is still missing.',max:n=>`This one allows ${n} blocks at most. Look for a pattern that repeats.`,long:'That program is too long to run. Try smaller repeats.',
  win:'Pattern complete',tip:n=>`It can be done with ${n} blocks. Can you find how?`,all:'You solved every level. The studio is yours: invent your own.',code:'See it as Python code',
  studio:'Studio',free:'No target here. Combine any blocks and see what the boat paints. Your program is kept.',
@@ -154,7 +154,7 @@ en:{name:'English',voice:'en',f:'forward #',b:'back #',r:'turn right #',l:'turn 
  ['Grand bloom','8 petals in two colours. A petal is two curves, each made of 9 tiny steps: forward 10, turn 10.','Stamp: repeat 2 (repeat 9 (forward 10, right 10), right 90). Then turn 45 after every petal.']]},
 de:{name:'Deutsch',voice:'de',f:'vor #',b:'zurück #',r:'rechts drehen #',l:'links drehen #',rep:'wiederhole # mal',if:'wenn #',els:'sonst',c:'Farbe #',set:'Größe = #',add:'Größe + #',fn:'Stempel',size:'Größe',
  start:'Start',def:'Mein Stempel',even:'Runde ist gerade',red:'bei roter Boje',green:'bei grüner Boje',cols:['Rot','Gelb','Violett','Rosa','Grün'],
- go:'Los',stop:'Stopp',inside:'Blöcke hier hinein',hollow:'Die markierte Wiederholung ist leer. Zieh Blöcke hinein, dann wiederholt das Boot sie.',nopaint:'Das Boot hat noch nichts gemalt. Es braucht einen Block vor.',cleared:'Programm gelöscht. Rückgängig holt es zurück.',step:'Schritt',reset:'Reset',undo:'Rückgängig',hint:'Tipp',again:'Verbessern',next:'Weiter',levels:'Level',home:'Zurück zum Baum',close:'Schließen',sound:'Ton',read:'Vorlesen',parent:'Für Eltern',blocks:'Blöcke',best:'3 Sterne',
+ go:'Los',stop:'Stopp',inside:'Blöcke hier hinein',hollow:'Die markierte Wiederholung ist leer. Zieh Blöcke hinein, dann wiederholt das Boot sie.',nopaint:'Das Boot hat noch nichts gemalt. Es braucht einen Block vor.',cleared:'Programm gelöscht. Rückgängig holt es zurück.',step:'Schritt',reset:'Reset',undo:'Rückgängig',hint:'Tipp',again:'Verbessern',next:'Weiter',levels:'Level',home:'Zurück zur Karte',close:'Schließen',sound:'Ton',read:'Vorlesen',parent:'Für Eltern',blocks:'Blöcke',best:'3 Sterne',
  empty:'Dein Programm ist leer. Zieh einen Block hinein oder tipp einen an.',off:'Beim markierten Block hat die Farbe die Linie verlassen. Prüf seine Zahl.',miss:'Bis hierhin stimmt alles. Der Rest der Linie fehlt noch.',max:n=>`Hier sind höchstens ${n} Blöcke erlaubt. Such ein Muster, das sich wiederholt.`,long:'Das Programm ist zu lang. Nimm kleinere Wiederholungen.',
  win:'Muster fertig',tip:n=>`Es geht mit ${n} Blöcken. Findest du heraus, wie?`,all:'Du hast alle Level gelöst. Im Studio kannst du eigene Muster erfinden.',code:'Als Python-Code ansehen',
  studio:'Studio',free:'Hier gibt es kein Ziel. Kombiniere Blöcke und schau, was das Boot malt. Dein Programm bleibt gespeichert.',
@@ -179,7 +179,7 @@ de:{name:'Deutsch',voice:'de',f:'vor #',b:'zurück #',r:'rechts drehen #',l:'lin
  ['Große Blüte','8 Blätter in zwei Farben. Ein Blatt sind zwei Bögen aus je 9 kleinen Schritten: vor 10, drehen 10.','Stempel: wiederhole 2 (wiederhole 9 (vor 10, rechts 10), rechts 90). Dann nach jedem Blatt 45 drehen.']]},
 ta:{name:'தமிழ்',voice:'ta',f:'முன்னே #',b:'பின்னே #',r:'வலது திரும்பு #',l:'இடது திரும்பு #',rep:'# முறை செய்',if:'# என்றால்',els:'இல்லையெனில்',c:'நிறம் #',set:'அளவு = #',add:'அளவு + #',fn:'முத்திரை',size:'அளவு',
  start:'தொடக்கம்',def:'என் முத்திரை',even:'சுற்று இரட்டை எண்',red:'சிவப்பு மிதவை',green:'பச்சை மிதவை',cols:['சிவப்பு','மஞ்சள்','ஊதா','இளஞ்சிவப்பு','பச்சை'],
- go:'போ',stop:'நிறுத்து',inside:'கட்டைகளை இங்கே வை',hollow:'குறியிட்ட "முறை செய்" கட்டை காலியாக உள்ளது. கட்டைகளை அதன் உள்ளே இழு.',nopaint:'படகு இன்னும் எதையும் வரையவில்லை. முன்னே கட்டை தேவை.',cleared:'நிரல் அழிக்கப்பட்டது. பின்வாங்கு அழுத்தினால் திரும்ப வரும்.',step:'ஒரு அடி',reset:'மறுபடி',undo:'பின்வாங்கு',hint:'குறிப்பு',again:'மேம்படுத்து',next:'அடுத்து',levels:'நிலைகள்',home:'மரத்துக்குத் திரும்பு',close:'மூடு',sound:'ஒலி',read:'படித்துக் காட்டு',parent:'பெற்றோருக்கு',blocks:'கட்டைகள்',best:'3 நட்சத்திரம்',
+ go:'போ',stop:'நிறுத்து',inside:'கட்டைகளை இங்கே வை',hollow:'குறியிட்ட "முறை செய்" கட்டை காலியாக உள்ளது. கட்டைகளை அதன் உள்ளே இழு.',nopaint:'படகு இன்னும் எதையும் வரையவில்லை. முன்னே கட்டை தேவை.',cleared:'நிரல் அழிக்கப்பட்டது. பின்வாங்கு அழுத்தினால் திரும்ப வரும்.',step:'ஒரு அடி',reset:'மறுபடி',undo:'பின்வாங்கு',hint:'குறிப்பு',again:'மேம்படுத்து',next:'அடுத்து',levels:'நிலைகள்',home:'வரைபடத்துக்குத் திரும்பு',close:'மூடு',sound:'ஒலி',read:'படித்துக் காட்டு',parent:'பெற்றோருக்கு',blocks:'கட்டைகள்',best:'3 நட்சத்திரம்',
  empty:'நிரல் காலியாக உள்ளது. ஒரு கட்டையை இழு அல்லது தொடு.',off:'குறியிட்ட கட்டையில் வண்ணம் கோட்டை விட்டு விலகியது. அதன் எண்ணைச் சரிபார்.',miss:'இதுவரை எல்லாம் சரி. கோட்டின் மீதி இன்னும் உள்ளது.',max:n=>`இங்கே அதிகபட்சம் ${n} கட்டைகள். திரும்பத் திரும்ப வரும் வடிவத்தைத் தேடு.`,long:'நிரல் மிக நீளமானது. சிறிய எண்களை முயற்சி செய்.',
  win:'வடிவம் முடிந்தது',tip:n=>`${n} கட்டைகளில் முடியும். எப்படி என்று கண்டுபிடி!`,all:'எல்லா நிலைகளையும் முடித்துவிட்டாய். இனி ஸ்டுடியோவில் நீயே உருவாக்கு.',code:'Python நிரலாகப் பார்',
  studio:'ஸ்டுடியோ',free:'இங்கே இலக்கு இல்லை. கட்டைகளைச் சேர்த்து படகு என்ன வரைகிறது என்று பார். உன் நிரல் சேமிக்கப்படும்.',
@@ -269,7 +269,11 @@ try{const g=JSON.parse(localStorage.getItem('codetree-1')||'{}');if(g.lang)S.lan
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem('codetree-1',JSON.stringify({lang:S.lang,mute:S.mute}))}catch{}};
 const T=()=>TXT[S.lang]||TXT.en;
 // Two levels past the last solved one are open, so nobody gets stuck on a single puzzle.
-const inRange=i=>i>=S.from-1&&i<S.to,open=i=>i==STUDIO||(inRange(i)&&i<=Math.max(S.from-2,...Object.keys(S.stars).map(Number))+3);
+// The island map opens this page with ?g=6-11 to show only those levels.
+const[GA,GB]=(new URLSearchParams(location.search).get('g')?.match(/^(\d+)-(\d+)$/)||[0,1,STUDIO+1]).slice(1).map(Number),grouped=GA>1||GB<=STUDIO;
+const inRange=i=>i<STUDIO&&i>=Math.max(S.from,GA)-1&&i<Math.min(S.to,GB),open=i=>i==STUDIO?GB>STUDIO:inRange(i)&&i<=Math.max(Math.max(S.from,GA)-2,...Object.keys(S.stars).map(Number).filter(inRange))+3;
+const first=()=>{const all=LEVELS.map((_,i)=>i).filter(inRange);return all.find(i=>!S.stars[i])??all[0]??GA-1};
+const goMap=()=>{if(window.parent!==window)window.parent.postMessage('map','*');else location.href='./'};
 
 // ---------- Drawings ----------
 const ln=(d,w=2.6)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -277,7 +281,7 @@ const I={f:ln('<path d="M12 20V4M5 11l7-7 7 7"/>'),b:ln('<path d="M12 4v16M5 13l
  go:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15L19.500 12z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>',
  stop:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3" fill="currentColor"/></svg>',
  step:ln('<path d="M5 5v14l9-7zM19 5v14" fill="currentColor"/>'),undo:ln('<path d="M8 4 3.500 8.500 8 13M4 8.500h10a5.500 5.500 0 0 1 0 11H8"/>'),back:ln('<path d="M4 12a8 8 0 1 0 2.500-5.800M3.500 2v5h5"/>'),
- home:ln('<path d="M12 21v-7M12 14c-5 0-8-2-8-5a4 4 0 0 1 4-4 4.500 4.500 0 0 1 8 0 4 4 0 0 1 4 4c0 3-3 5-8 5zM8 21h8"/>',2.2),map:ln('<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/>',2.2),par:ln('<circle cx="9" cy="7" r="3.500"/><path d="M2.500 20a6.500 6.500 0 0 1 13 0"/><circle cx="18" cy="12" r="2"/><path d="M18 17a4 4 0 0 1 3.500 3"/>',2.2),
+ home:ln('<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/>',2.2),map:ln('<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/>',2.2),par:ln('<circle cx="9" cy="7" r="3.500"/><path d="M2.500 20a6.500 6.500 0 0 1 13 0"/><circle cx="18" cy="12" r="2"/><path d="M18 17a4 4 0 0 1 3.500 3"/>',2.2),
  snd:on=>ln('<path d="M4 9.500v5h3.500L12 19V5L7.500 9.500z" fill="currentColor"/>'+(on?'<path d="M16 9a4.500 4.500 0 0 1 0 6M19 6a9 9 0 0 1 0 12"/>':'<path d="m16.500 9.500 5 5M21.500 9.500l-5 5"/>'),2.2),read:ln('<path d="M3 5h18v11H12l-5 4v-4H3z"/><path d="M8 10.500h8"/>',2.2)};
 const star=on=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l2.900 6 6.600.900-4.800 4.600 1.200 6.500L12 17.400l-5.900 3.100 1.200-6.500L2.500 9.400l6.600-.900z" fill="${on?'#ffc93c':'#ffffff55'}" stroke="${on?'#c48500':'#8ba9b2'}" stroke-width="1.300" stroke-linejoin="round"/></svg>`;
 const stars=n=>`<div class="stars" role="img" aria-label="${n}/3">${[1,2,3].map(i=>star(i<=n)).join('')}</div>`;
@@ -495,9 +499,9 @@ function python(){
 function win(){
  const l=L(),n=count(prog.main)+count(prog.def),st=n<=l.par?3:n<=Math.ceil(l.par*1.5)?2:1,lv=S.lv;
  S.stars[lv]=Math.max(S.stars[lv]||0,st);save();beep('win');say(T().win);$('hint').hidden=true;
- const more=lv+1<S.to&&lv+1<STUDIO;
+ const more=inRange(lv+1);
  setTimeout(()=>{if(S.lv!=lv||R)return;
- show(`<h2>${T().win}</h2>${stars(st)}<p>${st<3?T().tip(l.par):more?'':T().all}</p><details><summary>${T().code}</summary><pre></pre></details><div class="row"><button class="big sec" data-a="close">${st<3?T().again:T().close}</button>${more?`<button class="big pri" data-a="next">${T().next}</button>`:`<button class="big pri" data-a="studio">${T().studio}</button>`}</div>`,'won');$('card').querySelector('pre').textContent=python()},still()?500:900);
+ show(`<h2>${T().win}</h2>${stars(st)}<p>${st<3?T().tip(l.par):more||grouped?'':T().all}</p><details><summary>${T().code}</summary><pre></pre></details><div class="row"><button class="big sec" data-a="close">${st<3?T().again:T().close}</button>${more?`<button class="big pri" data-a="next">${T().next}</button>`:grouped?`<button class="big pri" data-a="home">${T().home}</button>`:`<button class="big pri" data-a="studio">${T().studio}</button>`}</div>`,'won');$('card').querySelector('pre').textContent=python()},still()?500:900);
 }
 
 // ---------- Sound and reading aloud ----------
@@ -521,7 +525,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e});
 const show=(h,c='')=>{$('ov').className='ov '+c;$('card').className='card '+(c=='wide'?c:'');if($('ov').hidden)back=document.activeElement;$('card').innerHTML=h;$('ov').hidden=false;$('app').inert=true;$('card').focus({preventScroll:true})};
 const hide=()=>{$('ov').hidden=true;$('app').inert=false;back?.isConnected&&back.focus?.({preventScroll:true,focusVisible:false})};
 const xbtn=()=>`<div class="row"><button class="big sec" data-a="close">${T().close}</button></div>`;
-const showMap=()=>show(`<h2>${T().levels}</h2><div id="grid">${LEVELS.map((l,i)=>l.free?`<button data-lv="${i}" class="std">${thumb(l)}<span>${T().studio}</span><span></span></button>`:inRange(i)?`<button data-lv="${i}" ${open(i)?'':'disabled'}>${thumb(l)}<span>${i+1}. ${T().lv[i][0]}</span>${stars(S.stars[i]||0)}</button>`:'').join('')}</div>${xbtn()}`,'wide');
+const showMap=()=>show(`<h2>${T().levels}</h2><div id="grid">${LEVELS.map((l,i)=>l.free?!open(i)?'':`<button data-lv="${i}" class="std">${thumb(l)}<span>${T().studio}</span><span></span></button>`:inRange(i)?`<button data-lv="${i}" ${open(i)?'':'disabled'}>${thumb(l)}<span>${i+1}. ${T().lv[i][0]}</span>${stars(S.stars[i]||0)}</button>`:'').join('')}</div>${xbtn()}`,'wide');
 const gate=()=>{q=[13+Math.floor(Math.random()*6),14+Math.floor(Math.random()*5)];show(`<h2>${T().gate}</h2><form id="gt"><p>${T().ask} ${q[0]} × ${q[1]}?</p><input id="ans" inputmode="numeric" autocomplete="off" aria-label="${q[0]} × ${q[1]}"><p id="no" aria-live="polite"></p><div class="row"><button type="button" class="big sec" data-a="close">${T().close}</button><button class="big pri">OK</button></div></form>`);$('ans').focus()};
 const parent=()=>{const o=v=>LEVELS.slice(0,STUDIO).map((_,i)=>`<option ${i+1==v?'selected':''}>${i+1}</option>`).join('');
  show(`<h2>${T().parent}</h2><label>${T().lang}<select id="s-lang">${Object.entries(TXT).map(([k,v])=>`<option value="${k}" ${k==S.lang?'selected':''}>${v.name}</option>`).join('')}</select></label><label>${T().from}<select id="s-from">${o(S.from)}</select></label><label>${T().to}<select id="s-to">${o(S.to)}</select></label><button class="big sec" data-a="wipe" id="wipe" style="width:100%;margin-top:14px">${T().wipe}</button>${inst?`<button class="big pri" data-a="inst" style="width:100%;margin-top:10px">${T().inst}</button>`:''}${xbtn()}`)};
@@ -529,14 +533,14 @@ $('ov').addEventListener('submit',e=>{e.preventDefault();if(+$('ans').value==q[0
 $('ov').addEventListener('change',e=>{
  const i=e.target.id,v=e.target.value;
  if(i=='s-lang'){S.lang=v;save();words();parent()}
- if(i=='s-from'||i=='s-to'){S[i.slice(2)]=+v;if(S.from>S.to)S[i=='s-from'?'to':'from']=+v;save();if(!open(S.lv))load(S.from-1);parent()}
+ if(i=='s-from'||i=='s-to'){S[i.slice(2)]=+v;if(S.from>S.to)S[i=='s-from'?'to':'from']=+v;save();if(!open(S.lv))load(first());parent()}
 });
 $('ov').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
  if(b.dataset.lv){hide();load(+b.dataset.lv)}
- if(a=='close')hide();if(a=='next'){hide();load(S.lv+1)}if(a=='studio'){hide();load(STUDIO)}
+ if(a=='close')hide();if(a=='next'){hide();load(S.lv+1)}if(a=='studio'){hide();load(STUDIO)}if(a=='home')goMap();
  if(a=='inst'&&inst){inst.prompt();inst=null;hide()}
- if(a=='wipe'){if(b.dataset.ok){S.stars={};S.progs={};load(S.from-1);b.textContent=T().wiped;delete b.dataset.ok}else{b.dataset.ok=1;b.textContent=T().sure}}
+ if(a=='wipe'){if(b.dataset.ok){S.stars={};S.progs={};load(first());b.textContent=T().wiped;delete b.dataset.ok}else{b.dataset.ok=1;b.textContent=T().sure}}
 });
 document.addEventListener('keydown',e=>{if(e.key!='Escape')return;if(pick)closePick();else if(!$('ov').hidden)hide()});
 function words(){
@@ -567,7 +571,8 @@ $('undo').onclick=()=>{halt();
 $('hint').onclick=()=>{say(T().lv[S.lv][2]);beep('tap')};
 $('map').onclick=()=>{if(R)halt();showMap()};$('par').onclick=()=>{if(R)halt();gate()};
 $('snd').onclick=()=>{S.mute=!S.mute;save();$('snd').innerHTML=I.snd(!S.mute);$('snd').setAttribute('aria-pressed',!S.mute);beep('tap')};
-load(open(S.lv)?S.lv:S.from-1);
+load(open(S.lv)&&!(grouped&&S.stars[S.lv])?S.lv:first());
+$('home').onclick=e=>{if(window.parent!==window){e.preventDefault();goMap()}};
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>

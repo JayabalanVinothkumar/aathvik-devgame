@@ -1,5 +1,5 @@
 // Keeps the game playable offline. Online, the newest version is tried first.
-const PREFIX = 'paintboat-', CACHE = PREFIX + '5';
+const PREFIX = 'paintboat-', CACHE = PREFIX + '6';
 const FILES = ['./', 'index.html', 'boat.html', 'logic.html', 'codes.html', 'kit.js', 'kit.css', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-180.png'];
 
 self.addEventListener('install', e => {
@@ -18,7 +18,7 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
   const saved = caches.open(CACHE).then(c => c.match(e.request, { ignoreSearch: true }));
   const fresh = fetch(e.request).then(r => {
-    if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
+    if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(url.origin + url.pathname, copy)); }
     return r;
   });
   const slow = new Promise(r => setTimeout(r, 2500)).then(() => saved);
