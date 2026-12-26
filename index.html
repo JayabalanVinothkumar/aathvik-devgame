@@ -50,6 +50,7 @@ header h1{font-size:20px;line-height:1.1;margin:0;flex:1}
 .box{display:block;padding:5px 5px 7px 10px;max-width:100%}
 .hd{display:flex;align-items:center;gap:7px;min-height:38px}.hd svg{width:20px;height:20px}
 .box .list{background:#ffffff2e;min-width:170px;padding:5px}
+.list[data-tip]:not(:has(.mark))::before{content:attr(data-tip);font-size:14px;padding:6px 4px;pointer-events:none}
 .els{padding:4px 0}
 .v{min-width:44px;height:34px;border-radius:9px;background:#fff;color:var(--ink);font-weight:800;padding:0 9px;display:inline-grid;place-items:center}
 .v i{width:22px;height:22px;border-radius:50%;display:block}
@@ -128,7 +129,7 @@ pre{margin:6px 0 0;background:var(--ink);color:#e4f1f3;border-radius:12px;paddin
 const TXT={
 en:{name:'English',voice:'en',f:'forward #',b:'back #',r:'turn right #',l:'turn left #',rep:'repeat # times',if:'if #',els:'else',c:'colour #',set:'size = #',add:'size + #',fn:'stamp',size:'size',
  start:'Start',def:'My stamp',even:'round is even',red:'at a red buoy',green:'at a green buoy',cols:['red','yellow','violet','pink','green'],
- go:'Go',stop:'Stop',cleared:'Program cleared. Undo brings it back.',step:'Step',reset:'Reset',undo:'Undo',hint:'Hint',again:'Improve it',next:'Next',levels:'Levels',close:'Close',sound:'Sound',read:'Read aloud',parent:'For parents',blocks:'blocks',best:'3 stars',
+ go:'Go',stop:'Stop',inside:'Put blocks in here',hollow:'The marked repeat is empty. Drag blocks inside it, and the boat will repeat them.',nopaint:'The boat has not painted anything yet. It needs a forward block.',cleared:'Program cleared. Undo brings it back.',step:'Step',reset:'Reset',undo:'Undo',hint:'Hint',again:'Improve it',next:'Next',levels:'Levels',close:'Close',sound:'Sound',read:'Read aloud',parent:'For parents',blocks:'blocks',best:'3 stars',
  empty:'Your program is empty. Drag a block in, or tap one.',off:'The paint left the line at the marked block. Check its number.',miss:'Everything painted so far is right. The rest of the line is still missing.',max:n=>`This one allows ${n} blocks at most. Look for a pattern that repeats.`,long:'That program is too long to run. Try smaller repeats.',
  win:'Pattern complete',tip:n=>`It can be done with ${n} blocks. Can you find how?`,all:'You solved every level. The studio is yours: invent your own.',code:'See it as Python code',
  studio:'Studio',free:'No target here. Combine any blocks and see what the boat paints. Your program is kept.',
@@ -153,7 +154,7 @@ en:{name:'English',voice:'en',f:'forward #',b:'back #',r:'turn right #',l:'turn 
  ['Grand bloom','8 petals in two colours. A petal is two curves, each made of 9 tiny steps: forward 10, turn 10.','Stamp: repeat 2 (repeat 9 (forward 10, right 10), right 90). Then turn 45 after every petal.']]},
 de:{name:'Deutsch',voice:'de',f:'vor #',b:'zurück #',r:'rechts drehen #',l:'links drehen #',rep:'wiederhole # mal',if:'wenn #',els:'sonst',c:'Farbe #',set:'Größe = #',add:'Größe + #',fn:'Stempel',size:'Größe',
  start:'Start',def:'Mein Stempel',even:'Runde ist gerade',red:'bei roter Boje',green:'bei grüner Boje',cols:['Rot','Gelb','Violett','Rosa','Grün'],
- go:'Los',stop:'Stopp',cleared:'Programm gelöscht. Rückgängig holt es zurück.',step:'Schritt',reset:'Reset',undo:'Rückgängig',hint:'Tipp',again:'Verbessern',next:'Weiter',levels:'Level',close:'Schließen',sound:'Ton',read:'Vorlesen',parent:'Für Eltern',blocks:'Blöcke',best:'3 Sterne',
+ go:'Los',stop:'Stopp',inside:'Blöcke hier hinein',hollow:'Die markierte Wiederholung ist leer. Zieh Blöcke hinein, dann wiederholt das Boot sie.',nopaint:'Das Boot hat noch nichts gemalt. Es braucht einen Block vor.',cleared:'Programm gelöscht. Rückgängig holt es zurück.',step:'Schritt',reset:'Reset',undo:'Rückgängig',hint:'Tipp',again:'Verbessern',next:'Weiter',levels:'Level',close:'Schließen',sound:'Ton',read:'Vorlesen',parent:'Für Eltern',blocks:'Blöcke',best:'3 Sterne',
  empty:'Dein Programm ist leer. Zieh einen Block hinein oder tipp einen an.',off:'Beim markierten Block hat die Farbe die Linie verlassen. Prüf seine Zahl.',miss:'Bis hierhin stimmt alles. Der Rest der Linie fehlt noch.',max:n=>`Hier sind höchstens ${n} Blöcke erlaubt. Such ein Muster, das sich wiederholt.`,long:'Das Programm ist zu lang. Nimm kleinere Wiederholungen.',
  win:'Muster fertig',tip:n=>`Es geht mit ${n} Blöcken. Findest du heraus, wie?`,all:'Du hast alle Level gelöst. Im Studio kannst du eigene Muster erfinden.',code:'Als Python-Code ansehen',
  studio:'Studio',free:'Hier gibt es kein Ziel. Kombiniere Blöcke und schau, was das Boot malt. Dein Programm bleibt gespeichert.',
@@ -178,7 +179,7 @@ de:{name:'Deutsch',voice:'de',f:'vor #',b:'zurück #',r:'rechts drehen #',l:'lin
  ['Große Blüte','8 Blätter in zwei Farben. Ein Blatt sind zwei Bögen aus je 9 kleinen Schritten: vor 10, drehen 10.','Stempel: wiederhole 2 (wiederhole 9 (vor 10, rechts 10), rechts 90). Dann nach jedem Blatt 45 drehen.']]},
 ta:{name:'தமிழ்',voice:'ta',f:'முன்னே #',b:'பின்னே #',r:'வலது திரும்பு #',l:'இடது திரும்பு #',rep:'# முறை செய்',if:'# என்றால்',els:'இல்லையெனில்',c:'நிறம் #',set:'அளவு = #',add:'அளவு + #',fn:'முத்திரை',size:'அளவு',
  start:'தொடக்கம்',def:'என் முத்திரை',even:'சுற்று இரட்டை எண்',red:'சிவப்பு மிதவை',green:'பச்சை மிதவை',cols:['சிவப்பு','மஞ்சள்','ஊதா','இளஞ்சிவப்பு','பச்சை'],
- go:'போ',stop:'நிறுத்து',cleared:'நிரல் அழிக்கப்பட்டது. பின்வாங்கு அழுத்தினால் திரும்ப வரும்.',step:'ஒரு அடி',reset:'மறுபடி',undo:'பின்வாங்கு',hint:'குறிப்பு',again:'மேம்படுத்து',next:'அடுத்து',levels:'நிலைகள்',close:'மூடு',sound:'ஒலி',read:'படித்துக் காட்டு',parent:'பெற்றோருக்கு',blocks:'கட்டைகள்',best:'3 நட்சத்திரம்',
+ go:'போ',stop:'நிறுத்து',inside:'கட்டைகளை இங்கே வை',hollow:'குறியிட்ட "முறை செய்" கட்டை காலியாக உள்ளது. கட்டைகளை அதன் உள்ளே இழு.',nopaint:'படகு இன்னும் எதையும் வரையவில்லை. முன்னே கட்டை தேவை.',cleared:'நிரல் அழிக்கப்பட்டது. பின்வாங்கு அழுத்தினால் திரும்ப வரும்.',step:'ஒரு அடி',reset:'மறுபடி',undo:'பின்வாங்கு',hint:'குறிப்பு',again:'மேம்படுத்து',next:'அடுத்து',levels:'நிலைகள்',close:'மூடு',sound:'ஒலி',read:'படித்துக் காட்டு',parent:'பெற்றோருக்கு',blocks:'கட்டைகள்',best:'3 நட்சத்திரம்',
  empty:'நிரல் காலியாக உள்ளது. ஒரு கட்டையை இழு அல்லது தொடு.',off:'குறியிட்ட கட்டையில் வண்ணம் கோட்டை விட்டு விலகியது. அதன் எண்ணைச் சரிபார்.',miss:'இதுவரை எல்லாம் சரி. கோட்டின் மீதி இன்னும் உள்ளது.',max:n=>`இங்கே அதிகபட்சம் ${n} கட்டைகள். திரும்பத் திரும்ப வரும் வடிவத்தைத் தேடு.`,long:'நிரல் மிக நீளமானது. சிறிய எண்களை முயற்சி செய்.',
  win:'வடிவம் முடிந்தது',tip:n=>`${n} கட்டைகளில் முடியும். எப்படி என்று கண்டுபிடி!`,all:'எல்லா நிலைகளையும் முடித்துவிட்டாய். இனி ஸ்டுடியோவில் நீயே உருவாக்கு.',code:'Python நிரலாகப் பார்',
  studio:'ஸ்டுடியோ',free:'இங்கே இலக்கு இல்லை. கட்டைகளைச் சேர்த்து படகு என்ன வரைகிறது என்று பார். உன் நிரல் சேமிக்கப்படும்.',
@@ -321,7 +322,7 @@ const lists=()=>{const o={main:prog.main,def:prog.def},w=l=>l.forEach(k=>{if(k.a
 const find=id=>{for(const[li,a]of Object.entries(lists())){const i=a.findIndex(k=>k.id==id);if(i>=0)return{a,i,k:a[i],li}}};
 const val=k=>k.t=='c'?`<i style="background:${PAINT[k.v]}"></i>`:k.t=='if'?T()[k.v]:k.v=='size'?T().size:k.v+(k.t=='r'||k.t=='l'?'°':'');
 const label=(k,tag='button')=>I[k.t]+T()[k.t].split('#').map(s=>s.trim()&&`<span>${s.trim()}</span>`).join(k.v==null?'':`<${tag} class="v" ${tag=='button'?`data-v="${k.id}" aria-label="${k.t=='c'?T().cols[k.v]:val(k)}"`:''}>${val(k)}</${tag}>`);
-const list=(id,a)=>`<div class="list ${active==id?'active':''}" data-list="${id}" ${id=='main'?'id="main"':''}>${a.map(blk).join('')}</div>`;
+const list=(id,a)=>`<div class="list ${active==id?'active':''}" data-list="${id}" ${id=='main'?'id="main"':''} ${a.length||id=='main'||id=='def'||find(id.replace('-e',''))?.k.t!='rep'?'':`data-tip="${T().inside}"`}>${a.map(blk).join('')}</div>`;
 const blk=k=>`<div class="blk ${k.t} ${k.a?'box':''}" data-id="${k.id}" tabindex="0" role="group" aria-label="${T()[k.t].replace('#',k.t=='c'?T().cols[k.v]:k.v==null?'':val(k))}">${k.a?`<div class="hd">${label(k)}</div>${list(k.id,k.a)}${k.b?`<div class="els">${T().els}</div>${list(k.id+'-e',k.b)}`:''}`:label(k)}</div>`;
 const uses=t=>L().use.split(' ').includes(t);
 function draw(focus){
@@ -442,6 +443,8 @@ async function play(auto){
   const l=L(),n=count(prog.main)+count(prog.def);
   if(!count(prog.main))return say(T().empty);
   if(l.max&&n>l.max)return say(T().max(l.max));
+  const hollow=l=>{for(const k of l){if(k.t=='rep'&&!k.a.length)return k.id;const h=hollow([...(k.a||[]),...(k.b||[])]);if(h)return h}},h=hollow([...prog.main,...prog.def]);
+  if(h){home();stuck=h;draw();return say(T().hollow)}
   let ops;try{ops=compile(prog,l.buoys)}catch(e){if(e!='long')throw e;return say(T().long)}
   home();draw();say(l.free?T().free:goal());
   R={ops,i:0,busy:false,ms:Math.max(8,Math.min(420,7000/ops.length))};
@@ -474,7 +477,7 @@ function judge(ops){
  fails++;const k=l.k;
  if(bad){stuck=bad.id;draw();$('bub').innerHTML=`<g transform="translate(${(bad.x+bad.x0)/2} ${(bad.y+bad.y0)/2}) scale(${k})"><circle r="17" fill="#fff" stroke="#0f3d4c" stroke-width="3"/><text text-anchor="middle" y="8" font-size="24" font-weight="800" fill="#0f3d4c">?</text></g>`}
  else $('miss').innerHTML=path(miss,5*k,'#fff','class="missing"');
- beep('bump');say(bad?T().off:T().miss);$('hint').hidden=fails<2;
+ beep('bump');say(bad?T().off:ss.length?T().miss:T().nopaint);$('hint').hidden=fails<2;
 }
 function python(){
  const s=['import turtle as boat','boat.setheading(90)'],col=['red','gold','blueviolet','hotpink','limegreen'];let vars='abcdefgh';

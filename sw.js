@@ -1,5 +1,5 @@
 // Keeps the game playable offline. Online, the newest version is tried first.
-const PREFIX = 'paintboat-', CACHE = PREFIX + '3';
+const PREFIX = 'paintboat-', CACHE = PREFIX + '4';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-180.png'];
 
 self.addEventListener('install', e => {
