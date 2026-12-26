@@ -64,7 +64,7 @@ header h1{font-size:20px;line-height:1.1;margin:0;flex:1}
 .big{min-height:52px;border-radius:14px;font-size:18px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;background:#fff;padding:0 14px}
 .big svg{width:22px;height:22px;flex:none}
 #go{background:var(--go);color:#fff;flex:1}
-.run #go{opacity:.5}
+#go.stop{background:#b3261e}
 .ov{position:fixed;inset:0;background:#0f3d4cb0;display:grid;place-items:center;padding:16px;z-index:20;overflow:auto}
 .card{background:#fff;border-radius:22px;padding:22px;width:min(440px,100%)}
 .card.wide{width:min(900px,100%)}
@@ -128,7 +128,7 @@ pre{margin:6px 0 0;background:var(--ink);color:#e4f1f3;border-radius:12px;paddin
 const TXT={
 en:{name:'English',voice:'en',f:'forward #',b:'back #',r:'turn right #',l:'turn left #',rep:'repeat # times',if:'if #',els:'else',c:'colour #',set:'size = #',add:'size + #',fn:'stamp',size:'size',
  start:'Start',def:'My stamp',even:'round is even',red:'at a red buoy',green:'at a green buoy',cols:['red','yellow','violet','pink','green'],
- go:'Go',step:'Step',reset:'Reset',undo:'Undo',hint:'Hint',again:'Improve it',next:'Next',levels:'Levels',close:'Close',sound:'Sound',read:'Read aloud',parent:'For parents',blocks:'blocks',best:'3 stars',
+ go:'Go',stop:'Stop',cleared:'Program cleared. Undo brings it back.',step:'Step',reset:'Reset',undo:'Undo',hint:'Hint',again:'Improve it',next:'Next',levels:'Levels',close:'Close',sound:'Sound',read:'Read aloud',parent:'For parents',blocks:'blocks',best:'3 stars',
  empty:'Your program is empty. Drag a block in, or tap one.',off:'The paint left the line at the marked block. Check its number.',miss:'Everything painted so far is right. The rest of the line is still missing.',max:n=>`This one allows ${n} blocks at most. Look for a pattern that repeats.`,long:'That program is too long to run. Try smaller repeats.',
  win:'Pattern complete',tip:n=>`It can be done with ${n} blocks. Can you find how?`,all:'You solved every level. The studio is yours: invent your own.',code:'See it as Python code',
  studio:'Studio',free:'No target here. Combine any blocks and see what the boat paints. Your program is kept.',
@@ -153,7 +153,7 @@ en:{name:'English',voice:'en',f:'forward #',b:'back #',r:'turn right #',l:'turn 
  ['Grand bloom','8 petals in two colours. A petal is two curves, each made of 9 tiny steps: forward 10, turn 10.','Stamp: repeat 2 (repeat 9 (forward 10, right 10), right 90). Then turn 45 after every petal.']]},
 de:{name:'Deutsch',voice:'de',f:'vor #',b:'zurück #',r:'rechts drehen #',l:'links drehen #',rep:'wiederhole # mal',if:'wenn #',els:'sonst',c:'Farbe #',set:'Größe = #',add:'Größe + #',fn:'Stempel',size:'Größe',
  start:'Start',def:'Mein Stempel',even:'Runde ist gerade',red:'bei roter Boje',green:'bei grüner Boje',cols:['Rot','Gelb','Violett','Rosa','Grün'],
- go:'Los',step:'Schritt',reset:'Reset',undo:'Rückgängig',hint:'Tipp',again:'Verbessern',next:'Weiter',levels:'Level',close:'Schließen',sound:'Ton',read:'Vorlesen',parent:'Für Eltern',blocks:'Blöcke',best:'3 Sterne',
+ go:'Los',stop:'Stopp',cleared:'Programm gelöscht. Rückgängig holt es zurück.',step:'Schritt',reset:'Reset',undo:'Rückgängig',hint:'Tipp',again:'Verbessern',next:'Weiter',levels:'Level',close:'Schließen',sound:'Ton',read:'Vorlesen',parent:'Für Eltern',blocks:'Blöcke',best:'3 Sterne',
  empty:'Dein Programm ist leer. Zieh einen Block hinein oder tipp einen an.',off:'Beim markierten Block hat die Farbe die Linie verlassen. Prüf seine Zahl.',miss:'Bis hierhin stimmt alles. Der Rest der Linie fehlt noch.',max:n=>`Hier sind höchstens ${n} Blöcke erlaubt. Such ein Muster, das sich wiederholt.`,long:'Das Programm ist zu lang. Nimm kleinere Wiederholungen.',
  win:'Muster fertig',tip:n=>`Es geht mit ${n} Blöcken. Findest du heraus, wie?`,all:'Du hast alle Level gelöst. Im Studio kannst du eigene Muster erfinden.',code:'Als Python-Code ansehen',
  studio:'Studio',free:'Hier gibt es kein Ziel. Kombiniere Blöcke und schau, was das Boot malt. Dein Programm bleibt gespeichert.',
@@ -178,7 +178,7 @@ de:{name:'Deutsch',voice:'de',f:'vor #',b:'zurück #',r:'rechts drehen #',l:'lin
  ['Große Blüte','8 Blätter in zwei Farben. Ein Blatt sind zwei Bögen aus je 9 kleinen Schritten: vor 10, drehen 10.','Stempel: wiederhole 2 (wiederhole 9 (vor 10, rechts 10), rechts 90). Dann nach jedem Blatt 45 drehen.']]},
 ta:{name:'தமிழ்',voice:'ta',f:'முன்னே #',b:'பின்னே #',r:'வலது திரும்பு #',l:'இடது திரும்பு #',rep:'# முறை செய்',if:'# என்றால்',els:'இல்லையெனில்',c:'நிறம் #',set:'அளவு = #',add:'அளவு + #',fn:'முத்திரை',size:'அளவு',
  start:'தொடக்கம்',def:'என் முத்திரை',even:'சுற்று இரட்டை எண்',red:'சிவப்பு மிதவை',green:'பச்சை மிதவை',cols:['சிவப்பு','மஞ்சள்','ஊதா','இளஞ்சிவப்பு','பச்சை'],
- go:'போ',step:'ஒரு அடி',reset:'மறுபடி',undo:'பின்வாங்கு',hint:'குறிப்பு',again:'மேம்படுத்து',next:'அடுத்து',levels:'நிலைகள்',close:'மூடு',sound:'ஒலி',read:'படித்துக் காட்டு',parent:'பெற்றோருக்கு',blocks:'கட்டைகள்',best:'3 நட்சத்திரம்',
+ go:'போ',stop:'நிறுத்து',cleared:'நிரல் அழிக்கப்பட்டது. பின்வாங்கு அழுத்தினால் திரும்ப வரும்.',step:'ஒரு அடி',reset:'மறுபடி',undo:'பின்வாங்கு',hint:'குறிப்பு',again:'மேம்படுத்து',next:'அடுத்து',levels:'நிலைகள்',close:'மூடு',sound:'ஒலி',read:'படித்துக் காட்டு',parent:'பெற்றோருக்கு',blocks:'கட்டைகள்',best:'3 நட்சத்திரம்',
  empty:'நிரல் காலியாக உள்ளது. ஒரு கட்டையை இழு அல்லது தொடு.',off:'குறியிட்ட கட்டையில் வண்ணம் கோட்டை விட்டு விலகியது. அதன் எண்ணைச் சரிபார்.',miss:'இதுவரை எல்லாம் சரி. கோட்டின் மீதி இன்னும் உள்ளது.',max:n=>`இங்கே அதிகபட்சம் ${n} கட்டைகள். திரும்பத் திரும்ப வரும் வடிவத்தைத் தேடு.`,long:'நிரல் மிக நீளமானது. சிறிய எண்களை முயற்சி செய்.',
  win:'வடிவம் முடிந்தது',tip:n=>`${n} கட்டைகளில் முடியும். எப்படி என்று கண்டுபிடி!`,all:'எல்லா நிலைகளையும் முடித்துவிட்டாய். இனி ஸ்டுடியோவில் நீயே உருவாக்கு.',code:'Python நிரலாகப் பார்',
  studio:'ஸ்டுடியோ',free:'இங்கே இலக்கு இல்லை. கட்டைகளைச் சேர்த்து படகு என்ன வரைகிறது என்று பார். உன் நிரல் சேமிக்கப்படும்.',
@@ -272,6 +272,7 @@ const inRange=i=>i>=S.from-1&&i<S.to,open=i=>i==STUDIO||(inRange(i)&&i<=Math.max
 const ln=(d,w=2.6)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const I={f:ln('<path d="M12 20V4M5 11l7-7 7 7"/>'),b:ln('<path d="M12 4v16M5 13l7 7 7-7"/>'),r:ln('<path d="M5 20v-5a6 6 0 0 1 6-6h9M15 3.500 20.500 9 15 14.500"/>'),l:ln('<path d="M19 20v-5a6 6 0 0 0-6-6H4M9 3.500 3.500 9 9 14.500"/>'),rep:ln('<path d="M20 12a8 8 0 1 1-2.500-5.800M20.500 2v5h-5"/>'),if:ln('<path d="M12 21v-7M12 14 5 7M12 14l7-7M5 12V7h5M14 7h5v5"/>'),c:ln('<path d="M12 3s7 7.500 7 12a7 7 0 0 1-14 0c0-4.500 7-12 7-12z"/>'),set:ln('<path d="M3 17V7h18v10zM8 7v4M12 7v6M16 7v4"/>'),add:ln('<path d="M12 5v14M5 12h14"/>'),fn:ln('<path d="M9 13c0-3-2-4-2-6a5 5 0 0 1 10 0c0 2-2 3-2 6zM5 13h14v4H5zM5 21h14"/>'),
  go:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15L19.500 12z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>',
+ stop:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3" fill="currentColor"/></svg>',
  step:ln('<path d="M5 5v14l9-7zM19 5v14" fill="currentColor"/>'),undo:ln('<path d="M8 4 3.500 8.500 8 13M4 8.500h10a5.500 5.500 0 0 1 0 11H8"/>'),back:ln('<path d="M4 12a8 8 0 1 0 2.500-5.800M3.500 2v5h5"/>'),
  map:ln('<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/>',2.2),par:ln('<circle cx="9" cy="7" r="3.500"/><path d="M2.500 20a6.500 6.500 0 0 1 13 0"/><circle cx="18" cy="12" r="2"/><path d="M18 17a4 4 0 0 1 3.500 3"/>',2.2),
  snd:on=>ln('<path d="M4 9.500v5h3.500L12 19V5L7.500 9.500z" fill="currentColor"/>'+(on?'<path d="M16 9a4.500 4.500 0 0 1 0 6M19 6a9 9 0 0 1 0 12"/>':'<path d="m16.500 9.500 5 5M21.500 9.500l-5 5"/>'),2.2),read:ln('<path d="M3 5h18v11H12l-5 4v-4H3z"/><path d="M8 10.500h8"/>',2.2)};
@@ -333,7 +334,7 @@ function draw(focus){
  const n=count(prog.main)+count(prog.def),l=L();
  $('cnt').innerHTML=l.free?`${n} ${T().blocks}`:`${n}${l.max?' / '+l.max:''} ${T().blocks}<br>${T().best}: ${l.par}`;
  $('cnt').style.color=l.max&&n>l.max?'#b3261e':'';
- $('undo').disabled=!undoS.length;$('undo').style.opacity=undoS.length?1:.45;
+ const can=undoS.length||n;$('undo').disabled=!can;$('undo').style.opacity=can?1:.45;
 }
 function edit(fn){halt();undoS.push(JSON.stringify(prog));if(undoS.length>80)undoS.shift();fn();stuck=null;if($('p0').childElementCount||$('bub').innerHTML)home();S.progs[S.lv]=prog;save();draw()}
 const make=t=>mk(t,t=='if'?L().conds[0]:DEF[t],t=='rep'||t=='if'?[]:null,t=='if'?[]:null);
@@ -433,7 +434,8 @@ document.addEventListener('contextmenu',e=>{if(e.target.closest('.blk'))e.preven
 
 // ---------- Running ----------
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-function halt(){R=null;document.body.classList.remove('run');document.querySelectorAll('.on').forEach(e=>e.classList.remove('on'))}
+const goBtn=()=>{const on=!!R?.auto;$('go').innerHTML=on?`${I.stop}<span>${T().stop}</span>`:`${I.go}<span>${T().go}</span>`;$('go').classList.toggle('stop',on)};
+function halt(){R=null;goBtn();document.body.classList.remove('run');document.querySelectorAll('.on').forEach(e=>e.classList.remove('on'))}
 async function play(auto){
  if(drag?.g)return;
  if(!R){
@@ -444,7 +446,7 @@ async function play(auto){
   home();draw();say(l.free?T().free:goal());
   R={ops,i:0,busy:false,ms:Math.max(8,Math.min(420,7000/ops.length))};
  }
- R.auto=auto;document.body.classList.toggle('run',auto);
+ R.auto=auto;goBtn();document.body.classList.toggle('run',auto);
  if(R.busy)return;const me=R;me.busy=true;
  do{if(me.i<me.ops.length)await act(me.ops[me.i++],me);if(R!=me)return}while(me.auto&&me.i<me.ops.length);
  me.busy=false;
@@ -537,7 +539,7 @@ function words(){
  $('ttl').textContent=L().free?t.studio:`${S.lv+1}. ${t.lv[S.lv][0]}`;
  for(const[i,h,n]of[['map',I.map,t.levels],['snd',I.snd(!S.mute),t.sound],['par',I.par,t.parent],['read',I.read,t.read],['undo',I.undo,t.undo],['reset',I.back,t.reset]]){$(i).innerHTML=h;$(i).setAttribute('aria-label',n);$(i).title=n}
  $('snd').setAttribute('aria-pressed',!S.mute);
- $('go').innerHTML=I.go+t.go;$('step').innerHTML=I.step+`<span>${t.step}</span>`;$('step').setAttribute('aria-label',t.step);$('hint').textContent=t.hint;$('board').setAttribute('aria-label',$('ttl').textContent);
+ goBtn();$('step').innerHTML=I.step+`<span>${t.step}</span>`;$('step').setAttribute('aria-label',t.step);$('hint').textContent=t.hint;$('board').setAttribute('aria-label',$('ttl').textContent);
  $('pal').innerHTML=L().use.split(' ').map(k=>`<button class="blk ${k}" data-t="${k}">${label({t:k,v:k=='if'?null:DEF[k]},'b')}</button>`).join('');
  say(goal());voices();draw();
 }
@@ -546,10 +548,17 @@ function load(i){
  for(const id of JSON.stringify(prog).matchAll(/"id":"b(\d+)"/g))uid=Math.max(uid,+id[1]+1);
  save();undoS=[];fails=0;active='main';stuck=null;$('hint').hidden=true;drawBoard();words();$('prog').scrollTop=0;
 }
-$('go').onclick=()=>{if(!R?.auto)play(true)};
+$('go').onclick=()=>{if(R?.auto){halt();home();draw()}else play(true)};
 $('step').onclick=()=>{if(!R?.auto&&!R?.busy)play(false)};
-$('reset').onclick=()=>{halt();home();draw();say(goal())};
-$('undo').onclick=()=>{if(R?.auto||!undoS.length)return;halt();prog=JSON.parse(undoS.pop());S.progs[S.lv]=prog;save();home();draw();beep('off')};
+// Reset empties the program. It goes through edit(), so Undo can bring it back.
+$('reset').onclick=()=>{const n=count(prog.main)+count(prog.def);if(n)edit(()=>{prog={main:[],def:[]};active='main'});halt();home();draw();say(n?T().cleared:goal());beep('off')};
+$('undo').onclick=()=>{halt();
+ if(undoS.length)prog=JSON.parse(undoS.pop());
+ else{ // No history, for example after reopening the app: take the last block out.
+  let l=prog.main.length?prog.main:prog.def;if(!l.length)return;
+  for(let k;(k=l.at(-1)).a;){const n=k.b?.length?k.b:k.a;if(!n.length)break;l=n}
+  l.pop()}
+ S.progs[S.lv]=prog;save();home();draw();beep('off')};
 $('hint').onclick=()=>{say(T().lv[S.lv][2]);beep('tap')};
 $('map').onclick=()=>{if(R)halt();showMap()};$('par').onclick=()=>{if(R)halt();gate()};
 $('snd').onclick=()=>{S.mute=!S.mute;save();$('snd').innerHTML=I.snd(!S.mute);$('snd').setAttribute('aria-pressed',!S.mute);beep('tap')};
