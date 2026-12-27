@@ -36,7 +36,7 @@
 </head>
 <body>
 <!-- The wooden parts are kept here once, so redrawing the board never reloads a picture. -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><image id="i-and" href="art/gate_and.webp" x="-56" y="-40" width="116" height="84"/><image id="i-or" href="art/gate_or.webp" x="-56" y="-40" width="116" height="84"/><image id="i-xor" href="art/gate_xor.webp" x="-56" y="-40" width="116" height="84"/><image id="i-not" href="art/gate_not.webp" x="-56" y="-40" width="116" height="84"/><image id="i-sw0" href="art/switch_off.webp" x="-36" y="-44" width="76" height="90"/><image id="i-sw1" href="art/switch_on.webp" x="-36" y="-44" width="76" height="90"/><image id="i-lamp0" href="art/lamp_off.webp" x="-38" y="-46" width="76" height="94"/><image id="i-lamp1" href="art/lamp_on.webp" x="-38" y="-46" width="76" height="94"/></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><image id="i-and" href="art/gate_and.webp" x="-56" y="-40" width="116" height="84"/><image id="i-or" href="art/gate_or.webp" x="-56" y="-40" width="116" height="84"/><image id="i-xor" href="art/gate_xor.webp" x="-56" y="-40" width="116" height="84"/><image id="i-not" href="art/gate_not.webp" x="-56" y="-40" width="116" height="84"/><image id="i-nand" href="art/gate_nand.webp" x="-56" y="-40" width="116" height="84"/><image id="i-sw0" href="art/switch_off.webp" x="-36" y="-44" width="76" height="90"/><image id="i-sw1" href="art/switch_on.webp" x="-36" y="-44" width="76" height="90"/><image id="i-lamp0" href="art/lamp_off.webp" x="-38" y="-46" width="76" height="94"/><image id="i-lamp1" href="art/lamp_on.webp" x="-38" y="-46" width="76" height="94"/></defs></svg>
 <div id="app">
 <header><a class="ic" id="home" href="./"></a><button class="ic" id="map"></button><h1 id="ttl"></h1><button class="ic" id="snd"></button><button class="ic" id="par"></button></header>
 <div id="say"><p id="msg" aria-live="polite"></p><button id="hint" hidden>Hint</button></div>
@@ -62,12 +62,18 @@ const LEVELS=[
  {name:'Matching pair',n:3,use:'and or not xor',want:[(a,b,c)=>a==b&&c],sol:[['xor','A','B'],['not','#0'],['and','#1','C']],goal:'On when A and B are the same, and C is on.',hint:'XOR notices "different". What turns "different" into "same"?',fact:'Checking whether two things are equal is one of the most common jobs in a program.'},
  {name:'The vote',n:3,use:'and or',want:[(a,b,c)=>a+b+c>1],sol:[['and','A','B'],['or','A','B'],['and','#1','C'],['or','#0','#2']],goal:'Three friends vote. The lamp shows yes when at least two of them say yes.',hint:'Yes if A AND B. Or if C agrees with at least one of A and B.',fact:'Some aircraft computers vote like this, so one broken computer cannot win.'},
  {name:'Adding machine',n:2,lamps:['2','1'],use:'and or not xor',want:[(a,b)=>a&&b,(a,b)=>a!=b],sol:[['and','A','B'],['xor','A','B']],out:['#0','#1'],goal:'Two lamps show A + B. Lamp 1 counts as one, lamp 2 counts as two. So 1 + 1 lights only lamp 2.',hint:'Look at each lamp alone. When is lamp 2 on? When is lamp 1 on? One gate each.',fact:'This is a half adder. You built a machine that does maths.'},
- {name:'Real calculator',n:3,lamps:['2','1'],use:'and or not xor',want:[(a,b,c)=>a+b+c>1,(a,b,c)=>(a+b+c)%2==1],sol:[['xor','A','B'],['xor','#0','C'],['and','A','B'],['and','#0','C'],['or','#2','#3']],out:['#4','#1'],goal:'Now add three: A + B + C. All three on makes 3, so both lamps are on.',hint:'Lamp 1 is "Odd one out". Lamp 2 is "The vote". Try to share gates between them.',fact:'A chain of these full adders is how a processor adds big numbers.'}
+ {name:'Real calculator',n:3,lamps:['2','1'],use:'and or not xor',want:[(a,b,c)=>a+b+c>1,(a,b,c)=>(a+b+c)%2==1],sol:[['xor','A','B'],['xor','#0','C'],['and','A','B'],['and','#0','C'],['or','#2','#3']],out:['#4','#1'],goal:'Now add three: A + B + C. All three on makes 3, so both lamps are on.',hint:'Lamp 1 is "Odd one out". Lamp 2 is "The vote". Try to share gates between them.',fact:'A chain of these full adders is how a processor adds big numbers.'},
+ {name:'Mystery machine',n:2,hide:1,use:'and or not',want:[(a,b)=>a||!b],sol:[['not','B'],['or','A','#0']],goal:'Nobody knows the rule of this machine. Flip the switches to find out when its lamp is on, then build the same machine.',hint:'There are four combinations. The machine is off in only one of them. When exactly?',fact:'You looked at a machine from outside and found its rule. Engineers call that reverse engineering.'},
+ {name:'Mystery with three',n:3,hide:1,use:'and or not',want:[(a,b,c)=>a&&b||!c],sol:[['and','A','B'],['not','C'],['or','#0','#1']],goal:'Another secret machine, now with three switches. Try all eight combinations before you build.',hint:'Leave C off and change A and B. What do you notice? Then turn C on and do it again.',fact:'Changing only one thing at a time is how scientists test their ideas.'},
+ {name:'Only one kind',n:2,use:'nand',want:[(a,b)=>a||b],sol:[['nand','A','A'],['nand','B','B'],['nand','#0','#1']],goal:'New gate: NAND is off only when both inputs are on. Build an OR from nothing but NAND gates.',hint:'One switch may go to both dots of the same gate. What does a NAND do then?',fact:'A NAND with both inputs joined is a NOT. That is why NAND can replace every other gate.'},
+ {name:'NAND staircase',n:2,use:'nand',want:[(a,b)=>a!=b],sol:[['nand','A','B'],['nand','A','#0'],['nand','B','#0'],['nand','#1','#2']],goal:'The stair light again: on when exactly one switch is on. You only have NAND gates, and four are enough.',hint:'Begin with one NAND of A and B. Its answer goes to two more gates, one with A and one with B.',fact:'The memory in a USB stick is made of NAND gates too. It is even called NAND flash.'},
+ {name:'Railway points',n:3,use:'and or not',want:[(a,b,c)=>c?a:b],sol:[['not','C'],['and','A','C'],['and','B','#0'],['or','#1','#2']],goal:'C sets the points. When C is on, the lamp copies A. When C is off, it copies B.',hint:'Let A through only when C is on, and B only when C is off. Then join both ways.',fact:'This is a multiplexer. It chooses which of two signals may pass, like an IF block in hardware.'},
+ {name:'Who is bigger?',n:2,lamps:['>','=','<'],use:'and or not xor',want:[(a,b)=>a&&!b,(a,b)=>a==b,(a,b)=>!a&&b],sol:[['xor','A','B'],['and','A','#0'],['not','#0'],['and','B','#0']],out:['#1','#2','#3'],goal:'A machine that compares. The top lamp means A is bigger, the middle one means equal, the bottom one means B is bigger. On counts as 1.',hint:'XOR says "different". If they are different and A is on, then A is bigger.',fact:'When you write "if score > 10" in a program, a bigger version of this circuit does the work.'}
 ];
-const GATE={and:[2,(a,b)=>a&&b],or:[2,(a,b)=>a||b],xor:[2,(a,b)=>a!=b],not:[1,a=>!a]};
-const drawGate=t=>`<use href="#i-${t}"/><text x="${t=='not'?-21:t=='and'?-10:t=='or'?-6:0}" y="6" font-size="${t=='not'?15:17}" fill="#22102e">${t.toUpperCase()}</text>`;
+const GATE={and:[2,(a,b)=>a&&b],or:[2,(a,b)=>a||b],xor:[2,(a,b)=>a!=b],nand:[2,(a,b)=>!(a&&b)],not:[1,a=>!a]};
+const drawGate=t=>`<use href="#i-${t}"/><text x="${t=='not'?-21:t=='and'?-10:t=='nand'?-9:t=='or'?-6:0}" y="6" font-size="${t=='not'||t=='nand'?15:17}" fill="#22102e">${t.toUpperCase()}</text>`;
 const K=Kit({key:'logic-1',levels:LEVELS,load}),{$,S}=K,IN='ABC';
-let l,cir,undoS=[],sw=[],uid=1,W=1,H=1,drag=null,palDrag=0,arm=null,running=0,marks={},fails=0,bad=null;
+let l,cir,undoS=[],sw=[],uid=1,W=1,H=1,drag=null,palDrag=0,arm=null,running=0,marks={},fails=0,bad=null,known=new Set;
 const lampIds=()=>l.want.map((_,i)=>'L'+i),combos=()=>Array.from({length:2**l.n},(_,i)=>Array.from({length:l.n},(_,b)=>!!(i>>(l.n-1-b)&1)));
 const wireTo=(t,p)=>cir.w.find(w=>w.t==t&&w.p==p);
 function evalAt(id,inp,m={}){
@@ -101,9 +107,10 @@ function draw(){
  $('board').innerHTML=g;
 }
 function table(){
+ if(l.hide)combos().forEach((c,i)=>c.every((v,j)=>v==sw[j])&&known.add(i));
  const lamps=l.lamps?l.lamps.map(n=>'Goal '+n):['Goal'],you=l.lamps?l.lamps.map(n=>'Yours '+n):['Yours'];
  $('cases').innerHTML=`<div class="hd">${[...IN.slice(0,l.n),...lamps,...you].map(t=>`<span>${t}</span>`).join('')}</div>`+combos().map((c,i)=>{const m=marks[i];
-  return`<button data-c="${i}" class="${c.every((v,j)=>v==sw[j])?'now':''}" aria-label="Case ${i+1}">${c.map(v=>`<i class="${v?'y':''}">${+v}</i>`).join('')}${l.want.map(f=>`<i class="g ${f(...c)?'y':''}">${+!!f(...c)}</i>`).join('')}${l.want.map((f,k)=>`<i ${m?`style="background:${m[k]?'#9be38a':'#ff9b8f'}"`:''}>${m?(m[k]?'✓':'✗'):''}</i>`).join('')}</button>`}).join('');
+  return`<button data-c="${i}" class="${c.every((v,j)=>v==sw[j])?'now':''}" aria-label="Case ${i+1}">${c.map(v=>`<i class="${v?'y':''}">${+v}</i>`).join('')}${l.want.map(f=>l.hide&&!known.has(i)?'<i class="g">?</i>':`<i class="g ${f(...c)?'y':''}">${+!!f(...c)}</i>`).join('')}${l.want.map((f,k)=>`<i ${m?`style="background:${m[k]?'#9be38a':'#ff9b8f'}"`:''}>${m?(m[k]?'✓':'✗'):''}</i>`).join('')}</button>`}).join('');
 }
 const paint=()=>{draw();table();const c=undoS.length||cir.g.length||cir.w.length;$('undo').disabled=!c};
 function edit(fn){running=0;goBtn();undoS.push(JSON.stringify(cir));if(undoS.length>80)undoS.shift();fn();marks={};bad=null;arm=null;S.data[S.lv]=cir;K.save();paint()}
@@ -165,6 +172,7 @@ const goBtn=()=>$('go').innerHTML=K.I.go+(running?'Testing':'Test');
 let runs=0;
 async function test(){
  if(running||drag)return;bad=null;arm=null;
+ if(l.hide&&known.size<2**l.n){K.beep('bump');return K.say(`First find out what the machine does. ${2**l.n-known.size} combinations are still unknown. Flip the switches.`)}
  // walk back from the lamps to find a missing wire
  const miss=(id)=>{const n=id[0]=='L'?1:IN.includes(id)?0:GATE[cir.g.find(g=>g.id==id).t][0];for(let p=0;p<n;p++){const w=wireTo(id,p);if(!w)return[id,p];const r=miss(w.f);if(r)return r}};
  for(const i of lampIds()){const r=miss(i);if(r){bad=r;K.say(r[0][0]=='L'?'A lamp has no wire yet. Connect something to the marked dot.':'The marked dot has no wire yet, so the gate cannot decide.');K.beep('bump');return draw()}}
@@ -178,7 +186,7 @@ $('go').onclick=test;$('reset').innerHTML=K.I.reset;$('undo').innerHTML=K.I.undo
 $('reset').onclick=()=>{if(cir.g.length||cir.w.length){edit(()=>cir={g:[],w:[]});K.say('Board cleared. Undo brings it back.')}K.beep('off')};
 $('undo').onclick=()=>{running=0;goBtn();if(undoS.length)cir=JSON.parse(undoS.pop());else if(cir.w.length)cir.w.pop();else if(cir.g.length)removeGate(cir.g.at(-1).id);else return;marks={};bad=null;arm=null;S.data[S.lv]=cir;K.save();K.beep('off');paint()};
 function load(i){
- l=LEVELS[i];running=0;drag=null;fails=0;undoS=[];marks={};bad=null;arm=null;sw=Array(l.n).fill(false);cir=S.data[i]||{g:[],w:[]};
+ l=LEVELS[i];running=0;drag=null;fails=0;known=new Set;undoS=[];marks={};bad=null;arm=null;sw=Array(l.n).fill(false);cir=S.data[i]||{g:[],w:[]};
  for(const g of cir.g)uid=Math.max(uid,+g.id.slice(1)+1);
  $('pal').innerHTML=l.use.split(' ').map(t=>`<button data-t="${t}" aria-label="${t} gate"><svg viewBox="-50 -32 100 64" aria-hidden="true"><g style="text-anchor:middle;font-weight:800">${drawGate(t)}</g></svg></button>`).join('');
  goBtn();table();paint();

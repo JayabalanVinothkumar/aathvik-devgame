@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Crate Yard</title>
+<meta name="theme-color" content="#5f3a1e">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Code Corner">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<link rel="stylesheet" href="kit.css">
+<style>
+:root{--bar:#5f3a1e;--stage:#7a5030;--board:url(art/board_dock.webp)}
+#stage{display:grid;place-items:center;padding:12px;overflow:hidden auto}
+.col{display:flex;flex-direction:column;align-items:center;gap:clamp(10px,2.6vh,28px);width:100%}
+.lead{margin:0;color:var(--ink);background:var(--cream);border-radius:14px;padding:5px 18px;font-size:clamp(17px,2.4vh,22px);text-align:center;box-shadow:0 3px 0 var(--rim)}.lead b{font-size:1.35em}
+.cr{position:relative;display:block;width:var(--w,84px);aspect-ratio:112/134;background:url(art/crate_wood.webp) center/contain no-repeat;flex:none;transition:transform .2s,opacity .2s}
+.cr.blue{background-image:url(art/crate_blue.webp)}.cr.red{background-image:url(art/crate_red.webp)}
+.cr span{position:absolute;left:15%;right:15%;top:47%;height:42%;display:grid;place-items:center;font-size:calc(var(--w,84px)*.33);line-height:1;font-weight:800;color:var(--ink);background:#fff6e6e8;border-radius:12%}.cr small{font-size:calc(var(--w,84px)*.18);display:block;line-height:1.1}
+.cr .n{position:absolute;top:9%;left:0;right:0;text-align:center;font-weight:800;font-size:calc(var(--w,84px)*.19);color:#3b2616}
+button.cr:active{transform:scale(.94)}.cr.dim{opacity:.38}.cr.hot{filter:drop-shadow(0 0 0 #ffc52e) drop-shadow(0 0 9px #ffc52e)}
+.line{display:flex;justify-content:center;flex-wrap:wrap;gap:clamp(4px,1vw,12px);max-width:100%}
+.swap{display:flex;align-items:center;justify-content:center;max-width:100%}.swap .sw{width:max(44px,calc(var(--w)*.62));height:66px;border-radius:18px;background:linear-gradient(#ffa05c,#ff8a3c);box-shadow:0 4px 0 #c9531a;display:grid;place-items:center;margin:0 -3px;z-index:1;flex:none}.sw svg{width:30px;height:30px}.sw:active{transform:translateY(4px);box-shadow:none}
+.pans{width:min(620px,96%);position:relative;height:clamp(150px,30vh,250px)}.pans svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.beam{transition:transform .6s cubic-bezier(.3,1.600,.5,1);transform-origin:50% 0;transform-box:view-box}
+.pan{position:absolute;bottom:26%;width:44%;display:flex;flex-wrap:wrap-reverse;justify-content:center;transition:transform .6s cubic-bezier(.3,1.600,.5,1);min-height:40px}.pan::after{content:'';flex:0 0 100%;order:-1;height:13px;border-radius:4px 4px 14px 14px;background:#ffc52e;box-shadow:inset 0 -4px 0 #c48500}.pan.l{left:1%}.pan.r{right:1%}
+.log{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.log span{background:var(--cream);border-radius:12px;padding:3px 13px;font-size:16px}
+.stack{display:flex;flex-direction:column;align-items:center;width:min(620px,100%)}.stack button{height:clamp(44px,9vh,74px);border-radius:14px;margin-top:4px;font-size:26px;font-weight:800;box-shadow:0 5px 0 #0004,inset 0 0 0 5px #0002;background:linear-gradient(#e8bf82,#cf9a5e);display:grid;place-items:center}
+.stack button:active{filter:brightness(1.1)}
+.yard{display:grid;gap:clamp(8px,2vh,18px);width:min(980px,100%)}.track{position:relative;display:flex;align-items:flex-end;gap:4px;min-height:calc(var(--w)*1.2 + 42px);padding:28px 14px 12px;background:linear-gradient(#0000 calc(100% - 12px),#3b2616 0,#3b2616 calc(100% - 8px),#0000 0);flex:1}
+.track::before{content:attr(data-t);position:absolute;left:10px;top:0;color:var(--ink);background:var(--cream);border-radius:9px;padding:0 10px;font-size:16px;font-weight:700}.track.out{justify-content:flex-start}.track.in{justify-content:flex-start}.two{display:flex;gap:14px}
+.track.can{outline:3px dashed #ffc52e;border-radius:12px}
+.net{width:min(1000px,100%);height:min(100%,56vh);touch-action:manipulation}.net text{text-anchor:middle;font-weight:800}
+.net .d{cursor:pointer}
+#rounds{flex:1;font-size:16px;line-height:1.2}#go{min-width:150px}
+@media(max-height:520px){#stage{padding:6px}.col{gap:7px}.lead{padding:2px 14px;font-size:15px}.pans{height:130px}.stack button{height:34px;min-height:0;font-size:19px;margin-top:2px}.log span{font-size:14px;padding:1px 9px}.net{height:100%}}
+</style>
+<link rel="stylesheet" href="toy.css">
+</head>
+<body>
+<div id="app">
+<header><a class="ic" id="home" href="./"></a><button class="ic" id="map"></button><h1 id="ttl"></h1><button class="ic" id="snd"></button><button class="ic" id="par"></button></header>
+<div id="say"><p id="msg" aria-live="polite"></p><button id="hint" hidden>Hint</button></div>
+<div id="stage"></div>
+<div id="bar"><div id="rounds"></div><button class="big" id="undo" aria-label="Undo"></button><button class="big" id="reset" aria-label="Start again"></button><button class="big" id="go">Check</button></div>
+</div>
+<div class="ov" id="ov" hidden><div class="card" id="card" role="dialog" aria-modal="true" tabindex="-1"></div></div>
+<script src="kit.js"></script>
+<script>
+{
+const LEVELS=[
+ {t:'find',rounds:[7,15,31],name:'Lost crate',goal:'The crates stand in order, from the smallest number to the biggest. Find the one that Juno needs before you run out of openings.',hint:'Open the crate in the middle. Then you know which half it cannot be in.',fact:'This is binary search. Among a million crates in order, you would need only 20 openings.'},
+ {t:'swap',rounds:[[3,1,4,2],[4,2,5,1,3],[5,3,6,1,4,2]],name:'Swap the neighbours',goal:'Put the crates in order, smallest on the left. The crane can only swap two neighbours. Use as few swaps as you can.',hint:'Every swap should put a smaller number in front of a bigger one. A swap that does the opposite is wasted.',fact:'Sorting by swapping neighbours is called bubble sort. It is easy, but slow when there are many crates.'},
+ {t:'train',rounds:[[[3,1,2],1],[[2,1,5,4,3],1],[[2,4,1,3],2]],name:'Shunting yard',goal:'The wagons must leave in the order 1, 2, 3 and so on. Tap a wagon to move it. A siding is a dead end, so the last wagon in comes out first.',hint:'Send the front wagon to a siding when it is not its turn yet. Before you put one on top of another, ask which of them must leave first.',fact:'Last in, first out: programmers call this a stack. The Undo button works in the same way.'},
+ {t:'weigh',rounds:[[3,1],[9,2],[27,3]],name:'The heavy crate',goal:'All crates look the same, but one is heavier. Tap crates to put them on the scale, first left, then right.',hint:'Make three equal groups and weigh two of them. If the scale stays level, the heavy crate is in the third group.',fact:'Each weighing has three answers: left, right or level. So three weighings are enough for 27 crates.'},
+ {t:'flip',rounds:[[2,3,1],[2,4,1,3],[3,5,2,4,1]],name:'Flip the pile',goal:'The biggest plank belongs at the bottom. Tap a plank, and the crane flips it together with everything on top of it.',hint:'First flip the biggest plank to the top. Then flip the whole pile, and the biggest is at the bottom. Go on with the rest.',fact:'This is called pancake sorting. For a very big pile, finding the fewest flips is hard even for computers.'},
+ {t:'pack',rounds:[[10,[[6,30],[5,22],[5,23],[4,13],[2,7]]],[15,[[9,40],[7,33],[8,37],[5,21],[4,15],[3,12]]],[20,[[11,51],[9,38],[8,37],[7,32],[6,25],[5,22],[4,17],[2,7]]]],name:'Load the ship',goal:'Every crate has a weight in tons and a price in coins. Load as many coins as you can without sinking the ship.',hint:'The most expensive crate is not always part of the best load. Leave it out once and try to fill the ship exactly.',fact:'This is the knapsack problem. Nobody knows a method that is always fast when there are hundreds of crates.'},
+ {t:'net',rounds:[[3,3,3],[4,6,5]],name:'Sorting machine',goal:'Crates roll along the rails. A bridge sends the smaller number up and the bigger one down. Build a machine that sorts every order. Tap two dots in the same column to add a bridge.',hint:'Four rails: compare rails 1 and 2, then 3 and 4. Then bring the smallest to the top with a bridge from 1 to 3, and the biggest to the bottom with 2 to 4. One bridge is still missing.',fact:'This is a sorting network. Graphics chips use them, because several bridges can work at the same time.'}
+];
+const K=Kit({key:'crates-1',levels:LEVELS,load}),{$}=K,wait=ms=>new Promise(r=>setTimeout(r,ms)),still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const ri=n=>Math.floor(Math.random()*n),sorted=a=>a.every((v,i)=>!i||a[i-1]<v),SW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h15M15 5l4 4-4 4M20 17H5M9 13l-4 4 4 4"/></svg>';
+let l,rd,g,past=[],bad=0,over=0,busy=false,done=false,tok=0;
+const n=()=>l.rounds[rd];
+const crate=(txt,o={})=>`<${o.tag||'button'} class="cr ${o.c||''}" ${o.d||''} ${o.w?`style="--w:${o.w}px"`:''} ${o.a?`aria-label="${o.a}"`:''}>${o.n?`<b class="n">${o.n}</b>`:''}${txt===''?'':`<span>${txt}</span>`}</${o.tag||'button'}>`;
+// fewest flips, by trying all piles in rings around the sorted one
+const flips=a=>{const f=(p,k)=>[...p.slice(0,k+1).reverse(),...p.slice(k+1)];let q=[a],s=new Set([a+'']),d=0;for(;;){if(q.some(sorted))return d;const z=[];for(const p of q)for(let k=1;k<p.length;k++){const x=f(p,k);if(!s.has(x+'')){s.add(x+'');z.push(x)}}q=z;d++}};
+const inv=a=>a.reduce((s,v,i)=>s+a.slice(i+1).filter(w=>w<v).length,0);
+const best=([cap,c])=>{let b=0;for(let m=0;m<1<<c.length;m++){let w=0,v=0;c.forEach((x,i)=>{if(m>>i&1){w+=x[0];v+=x[1]}});if(w<=cap)b=Math.max(b,v)}return b};
+function fresh(){
+ past=[];const t=l.t,q=n();busy=false;
+ if(t=='find')g={T:150+ri(60),lo:1,hi:q,open:{},left:Math.log2(q+1)};
+ if(t=='swap')g={a:[...q],m:0};if(t=='flip')g={a:[...q],m:0};
+ if(t=='train')g={in:[...q[0]],s:Array.from({length:q[1]},()=>[]),out:[]};
+ if(t=='weigh')g={at:Array(q[0]).fill(0),P:[...Array(q[0]).keys()],left:q[1],tilt:0,log:[],say:false};
+ if(t=='pack')g={on:[]};if(t=='net')g={b:[],sel:null,pos:null};
+}
+const keep=()=>{past.push(JSON.stringify(g))};
+function draw(){
+ const t=l.t,q=n(),st=$('stage'),W=st.clientWidth-24,H=st.clientHeight-24;let h='';
+ const fit=(k,rows,max=112,room=.62)=>Math.floor(Math.min(max,W/k-12,H*room/rows/1.2));
+ if(t=='find'){const per=q>15&&W<H*1.3?6:q>15?11:q>7&&W<560?5:q>7?8:7,rows=Math.ceil(q/per),w=fit(per,rows,110,.74);
+  h=`<div class="col"><p class="lead">Juno needs crate <b>${g.T}</b>. Openings left: <b>${g.left}</b></p><div class="line" style="--w:${w}px;width:${per*(w+(W<560?6:12))}px">${Array.from({length:q},(_,i)=>i+1).map(i=>crate(g.open[i]??'',{n:i,d:`data-i="${i}"`,c:g.open[i]==g.T?'hot':i<g.lo||i>g.hi?'dim':'',a:`Crate ${i}${g.open[i]?', number '+g.open[i]:', closed'}`})).join('')}</div></div>`}
+ if(t=='swap'){const w=Math.min(fit(q.length*1.6,1,130),130);h=`<div class="col"><div class="swap" style="--w:${w}px">${g.a.map((v,i)=>crate(v,{tag:'div',c:sorted(g.a)?'blue':''})+(i+1<g.a.length?`<button class="sw" data-i="${i}" aria-label="Swap ${v} and ${g.a[i+1]}">${SW}</button>`:'')).join('')}</div><p class="lead">Swaps: <b>${g.m}</b> &nbsp; Possible: <b>${inv(q)}</b></p></div>`}
+ if(t=='flip')h=`<div class="col"><div class="stack">${g.a.map((v,i)=>`<button data-i="${i}" style="width:${24+v/q.length*76}%;filter:hue-rotate(${v*37-37}deg)" aria-label="Plank ${v}, flip from here">${v}</button>`).join('')}</div><p class="lead">Flips: <b>${g.m}</b> &nbsp; Possible: <b>${flips(q)}</b></p></div>`;
+ if(t=='train'){const w=Math.floor(Math.min(96,W/(q[0].length*1.15+.6),(H/(q[1]>1&&W>640?3:2+q[1])-58)/1.2)),wag=(v,d,c='')=>crate(v,{d,c,a:`Wagon ${v}`});
+  const sid=g.s.map((s,i)=>`<div class="track" data-t="${g.s.length>1?'Siding '+'AB'[i]:'Siding'}" ${g.in.length&&g.s.length>1?`data-to="${i}"`:''}>${s.map((v,j)=>wag(v,j==s.length-1?`data-out="${i}"`:'disabled',j==s.length-1?'red':'')).join('')}</div>`);
+  h=`<div class="yard" style="--w:${w}px"><div class="track out" data-t="Leaving: ${g.out.length?'':'1 goes first'}">${g.out.map(v=>wag(v,'disabled','blue')).join('')}</div><div class="${g.s.length>1&&W>640?'two':'yard'}">${sid.join('')}</div><div class="track in" data-t="Waiting (the left one is at the front)">${g.in.map((v,i)=>wag(v,i?'disabled':'data-in="1"',i?'':'red')).join('')}</div></div>`}
+ if(t=='weigh'){const k=q[0],w=Math.floor(Math.min(k>9?72:92,W/(k>9?(W>900?14:9):k)-8,H*(k>9?.2:.27)/1.2)),pw=Math.min(w*(k>9?.8:.9),W*.4/(k>9?5:3.2)),side=s=>g.at.map((v,i)=>v==s?crate('',{n:i+1,d:`data-i="${i}"`,w:pw,a:`Crate ${i+1}, on the scale`}):'').join('');
+  const a=g.tilt*7;h=`<div class="col"><div class="pans"><svg viewBox="0 0 600 240" preserveAspectRatio="none" aria-hidden="true"><path d="M300 190V240M230 236H370" stroke="#3b2616" stroke-width="16" stroke-linecap="round"/><g class="beam" style="transform:rotate(${a}deg);transform-origin:300px 190px"><path d="M14 190H586" stroke="#e2533f" stroke-width="16" stroke-linecap="round"/></g><circle cx="300" cy="190" r="13" fill="#ffc52e"/></svg><div class="pan l" style="transform:translateY(${-g.tilt*26}px)">${side(1)}</div><div class="pan r" style="transform:translateY(${g.tilt*26}px)">${side(2)}</div></div>
+  <div class="line" style="--w:${w}px;gap:5px">${g.at.map((v,i)=>v&&!g.say?`<span style="width:${w}px"></span>`:crate('',{n:i+1,d:`data-i="${i}"`,c:g.say?'red':'',a:`Crate ${i+1}`})).join('')}</div><div class="log">${g.log.map(x=>`<span>${x}</span>`).join('')}<span>Weighings left: <b>${g.left}</b></span></div><button class="big" id="know">${g.say?'Back to the scale':'I know which one'}</button></div>`}
+ if(t=='pack'){const[cap,c]=q,w=Math.floor(Math.min(120,W/(W>640?Math.min(c.length,8):4)-10,H*.27)),sum=k=>g.on.reduce((s,i)=>s+c[i][k],0),T=sum(0),cr=(x,i)=>crate(`<div>${x[1]}<small>coins</small></div>`,{n:x[0]+' t',d:`data-i="${i}"`,c:g.on.includes(i)?'blue':'',a:`${x[0]} tons, ${x[1]} coins`});
+  h=`<div class="col" style="--w:${w}px"><div class="line">${c.map((x,i)=>g.on.includes(i)?'':cr(x,i)).join('')||'&nbsp;'}</div><div style="width:min(860px,100%);min-height:${w*1.25+54}px;background:linear-gradient(#a8683c,#7a4a28);border-radius:16px 16px 90px 90px;box-shadow:0 7px 0 #3b2616;padding:8px 40px 26px;transform:translateY(${Math.min(14,T-cap>0?14:T/cap*8)}px);transition:transform .3s"><div style="height:20px;background:#3b2616;border-radius:10px;overflow:hidden;margin-bottom:6px"><div style="height:100%;width:${Math.min(100,T/cap*100)}%;background:${T>cap?'#e2533f':'#4bbd5c'};transition:width .3s"></div></div><div class="line">${g.on.map(i=>cr(c[i],i)).join('')}</div></div><p class="lead">Weight: <b style="${T>cap?'color:#b3261e':''}">${T}</b> of ${cap} t &nbsp; Coins: <b>${sum(1)}</b></p></div>`}
+ if(t=='net'){const[L,C]=q,X=i=>150+i*(740/(C-1||1)),Y=i=>L<4?70+i*120:55+i*97;
+  h=`<svg class="net" viewBox="0 0 1040 400" role="group" aria-label="Sorting machine">${Array.from({length:L},(_,i)=>`<path d="M60 ${Y(i)}H980" stroke="#3b2616" stroke-width="16" stroke-linecap="round"/><path d="M60 ${Y(i)}H980" stroke="#c4d0d6" stroke-width="5" stroke-linecap="round"/>`).join('')}
+  ${Array.from({length:C},(_,c)=>{const b=g.b[c];return(b?`<path d="M${X(c)} ${Y(b[0])}V${Y(b[1])}" stroke="#7a2f12" stroke-width="30" stroke-linecap="round"/><path d="M${X(c)} ${Y(b[0])}V${Y(b[1])}" stroke="#ff8a3c" stroke-width="19" stroke-linecap="round"/>`:'')+Array.from({length:L},(_,i)=>{const on=b?.includes(i),s=g.sel&&g.sel[0]==c&&g.sel[1]==i;return`<g class="d" role="button" tabindex="0" aria-label="Column ${c+1}, rail ${i+1}" data-c="${c}" data-r="${i}"><rect x="${X(c)-Math.min(60,370/(C-1))}" y="${Y(i)-46}" width="${Math.min(120,740/(C-1))}" height="92" fill="transparent"/><circle cx="${X(c)}" cy="${Y(i)}" r="${s?21:16}" fill="${s?'#ffc52e':on?'#ffc52e':'#fff4dc'}" stroke="#3b2616" stroke-width="5"/></g>`}).join('')}).join('')}
+  <g id="cars">${(g.show||[]).map((v,i)=>`<g data-v="${v}" style="transform:translate(60px,${Y(i)}px);transition:transform ${still()?0:.32}s linear"><rect x="-32" y="-30" width="64" height="60" rx="11" fill="#dda866" stroke="#7a4a28" stroke-width="6"/><text y="12" font-size="34" fill="#3b2616">${v}</text></g>`).join('')}</g></svg>`;g.X=X;g.Y=Y}
+ const y=st.scrollTop;st.innerHTML=h;st.scrollTop=y;
+ $('rounds').textContent=`Round ${rd+1} of ${l.rounds.length}`;
+ const go={weigh:g.say?null:'Weigh',pack:'Ready',net:'Test'}[t];$('go').hidden=!go;$('go').innerHTML=go||'';$('undo').hidden=t=='find'||t=='weigh'||t=='net';$('undo').disabled=!past.length;$('reset').hidden=t=='find'||t=='weigh';
+}
+const oops=(t,k=1)=>{bad+=k;K.beep('bump');K.say(t);if(bad>1)K.hintOn()};
+async function won(t){
+ busy=true;const me=++tok;if(rd+1<l.rounds.length){K.beep('good');K.say(t||'Right! Here is the next one.');await wait(1100);if(me!=tok)return;rd++;fresh();draw();return}
+ done=true;K.say(t||'Done!');const x=bad+over;K.win(x?x<3?2:1:3,TIP[l.t],'again');
+}
+const TIP={find:'It works without a single miss when you always halve the row.',swap:'It can be done with fewer swaps.',train:'Can you do it without Undo and without a wrong move?',weigh:'It can be done without guessing.',flip:'It can be done with fewer flips.',pack:'Can you find the best load at the first check?',net:'It can be done with fewer bridges or fewer tests.'};
+$('stage').addEventListener('click',async e=>{
+ const b=e.target.closest('button,.d,[data-to]');if(!b||busy||done)return;const d=b.dataset,i=+d.i,t=l.t,q=n();
+ if(b.id=='know'){g.say=!g.say;K.say(g.say?'Tap the crate that you think is the heavy one.':l.goal);K.beep('tap');return draw()}
+ if(t=='find'){
+  if(g.open[i]||g.left<1)return;g.left--;
+  // The wanted crate always hides in the bigger part, so luck does not help; halving does.
+  const L=i-g.lo,R=g.hi-i;if(i<g.lo||i>g.hi){g.open[i]=i<g.lo?low(i):high(i)}else if(!L&&!R)g.open[i]=g.T;else if(R>=L){g.open[i]=low(i);g.lo=i+1}else{g.open[i]=high(i);g.hi=i-1}
+  draw();if(g.open[i]==g.T)return won('Found it!');K.beep('tap');
+  if(!g.left){busy=true;const me=++tok;oops('No openings left. Juno hides a new crate. Try it in another way.');await wait(2300);if(me!=tok)return;fresh();draw()}else K.say(`Crate ${i} has number ${g.open[i]}. That is too ${g.open[i]<g.T?'small':'big'}.`)}
+ if(t=='swap'){keep();[g.a[i],g.a[i+1]]=[g.a[i+1],g.a[i]];g.m++;K.beep('tap');draw();if(sorted(g.a)){const x=g.m-inv(q);over+=x;won(x?`In order, with ${x} more ${x==1?'swap':'swaps'} than needed.`:'In order, with the fewest swaps!')}}
+ if(t=='flip'){if(!i)return K.say('Flipping the top plank alone changes nothing. Tap one further down.');keep();g.a=[...g.a.slice(0,i+1).reverse(),...g.a.slice(i+1)];g.m++;K.beep('tap');draw();if(sorted(g.a)){const x=g.m-flips(q);over+=x;won(x?`Sorted, with ${x} more ${x==1?'flip':'flips'} than needed.`:'Sorted, with the fewest flips!')}}
+ if(t=='train'){
+  const leave=v=>{if(v!=g.out.length+1){oops(`Wagon ${v} cannot leave yet. Number ${g.out.length+1} goes first.`);return false}return true};
+  if(d.out!=null){const s=g.s[d.out];if(!leave(s.at(-1)))return;keep();g.out.push(s.pop())}
+  else if(d.in||d.to!=null){if(!g.in.length)return;const v=g.in[0];
+   if(v==g.out.length+1&&d.to==null){keep();g.in.shift();g.out.push(v)}
+   else if(d.to==null&&g.s.length>1){return K.say('Tap the siding that this wagon should go to.')}
+   else{keep();g.in.shift();g.s[d.to??0].push(v)}}
+  else return;
+  K.beep('on');draw();if(g.out.length==q[0].length)return won('All wagons are on their way!');
+  if(g.s.some(s=>s.some((v,j)=>s.slice(j+1).some(w=>w>v)))&&!g.in.length&&!g.s.some(s=>s.at(-1)==g.out.length+1))K.say('Stuck: the next wagon is behind another one. Use Undo.')}
+ if(t=='weigh'){
+  if(g.say){const ok=g.P.length==1&&g.P[0]==i;if(ok)return won('That is the one!');busy=true;const me=++tok;oops(g.P.includes(i)?`It could be crate ${i+1}, but it could be another one too, and this time it was. Find out for sure.`:'No, the scale already showed that this one is normal.');await wait(2900);if(me!=tok)return;fresh();return draw()}
+  if(g.left<1)return K.say('No weighings left. Tap "I know which one".');g.at[i]=(g.at[i]+1)%3;g.tilt=0;K.beep('tap');draw()}
+ if(t=='pack'){keep();g.on=g.on.includes(i)?g.on.filter(x=>x!=i):[...g.on,i];K.beep(g.on.includes(i)?'on':'off');draw()}
+ if(t=='net'){const c=+d.c,r=+d.r;g.show=null;if(g.sel&&g.sel[0]==c&&g.sel[1]!=r){g.b[c]=[g.sel[1],r].sort((a,b)=>a-b);g.sel=null;K.beep('on')}else if(g.b[c]?.includes(r)&&!g.sel){g.b[c]=null;K.beep('off')}else{g.sel=g.sel&&g.sel[0]==c?null:[c,r];K.beep('tap')}draw()}
+});
+$('stage').addEventListener('keydown',e=>{if((e.key=='Enter'||e.key==' ')&&e.target.closest('.d')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+// numbers on the crates left and right of the wanted one, always rising from left to right
+const low=i=>g.T-3*(n()+1-i)-i%2,high=i=>g.T+3*i+i%2;
+$('go').onclick=async()=>{
+ if(busy||done)return;const t=l.t,q=n();
+ if(t=='weigh'){
+  const L=g.at.flatMap((v,i)=>v==1?i:[]),R=g.at.flatMap((v,i)=>v==2?i:[]);
+  if(!L.length)return K.say('Tap a crate once to put it on the left, twice for the right.');if(L.length!=R.length)return K.say(`Put the same number on both sides. Now it is ${L.length} and ${R.length}.`);if(!g.left)return K.say('No weighings left. Tap "I know which one".');
+  const p=s=>g.P.filter(i=>s.includes(i)),a=p(L),b=p(R),c=g.P.filter(i=>!L.includes(i)&&!R.includes(i)),m=Math.max(a.length,b.length,c.length);
+  g.left--;const nm=s=>s.map(i=>i+1).join(', ');
+  if(c.length==m){g.P=c;g.tilt=0;g.log.push(`${nm(L)} = ${nm(R)}`);K.say('Level! So the heavy crate is not on the scale.')}else{const left=a.length==m;g.P=left?a:b;g.tilt=left?-1:1;g.log.push(`${nm(L)} ${left?'>':'<'} ${nm(R)}`);K.say(`The ${left?'left':'right'} side is heavier.`)}
+  busy=true;const me=++tok,tilt=g.tilt;g.tilt=0;draw();void $('stage').offsetWidth;g.tilt=tilt;const pans=$('stage').querySelectorAll('.pan');$('stage').querySelector('.beam').style.transform=`rotate(${tilt*7}deg)`;pans[0].style.transform=`translateY(${-tilt*26}px)`;pans[1].style.transform=`translateY(${tilt*26}px)`;K.beep('good');await wait(1700);if(me!=tok)return;g.at.fill(0);g.tilt=0;busy=false;draw()}
+ if(t=='pack'){const[cap,c]=q,s=k=>g.on.reduce((a,i)=>a+c[i][k],0),B=best(q);if(!g.on.length)return K.say('Tap the crates that you want to load.');if(s(0)>cap)return oops(`Too heavy by ${s(0)-cap} t. The ship would sink.`);if(s(1)<B)return oops(`${s(1)} coins is not bad, but a better load is possible.`);won(`${B} coins. That is the best possible load!`)}
+ if(t=='net'){
+  const[L,C,par]=q,bs=g.b.map((b,c)=>b&&[c,b]).filter(Boolean);if(!bs.length)return K.say('Build a bridge first: tap two dots in the same column.');
+  const run=a=>{a=[...a];for(const[,[x,y]]of bs)if(a[x]>a[y])[a[x],a[y]]=[a[y],a[x]];return a},perm=a=>a.length<2?[a]:a.flatMap((v,i)=>perm([...a.slice(0,i),...a.slice(i+1)]).map(p=>[v,...p]));
+  const all=perm(Array.from({length:L},(_,i)=>i+1)),wrong=all.filter(p=>!sorted(run(p))),p=wrong[0]||[...Array(L).keys()].map(i=>L-i);
+  g.sel=null;g.show=p;draw();busy=true;const me=++tok;K.say(wrong.length?`Testing all ${all.length} orders. This one goes wrong:`:`Testing all ${all.length} orders.`);const cur=[...p],car=v=>$('stage').querySelector(`[data-v="${v}"]`),put=x=>cur.forEach((v,i)=>car(v).style.transform=`translate(${x}px,${g.Y(i)}px)`);await wait(350);
+  for(let c=0;c<C;c++){if(me!=tok)return;put(g.X(c));await wait(still()?30:330);if(me!=tok)return;const b=g.b[c];if(b&&cur[b[0]]>cur[b[1]]){[cur[b[0]],cur[b[1]]]=[cur[b[1]],cur[b[0]]];put(g.X(c));K.beep('tap');await wait(still()?30:330)}}
+  if(me!=tok)return;put(980);await wait(400);if(me!=tok)return;busy=false;
+  if(wrong.length)return oops(`${p.join(', ')} comes out as ${cur.join(', ')}. ${all.length-wrong.length} of ${all.length} orders are right.`);
+  over+=Math.max(0,bs.length-par);won(`All ${all.length} orders come out sorted!`)}
+};
+$('undo').innerHTML=K.I.undo;$('undo').onclick=()=>{if(busy||done||!past.length)return;if(l.t=='train')over++;g=JSON.parse(past.pop());K.beep('off');draw()};
+$('reset').innerHTML=K.I.reset;$('reset').onclick=()=>{if(busy||done)return;if(l.t=='train'&&past.length)over++;fresh();K.say(l.goal);K.beep('off');draw()};
+function load(i){tok++;l=LEVELS[i];rd=bad=over=0;done=false;fresh();draw();$('stage').scrollTop=0}
+let rz;new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(()=>l&&!busy&&!done&&draw(),60)}).observe($('stage'));
+K.begin();
+}
+</script>
+</body>
+</html>

@@ -4,6 +4,8 @@ function Kit({ key, levels, load }) {
   const $ = i => document.getElementById(i);
   const S = { stars: {}, lv: 0, from: 1, to: levels.length, data: {} }, G = { lang: 'en', mute: false };
   try { Object.assign(S, JSON.parse(localStorage.getItem(key) || '{}')); Object.assign(G, JSON.parse(localStorage.getItem('codetree-1') || '{}')); } catch {}
+  // A parent who never changed the last level gets new levels too. n is how many levels there were when this was saved; both older themes began with 14.
+  if (S.to >= (S.n || 14)) S.to = levels.length; S.n = levels.length;
   const save = () => { try { localStorage.setItem(key, JSON.stringify(S)); localStorage.setItem('codetree-1', JSON.stringify(G)); } catch {} };
   const ln = (d, w = 2.4) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const I = {
@@ -19,11 +21,12 @@ function Kit({ key, levels, load }) {
   const stars = n => `<div class="stars" role="img" aria-label="${n}/3">${[1, 2, 3].map(i => star(i <= n)).join('')}</div>`;
 
   // Browsers drop a tap that comes right after a drag, so touch taps on buttons are taken from pointerup instead of click.
-  let press = null, touch = false;
+  // The click that follows is dropped everywhere, because the button may be gone and something else may be under the finger.
+  let press = null, touch = false, taken = 0;
   addEventListener('pointerdown', e => { touch = e.pointerType == 'touch'; press = touch ? { b: e.target.closest('button'), x: e.clientX, y: e.clientY } : null; }, true);
   addEventListener('pointercancel', () => press = null, true);
-  addEventListener('pointerup', e => { const p = press; press = null; if (p?.b?.isConnected && !p.b.disabled && Math.hypot(e.clientX - p.x, e.clientY - p.y) < 14) p.b.click(); });
-  addEventListener('click', e => { if (touch && e.isTrusted && e.detail && e.target.closest('button')) { e.stopPropagation(); e.preventDefault(); } }, true);
+  addEventListener('pointerup', e => { const p = press; press = null; if (p?.b?.isConnected && !p.b.disabled && Math.hypot(e.clientX - p.x, e.clientY - p.y) < 14) { p.b.click(); taken = Date.now(); } });
+  addEventListener('click', e => { if (touch && e.isTrusted && e.detail && (e.target.closest('button') || Date.now() - taken < 400)) { e.stopPropagation(); e.preventDefault(); } }, true);
 
   let ac;
   function beep(k) {

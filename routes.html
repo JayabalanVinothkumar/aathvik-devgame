@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Igloo Routes</title>
+<meta name="theme-color" content="#1d5c69">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Code Corner">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<link rel="stylesheet" href="kit.css">
+<style>
+:root{--bar:#1d5c69;--stage:#3f8a9a;--board:url(art/board_village.webp)}
+#stage{overflow:hidden}#net{display:block;width:100%;height:100%;touch-action:manipulation}#net text{text-anchor:middle;font-weight:800;pointer-events:none}
+.nd{cursor:pointer;outline:none}.nd:focus-visible .rim,.ed:focus-visible .plk{stroke:#ffc52e}.ed{cursor:pointer;outline:none}.nd image{pointer-events:none}
+#rounds{flex:1;font-size:16px;line-height:1.2}#go{min-width:150px}#sum{font-size:18px;font-weight:800;background:var(--cream);border-radius:12px;padding:5px 14px;white-space:nowrap}@media(max-width:480px){#rounds{font-size:13px;flex:1 1 40px}#sum{font-size:14px;padding:4px 8px}#go{min-width:96px;padding:0 10px}}
+</style>
+<link rel="stylesheet" href="toy.css">
+</head>
+<body>
+<div id="app">
+<header><a class="ic" id="home" href="./"></a><button class="ic" id="map"></button><h1 id="ttl"></h1><button class="ic" id="snd"></button><button class="ic" id="par"></button></header>
+<div id="say"><p id="msg" aria-live="polite"></p><button id="hint" hidden>Hint</button></div>
+<div id="stage"><svg id="net" role="group" aria-label="Map of the village"></svg></div>
+<div id="bar"><div id="rounds"></div><div id="sum" hidden></div><button class="big" id="undo" aria-label="Undo"></button><button class="big" id="reset" aria-label="Start again"></button><button class="big" id="go">Check</button></div>
+</div>
+<div class="ov" id="ov" hidden><div class="card" id="card" role="dialog" aria-modal="true" tabindex="-1"></div></div>
+<script src="kit.js"></script>
+<script>
+{
+// A village: at holds the places of the igloos, ways the bridges as [from, to, length]. The best answers are worked out when a level opens.
+const V1={at:[[90,310],[300,110],[300,490],[520,300],[730,110],[730,490],[920,300]],ways:[[0,1,4],[0,2,2],[1,3,3],[2,3,7],[1,4,8],[3,4,2],[3,5,3],[2,5,9],[4,6,5],[5,6,3]]};
+const V2={at:[[80,310],[270,110],[270,500],[430,310],[600,100],[600,520],[760,300],[930,110],[930,500]],ways:[[0,1,5],[0,2,3],[0,3,9],[1,3,2],[2,3,7],[1,4,8],[2,5,9],[3,4,4],[3,5,6],[3,6,9],[4,6,3],[5,6,2],[4,7,9],[6,7,4],[6,8,5],[5,8,8],[7,8,3]]};
+const V3={at:[[110,120],[110,480],[360,300],[380,80],[400,540],[640,170],[640,440],[900,110],[900,480]],ways:[[0,1,7],[0,2,4],[0,3,5],[1,2,6],[1,4,8],[2,3,3],[2,4,9],[2,5,8],[2,6,10],[3,5,11],[4,6,2],[5,6,5],[5,7,4],[6,7,12],[6,8,6],[7,8,7]]};
+const LEVELS=[
+ {t:'short',rounds:[{...V1,a:0,z:6},{...V2,a:0,z:8}],name:'The shortest way',goal:'The numbers say how many minutes each bridge takes. Tap igloo after igloo to find the fastest way from the penguin to the flag.',hint:'Write down for each igloo how many minutes you need to get there at best. Start near the penguin and work towards the flag.',fact:'Navigation apps do exactly this. The method was invented by Edsger Dijkstra in 1956, in about twenty minutes, without paper.'},
+ {t:'tree',rounds:[{at:V1.at,ways:V1.ways},V3],name:'Save the planks',goal:'Now the numbers are planks. Choose bridges so that every igloo can be reached, with as few planks as possible.',hint:'Always take the cheapest bridge that is left, except when it joins igloos that are connected already.',fact:'Power lines and internet cables are planned like this. The result is called a minimum spanning tree.'},
+ {t:'euler',rounds:[{at:[[260,500],[740,500],[260,230],[740,230],[500,70]],ways:[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3],[2,4],[3,4]]},{at:[[110,300],[330,110],[330,490],[540,300],[740,110],[740,490],[920,300]],ways:[[0,1],[0,2],[1,3],[2,3],[1,4],[3,4],[3,5],[2,5],[4,6],[5,6],[1,2]]}],name:'Every bridge once',goal:'The postman wants to cross every bridge exactly once. Choose where to start, then tap from igloo to igloo.',hint:'Count the bridges at each igloo. Start at one that has an odd number of them. The walk will end at the other odd one.',fact:'Leonhard Euler thought about this in 1736, about the bridges of Königsberg. A whole branch of maths began with it.'},
+ {t:'color',rounds:[{at:[[500,70],[180,250],[820,250],[330,510],[680,510],[500,300]],ways:[[0,1],[0,2],[1,3],[2,4],[3,4],[0,5],[1,5],[4,5]]},{at:[[500,60],[180,160],[820,160],[340,300],[660,300],[120,430],[500,440],[880,430],[320,550],[700,550]],ways:[[0,1],[0,2],[0,3],[1,3],[3,4],[2,4],[1,5],[3,5],[3,6],[4,6],[4,7],[2,7],[5,8],[6,8],[6,9],[7,9],[4,9]]}],name:'Three flags',goal:'Every igloo gets a flag. Two igloos with a bridge between them must have different colours, and there are only three. Tap to change a flag.',hint:'Find three igloos that are all joined to each other. They need three different colours. Then look for a neighbour that has only one colour left.',fact:'Timetables are made like this: a colour is a lesson, and a bridge means "not at the same time".'},
+ {t:'guard',rounds:[{at:[[120,120],[120,470],[340,300],[540,110],[560,490],[760,300],[930,130]],ways:[[0,2],[1,2],[2,3],[2,4],[3,5],[4,5],[5,6]]},{at:[[90,130],[90,430],[290,280],[300,530],[430,90],[500,350],[640,540],[660,190],[800,380],[930,110],[930,520]],ways:[[0,2],[1,2],[1,3],[2,4],[2,5],[3,5],[4,7],[5,6],[5,8],[7,8],[7,9],[6,10],[8,10],[8,9]]}],name:'Hot chocolate',goal:'Set up hot chocolate stands. From every igloo there must be a stand right there, or just one bridge away. Use as few stands as you can.',hint:'Look for an igloo that has only one bridge. The stand must be there or right next door, and next door is usually better.',fact:'Ambulance stations and phone masts are planned like this. For a big city even fast computers cannot be sure to find the best plan.'},
+ {t:'tour',rounds:[{at:[[120,150],[400,80],[860,140],[700,330],[300,330],[880,500],[180,510]],a:0},{at:[[110,300],[290,90],[330,480],[480,270],[640,540],[680,100],[830,330],[930,140],[930,520]],a:0}],name:'Round trip',goal:'Bring a present to every igloo and come home again. There are no bridges, so you can walk straight across the ice. Find the shortest round trip.',hint:'If your way crosses itself, it can always be made shorter. Try going round the outside, and pick up the ones in the middle on the way.',fact:'With 9 igloos there are already 20160 round trips. With 70 there are more than there are atoms in the universe.'},
+ {t:'jobs',rounds:[{order:1,at:[[130,110],[130,310],[130,510],[400,210],[400,440],[660,120],[660,350],[880,520]],names:['Snow','Wood','Oil','Walls','Lamp','Roof','Door','Party'],ways:[[0,3],[1,6],[2,4],[3,5],[3,6],[5,4],[4,7],[6,7]]},{at:[[130,110],[130,310],[130,510],[400,110],[400,400],[660,240],[660,520],[890,330]],names:['Snow','Wood','Oil','Walls','Door','Roof','Lamp','Party'],h:[2,3,1,4,2,3,2,1],ways:[[0,3],[1,4],[2,6],[3,5],[1,3],[4,5],[4,6],[5,7],[6,7]]}],name:'Build the party igloo',goal:'An arrow means "must be finished first". Tap the jobs in an order that works.',goal2:'Now there are many helpers, so jobs can run at the same time. The numbers are hours. Tap the chain of arrows that takes longest: that is how long the whole job takes.',hint:'Look for jobs without an unfinished arrow pointing at them. With many helpers, add up the hours along every chain up to the party.',fact:'Builders call the longest chain the critical path. If one job in it is late, everything is late.'}
+];
+const K=Kit({key:'routes-1',levels:LEVELS,load}),{$}=K,wait=ms=>new Promise(r=>setTimeout(r,ms)),FL=['#e2533f','#ffc52e','#3f97e8'];
+let l,rd,g,past=[],bad=0,busy=false,done=false,tok=0,wide=true;
+const q=()=>l.rounds[rd],P=i=>{const[x,y]=q().at[i];return wide?[x,y]:[y*1.02,x]},way=(a,b)=>q().ways?.findIndex(w=>w[0]==a&&w[1]==b||w[0]==b&&w[1]==a)??-1,dist=(a,b)=>Math.round(Math.hypot(q().at[a][0]-q().at[b][0],q().at[a][1]-q().at[b][1])/10);
+const deg=i=>q().ways.filter(w=>w[0]==i||w[1]==i).length,kind=()=>l.t=='jobs'?q().order?'order':'chain':l.t;
+// ---- the best answers ----
+const joined=on=>{const s=new Set([0]);for(let c=1;c;){c=0;for(const i of on){const[a,b]=q().ways[i];if(s.has(a)!=s.has(b)){s.add(a).add(b);c=1}}}return s.size};
+const BEST={
+ short(){const d=q().at.map((_,i)=>i==q().a?0:1e9);for(const _ of d)for(const[a,b,w]of q().ways){d[b]=Math.min(d[b],d[a]+w);d[a]=Math.min(d[a],d[b]+w)}return d[q().z]},
+ tree(){let s=0;const c=q().at.map((_,i)=>i);for(const[a,b,w]of[...q().ways].sort((x,y)=>x[2]-y[2]))if(c[a]!=c[b]){s+=w;const o=c[a],n=c[b];c.forEach((v,i)=>{if(v==o)c[i]=n})}return s},
+ guard(){const n=q().at.length;for(let k=1;;k++){const rec=(i,s)=>s.length==k?covered(s).every(Boolean):i<n&&(rec(i+1,[...s,i])||rec(i+1,s));if(rec(0,[]))return k}},
+ tour(){const n=q().at.length;let b=1e9;const rec=(p,s)=>{if(s>=b)return;if(p.length==n){b=Math.min(b,s+dist(p.at(-1),0));return}for(let i=1;i<n;i++)if(!p.includes(i))rec([...p,i],s+dist(p.at(-1),i))};rec([0],0);return b},
+ chain(){const f=i=>q().h[i]+Math.max(0,...q().ways.filter(w=>w[1]==i).map(w=>f(w[0])));return f(q().at.length-1)}};
+const covered=s=>q().at.map((_,i)=>s.includes(i)||s.some(j=>way(i,j)>=0));
+const len=()=>{const p=g.p,k=kind();return k=='short'?p.slice(1).reduce((s,v,i)=>s+q().ways[way(p[i],v)][2],0):k=='tour'?p.slice(1).reduce((s,v,i)=>s+dist(p[i],v),0):k=='tree'?g.on.reduce((s,i)=>s+q().ways[i][2],0):k=='chain'?p.reduce((s,i)=>s+q().h[i],0):0};
+function fresh(){past=[];g={p:['short','tour'].includes(l.t)?[q().a]:[],on:[],c:q().at.map(()=>-1),s:[],bad:[]};busy=false}
+function draw(){
+ const k=kind(),st=$('stage'),r=q(),n=r.at.length;wide=st.clientWidth>st.clientHeight*1.02;$('net').setAttribute('viewBox',wide?'0 -52 1010 674':'-28 -52 670 1062');
+ const line=(a,b,w,c,x='')=>`<path d="M${a}L${b}" stroke="${c}" stroke-width="${w}" fill="none" ${x}/>`;let h='';
+ const used=i=>g.p.slice(1).filter((v,j)=>way(g.p[j],v)==i).length;
+ (r.ways||[]).forEach(([a,b,w],i)=>{const A=P(a),B=P(b),job=l.t=='jobs',on=k=='tree'?g.on.includes(i):used(i),clash=g.bad.includes('w'+i);
+  if(job){const d=Math.hypot(B[0]-A[0],B[1]-A[1]),ux=(B[0]-A[0])/d,uy=(B[1]-A[1])/d,cut=Math.min(Math.abs(ux)>.01?92/Math.abs(ux):1e9,Math.abs(uy)>.01?46/Math.abs(uy):1e9)+6,S=[A[0]+ux*cut,A[1]+uy*cut],E=[B[0]-ux*(cut+16),B[1]-uy*(cut+16)],c=on?'#ff8a3c':'#fff4dc';h+=line(S,E,16,'#17343d')+line(S,E,9,c)+`<path d="M22 0L-8 -17V17z" transform="translate(${E}) rotate(${Math.atan2(uy,ux)*180/Math.PI})" fill="${c}" stroke="#17343d" stroke-width="4" stroke-linejoin="round"/>`;return}
+  const c=clash?'#e2533f':on?'#ff8a3c':'#dda866',thin=k=='tree'&&!on;
+  h+=`<g class="ed" data-e="${i}" ${k=='tree'?`role="button" tabindex="0" aria-label="Bridge, ${w} planks${on?', built':''}"`:''}>${line(A,B,thin?14:30,'#17343d',thin?'opacity=".55"':'')}${line(A,B,thin?7:21,thin?'#e9f5fa':c,thin?'stroke-dasharray="3 16" stroke-linecap="round"':'class="plk"')}${thin?'':line(A,B,21,'#3b261644','stroke-dasharray="3 15"')}${k=='tree'?line(A,B,64,'transparent'):''}</g>`});
+ if(k=='tour')g.p.slice(1).forEach((v,j)=>{const A=P(g.p[j]),B=P(v);h+=line(A,B,17,'#17343d','stroke-linecap="round"')+line(A,B,9,'#ff8a3c','stroke-linecap="round"')});
+ if(['short','tree'].includes(k))r.ways.forEach(([a,b,w],i)=>{const A=P(a),B=P(b),x=(A[0]+B[0])/2,y=(A[1]+B[1])/2,on=k=='tree'?g.on.includes(i):used(i);h+=`<g transform="translate(${x} ${y})" pointer-events="none"><circle r="26" fill="${on?'#ffc52e':'#fff4dc'}" stroke="#3b2616" stroke-width="4"/><text y="10" font-size="29" fill="#3b2616">${w}</text></g>`});
+ const cov=k=='guard'?covered(g.s):null,last=g.p.at(-1);
+ r.at.map((_,i)=>i).sort((a,b)=>P(a)[1]-P(b)[1]).forEach(i=>{const[x,y]=P(i),job=l.t=='jobs',in_=g.p.includes(i),pos=g.p.indexOf(i),b=g.bad.includes('n'+i);
+  if(job){h+=`<g class="nd" role="button" tabindex="0" data-n="${i}" aria-label="${r.names[i]}${r.h?`, ${r.h[i]} hours`:''}" transform="translate(${x} ${y})"><rect class="rim" x="-88" y="-37" width="176" height="82" rx="22" fill="#7a4a28"/><rect class="rim" x="-88" y="-42" width="176" height="80" rx="22" fill="${in_?'#ffc52e':'#fff4dc'}" stroke="${b?'#e2533f':'#b9834a'}" stroke-width="5"/><text y="${r.h?-2:9}" font-size="32" fill="#3b2616">${r.names[i]}</text>${r.h?`<text y="28" font-size="25" fill="#7a3b12">${r.h[i]} h</text>`:''}${in_&&r.order?`<circle cx="80" cy="-36" r="21" fill="#2c7a3c" stroke="#fff" stroke-width="4"/><text x="80" y="-27" font-size="26" fill="#fff">${pos+1}</text>`:''}</g>`;return}
+  const ring=b?'#e2533f':last==i?'#ffc52e':in_?'#ff8a3c':cov?.[i]?'#4bbd5c':'#ffffff00';
+  h+=`<g class="nd" role="button" tabindex="0" data-n="${i}" aria-label="Igloo ${i+1}" transform="translate(${x} ${y})"><ellipse class="rim" cy="12" rx="66" ry="49" fill="${ring=='#ffffff00'?'#ffffff00':ring+'aa'}" stroke="${ring}" stroke-width="7"/><image href="art/hut.webp" x="-66" y="-54" width="132" height="122"/>`
+   +(k=='color'?`<path d="M0-44V-98" stroke="#7a4a28" stroke-width="7" stroke-linecap="round"/><path d="M3-98H56L43-80 56-62H3z" fill="${FL[g.c[i]]||'#fff'}" stroke="#3b2616" stroke-width="4" stroke-linejoin="round" ${g.c[i]<0?'stroke-dasharray="6 5"':''}/>${g.c[i]<0?'<text x="24" y="-71" font-size="25" fill="#3b2616">?</text>':['<circle cx="22" cy="-80" r="7" fill="#fff"/>','<path d="M14-73 22-88 30-73z" fill="#3b2616"/>','<rect x="15" y="-87" width="14" height="14" fill="#fff"/>'][g.c[i]]}`:'')
+   +(k=='guard'&&g.s.includes(i)?`<g transform="translate(0 -34)"><path d="M-27-24H21V12a12 12 0 0 1-12 12H-15A12 12 0 0 1-27 12z" fill="#e2533f" stroke="#3b2616" stroke-width="5"/><path d="M21-14h8a9 9 0 0 1 0 22h-8" fill="none" stroke="#3b2616" stroke-width="6"/><ellipse cx="-3" cy="-24" rx="24" ry="7" fill="#7a4a28" stroke="#3b2616" stroke-width="4"/><circle cx="-9" cy="-26" r="5" fill="#fff"/><circle cx="3" cy="-24" r="5" fill="#fff"/></g>`:'')
+   +(k=='short'&&i==r.z?'<image href="art/goal.webp" x="4" y="-118" width="76" height="96"/>':'')+((k=='short'||k=='tour')&&last==i||k=='euler'&&last==i?'<image href="art/penguin_as.webp" x="-104" y="-62" width="72" height="104"/>':'')
+   +(k=='tour'&&in_&&(i||g.p.length>1)?`<g transform="translate(38 -40)"><rect x="-17" y="-13" width="34" height="28" rx="4" fill="${i?'#7d55c7':'#4bbd5c'}" stroke="#3b2616" stroke-width="4"/><path d="M0-13V15M-17-1H17" stroke="#ffc52e" stroke-width="6"/></g>`:'')
+   +'</g>'});
+ $('net').innerHTML=h;
+ $('rounds').textContent=`Round ${rd+1} of ${l.rounds.length}`;
+ const s={short:`${len()} min`,tree:`${len()} planks`,tour:`Way: ${len()}`,euler:`${Math.max(0,g.p.length-1)} of ${r.ways?.length} bridges`,guard:`${g.s.length} ${g.s.length==1?'stand':'stands'}`,chain:`${len()} hours`}[k];$('sum').hidden=!s;$('sum').textContent=s||'';
+ $('undo').disabled=!past.length;$('go').hidden=['euler','order'].includes(k);
+}
+const say0=()=>K.say(l.goal2&&rd?l.goal2:l.goal);
+const oops=t=>{bad++;K.beep('bump');K.say(t);if(bad>1)K.hintOn()};
+async function won(t){busy=true;const me=++tok;if(rd+1<l.rounds.length){K.beep('good');K.say(t);await wait(1300);if(me!=tok)return;rd++;fresh();draw();say0();return}done=true;K.say(t);K.win(bad?bad<3?2:1:3,`${bad==1?'One check':bad+' checks'} went wrong. Can you do it without?`,'again')}
+const keep=()=>{past.push(JSON.stringify(g));g.bad=[]};
+function tap(i){
+ const k=kind(),p=g.p,last=p.at(-1),r=q();
+ if(k=='color'){keep();g.c[i]=(g.c[i]+1)%3;K.beep('tap');return draw()}
+ if(k=='guard'){keep();g.s=g.s.includes(i)?g.s.filter(x=>x!=i):[...g.s,i];K.beep(g.s.includes(i)?'on':'off');return draw()}
+ if(k=='tree')return K.say('Tap a bridge to build it, or to take it away.');
+ if(k=='order'){if(p.includes(i))return;const miss=r.ways.filter(w=>w[1]==i&&!p.includes(w[0])).map(w=>r.names[w[0]]);if(miss.length){g.bad=['n'+i];draw();return oops(`${r.names[i]} has to wait. First you need: ${miss.join(' and ')}.`)}keep();p.push(i);K.beep('on');draw();if(p.length==r.at.length)won('Everything in the right order. Party time!');return}
+ if(p.length>(k=='short'||k=='tour'?1:0)&&i==last){keep();p.pop();K.beep('off');return draw()}
+ if(k=='chain'){if(!p.length){keep();p.push(i);K.beep('on');return draw()}if(!r.ways.some(w=>w[0]==last&&w[1]==i))return K.say(`There is no arrow from ${r.names[last]} to ${r.names[i]}. Tap ${r.names[last]} again to take it back.`);keep();p.push(i);K.beep('on');return draw()}
+ if(k=='tour'){if(p.length>r.at.length)return;if(p.includes(i)&&!(i==r.a&&p.length==r.at.length))return K.say(i==r.a?'Visit every igloo before you go home.':'You have been there already. Use Undo to take a step back.');keep();p.push(i);K.beep('on');draw();if(p.length==r.at.length)K.say('All presents are delivered. Now tap the first igloo to go home.');return}
+ if(k=='euler'){
+  if(!p.length){keep();p.push(i);K.beep('on');return draw()}const e=way(last,i);if(e<0)return K.say('There is no bridge between these two.');
+  const used=p.slice(1).map((v,j)=>way(p[j],v));if(used.includes(e))return K.say('This bridge has been used already.');keep();p.push(i);K.beep('on');draw();used.push(e);
+  if(used.length==r.ways.length)return won('Every bridge exactly once. The postman is happy!');if(!r.ways.some((w,j)=>(w[0]==i||w[1]==i)&&!used.includes(j)))oops(`Stuck! ${r.ways.length-used.length} bridges are left. Take steps back with Undo, or start somewhere else.`);return}
+ if(k=='short'){if(last==r.z)return K.say('You are at the flag. Press Check.');if(way(last,i)<0)return K.say('There is no bridge from here to there.');if(p.includes(i))return K.say('You have been there already. Use Undo to go back.');keep();p.push(i);K.beep('on');draw()}
+}
+$('net').addEventListener('click',e=>{if(busy||done)return;const nd=e.target.closest('.nd'),ed=e.target.closest('.ed');if(nd&&kind()!='tree')return tap(+nd.dataset.n);if(ed&&kind()=='tree'){keep();const i=+ed.dataset.e;g.on=g.on.includes(i)?g.on.filter(x=>x!=i):[...g.on,i];K.beep(g.on.includes(i)?'on':'off');draw()}else if(nd)tap(+nd.dataset.n)});
+$('net').addEventListener('keydown',e=>{const t=e.target.closest('.nd,.ed');if(t&&(e.key=='Enter'||e.key==' ')){e.preventDefault();const s=t.dataset.n!=null?`.nd[data-n="${t.dataset.n}"]`:`.ed[data-e="${t.dataset.e}"]`;t.dispatchEvent(new MouseEvent('click',{bubbles:true}));$('net').querySelector(s)?.focus()}});
+$('go').onclick=()=>{
+ if(busy||done)return;const k=kind(),r=q(),n=r.at.length,L=len(),B=BEST[k]?.();
+ if(k=='short'){if(g.p.at(-1)!=r.z)return K.say('Go all the way to the flag first.');return L>B?oops(`${L} minutes works, but there is a faster way.`):won(`${L} minutes. Nobody is faster!`)}
+ if(k=='tree'){const j=joined(g.on);if(j<n)return oops(`From the first igloo only ${j-1} of ${n-1} others can be reached.`);return L>B?oops(`All connected with ${L} planks. It is possible with fewer.`):won(`All connected with ${L} planks. Perfect!`)}
+ if(k=='color'){if(g.c.includes(-1))return K.say('Some igloos have no flag yet.');const w=r.ways.map((w,i)=>g.c[w[0]]==g.c[w[1]]?'w'+i:0).filter(Boolean);if(w.length){g.bad=w;draw();return oops(w.length==1?'One bridge joins two flags of the same colour.':`${w.length} bridges join flags of the same colour. They are red.`)}return won('No two neighbours match!')}
+ if(k=='guard'){const c=covered(g.s),m=c.filter(x=>!x).length;if(m){g.bad=c.map((x,i)=>x?0:'n'+i).filter(Boolean);draw();return oops(m==1?'One igloo is too far from a stand.':`${m} igloos are too far from a stand.`)}return g.s.length>B?oops(`Everyone gets hot chocolate, but ${B} stands would be enough.`):won(`Only ${B} stands, and everyone is warm!`)}
+ if(k=='tour'){if(g.p.length<=n)return K.say(g.p.length<n?'Some igloos are still waiting for a present.':'Now tap the first igloo to go home.');return L>B?oops(`Your round trip is ${L} long. A shorter one exists.`):won(`${L}. That is the shortest round trip!`)}
+ if(k=='chain'){if(!g.p.length)return K.say('Tap the first job of the chain.');return L<B?oops(`This chain takes ${L} hours, but another one takes longer.`):won(`${B} hours. Even with a hundred helpers it cannot be faster.`)}
+};
+$('undo').innerHTML=K.I.undo;$('undo').onclick=()=>{if(busy||done||!past.length)return;g=JSON.parse(past.pop());K.beep('off');draw()};
+$('reset').innerHTML=K.I.reset;$('reset').onclick=()=>{if(busy||done)return;fresh();say0();K.beep('off');draw()};
+function load(i){tok++;l=LEVELS[i];rd=bad=0;done=false;fresh();draw()}
+let rz;new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(()=>l&&draw(),60)}).observe($('stage'));
+K.begin();
+}
+</script>
+</body>
+</html>

@@ -145,7 +145,7 @@ en:{name:'English',voice:'en',f:'forward #',b:'back #',r:'turn right #',l:'turn 
  empty:'Your program is empty. Drag a block in, or tap one.',off:'The paint left the line at the marked block. Check its number.',miss:'Everything painted so far is right. The rest of the line is still missing.',max:n=>`This one allows ${n} blocks at most. Look for a pattern that repeats.`,long:'That program is too long to run. Try smaller repeats.',
  win:'Pattern complete',tip:n=>`It can be done with ${n} blocks. Can you find how?`,all:'You solved every level. The studio is yours: invent your own.',code:'See it as Python code',
  studio:'Studio',free:'No target here. Combine any blocks and see what the boat paints. Your program is kept.',
- gate:'For grown-ups',ask:'What is',wrong:'Not quite. Try again.',lang:'Language',from:'First level',to:'Last level',wipe:'Reset all progress',sure:'Tap again to reset',wiped:'Progress reset',inst:'Install as an app',
+ gate:'For grown-ups',ask:'What is',wrong:'Not quite. Try again.',lang:'Language',from:'First level',to:'Last level',wipe:'Reset all progress',changes:'changes',tipfix:n=>`It can be repaired with ${n} ${n==1?'change':'changes'}. Reset brings the broken program back.`,sure:'Tap again to reset',wiped:'Progress reset',inst:'Install as an app',
  lv:[['Fish hook','Paint along the line. Tap a number to change it. The labels show lengths in steps.','Forward 100, turn right 90, and so on. The last two pieces are 50 each.'],
  ['Twin peaks','Each peak is a 60° corner. How far must the boat turn at the tip to come back down?','A full U-turn is 180°. For a 60° corner the boat turns 180 − 60. Start by turning right 30.'],
  ['Square','Four sides, four turns. Do it with only 3 blocks.','Put forward and turn right inside repeat.'],
@@ -163,14 +163,19 @@ en:{name:'English',voice:'en',f:'forward #',b:'back #',r:'turn right #',l:'turn 
  ['Buoy channel','At a red buoy turn right, at a green one left. Only 6 blocks allowed.','Repeat 8: forward 50, then if at a red buoy, right 90, else left 90.'],
  ['Open water','Some corners have no buoy, so the boat goes straight on there. 8 blocks at most.','You need two ifs: one for red and one for green. Leave both else parts empty.'],
  ['Three flags','Teach the boat your own block: build a flag in My stamp, then use it three times.','Stamp: forward 50, a square of 30, back 50. The flags are 70 and 110 apart.'],
- ['Grand bloom','8 petals in two colours. A petal is two curves, each made of 9 tiny steps: forward 10, turn 10.','Stamp: repeat 2 (repeat 9 (forward 10, right 10), right 90). Then turn 45 after every petal.']]},
+ ['Grand bloom','8 petals in two colours. A petal is two curves, each made of 9 tiny steps: forward 10, turn 10.','Stamp: repeat 2 (repeat 9 (forward 10, right 10), right 90). Then turn 45 after every petal.'],
+ ['Crooked roof','This program is broken. It should paint a house, but one number is wrong. Press Go, watch where the paint leaves the line, and repair it.','The walls are fine. Look at the first turn at the roof. Both sides of the roof lean the same way, so compare it with the turn on the other side.'],
+ ['Castle wall','The wall should go up and down like battlements. All the right blocks are there, but one is in the wrong place.','Up, right, along, right, down, left, along, left. Move one turn block to a different place.'],
+ ['Stuck flower','The boat paints the same square eight times. One block is in the wrong place. Which one?','Look at the last block. It only runs once, after everything else. Where would it run after every square?'],
+ ['Forgetful spiral','The spiral should grow, but the boat forgets the size again and again. There are two mistakes.','Setting the size to 10 should happen only once, before the loop. And a spiral with six corners does not turn 90.'],
+ ['The big repair','Ten triangles in two colours. There are three mistakes, and one is inside the stamp.','Check the stamp first: which turn does a triangle need? Then count the triangles. Then look at the colours in the if block: green when the round is even.']]},
 de:{name:'Deutsch',voice:'de',f:'vor #',b:'zurück #',r:'rechts drehen #',l:'links drehen #',rep:'wiederhole # mal',if:'wenn #',els:'sonst',c:'Farbe #',set:'Größe = #',add:'Größe + #',fn:'Stempel',size:'Größe',
  start:'Start',def:'Mein Stempel',even:'Runde ist gerade',red:'bei roter Boje',green:'bei grüner Boje',cols:['Rot','Gelb','Violett','Rosa','Grün'],
  go:'Los',stop:'Stopp',inside:'Blöcke hier hinein',hollow:'Die markierte Wiederholung ist leer. Zieh Blöcke hinein, dann wiederholt das Boot sie.',nopaint:'Das Boot hat noch nichts gemalt. Es braucht einen Block vor.',cleared:'Programm gelöscht. Rückgängig holt es zurück.',step:'Schritt',reset:'Reset',undo:'Rückgängig',hint:'Tipp',again:'Verbessern',next:'Weiter',levels:'Level',home:'Zurück zur Karte',fin:'Fertig',close:'Schließen',sound:'Ton',read:'Vorlesen',parent:'Für Eltern',blocks:'Blöcke',best:'3 Sterne',
  empty:'Dein Programm ist leer. Zieh einen Block hinein oder tipp einen an.',off:'Beim markierten Block hat die Farbe die Linie verlassen. Prüf seine Zahl.',miss:'Bis hierhin stimmt alles. Der Rest der Linie fehlt noch.',max:n=>`Hier sind höchstens ${n} Blöcke erlaubt. Such ein Muster, das sich wiederholt.`,long:'Das Programm ist zu lang. Nimm kleinere Wiederholungen.',
  win:'Muster fertig',tip:n=>`Es geht mit ${n} Blöcken. Findest du heraus, wie?`,all:'Du hast alle Level gelöst. Im Studio kannst du eigene Muster erfinden.',code:'Als Python-Code ansehen',
  studio:'Studio',free:'Hier gibt es kein Ziel. Kombiniere Blöcke und schau, was das Boot malt. Dein Programm bleibt gespeichert.',
- gate:'Für Erwachsene',ask:'Was ist',wrong:'Nicht ganz. Versuch es noch einmal.',lang:'Sprache',from:'Erstes Level',to:'Letztes Level',wipe:'Fortschritt löschen',sure:'Zum Löschen nochmal tippen',wiped:'Fortschritt gelöscht',inst:'Als App installieren',
+ gate:'Für Erwachsene',ask:'Was ist',wrong:'Nicht ganz. Versuch es noch einmal.',lang:'Sprache',from:'Erstes Level',to:'Letztes Level',wipe:'Fortschritt löschen',changes:'Änderungen',tipfix:n=>`Es geht mit ${n} ${n==1?'Änderung':'Änderungen'}. Reset holt das kaputte Programm zurück.`,sure:'Zum Löschen nochmal tippen',wiped:'Fortschritt gelöscht',inst:'Als App installieren',
  lv:[['Angelhaken','Mal die Linie nach. Tipp auf eine Zahl, um sie zu ändern. Die Schilder zeigen die Längen in Schritten.','Vor 100, rechts drehen 90 und so weiter. Die letzten zwei Stücke sind je 50 lang.'],
  ['Zwei Gipfel','Jeder Gipfel ist eine 60°-Ecke. Wie weit muss das Boot an der Spitze drehen?','Eine ganze Kehrtwende sind 180°. Für eine 60°-Ecke dreht das Boot 180 − 60. Dreh am Anfang 30 nach rechts.'],
  ['Quadrat','Vier Seiten, vier Drehungen. Schaff es mit nur 3 Blöcken.','Leg vor und rechts drehen in wiederhole.'],
@@ -188,14 +193,19 @@ de:{name:'Deutsch',voice:'de',f:'vor #',b:'zurück #',r:'rechts drehen #',l:'lin
  ['Bojenkanal','Bei roter Boje rechts, bei grüner links. Nur 6 Blöcke erlaubt.','Wiederhole 8: vor 50, dann wenn bei roter Boje rechts 90, sonst links 90.'],
  ['Offenes Wasser','An manchen Punkten ist keine Boje, dort geht es geradeaus. Höchstens 8 Blöcke.','Du brauchst zwei Mal wenn: einmal für Rot, einmal für Grün. Beide sonst bleiben leer.'],
  ['Drei Flaggen','Bring dem Boot einen eigenen Block bei: Bau eine Flagge in Mein Stempel und nutze sie dreimal.','Stempel: vor 50, ein Quadrat mit 30, zurück 50. Die Flaggen stehen 70 und 110 auseinander.'],
- ['Große Blüte','8 Blätter in zwei Farben. Ein Blatt sind zwei Bögen aus je 9 kleinen Schritten: vor 10, drehen 10.','Stempel: wiederhole 2 (wiederhole 9 (vor 10, rechts 10), rechts 90). Dann nach jedem Blatt 45 drehen.']]},
+ ['Große Blüte','8 Blätter in zwei Farben. Ein Blatt sind zwei Bögen aus je 9 kleinen Schritten: vor 10, drehen 10.','Stempel: wiederhole 2 (wiederhole 9 (vor 10, rechts 10), rechts 90). Dann nach jedem Blatt 45 drehen.'],
+ ['Schiefes Dach','Dieses Programm ist kaputt. Es soll ein Haus malen, aber eine Zahl ist falsch. Drück auf Los, schau, wo die Farbe die Linie verlässt, und reparier es.','Die Wände stimmen. Schau dir die erste Drehung am Dach an und vergleich sie mit der Drehung auf der anderen Seite.'],
+ ['Burgmauer','Die Mauer soll Zinnen haben. Alle Blöcke sind da, aber einer steht an der falschen Stelle.','Hoch, rechts, vor, rechts, runter, links, vor, links. Verschieb einen Drehblock.'],
+ ['Festgefahrene Blume','Das Boot malt achtmal dasselbe Quadrat. Ein Block steht an der falschen Stelle. Welcher?','Schau dir den letzten Block an. Er läuft nur einmal, ganz am Ende. Wo würde er nach jedem Quadrat laufen?'],
+ ['Vergessliche Spirale','Die Spirale soll wachsen, aber das Boot vergisst die Größe immer wieder. Es gibt zwei Fehler.','Die Größe darf nur einmal auf 10 gesetzt werden, vor der Schleife. Und eine Spirale mit sechs Ecken dreht nicht um 90.'],
+ ['Die große Reparatur','Zehn Dreiecke in zwei Farben. Es gibt drei Fehler, einer steckt im Stempel.','Prüf zuerst den Stempel: Welche Drehung braucht ein Dreieck? Zähl dann die Dreiecke. Schau dir danach die Farben im Wenn-Block an: Grün, wenn die Runde gerade ist.']]},
 ta:{name:'தமிழ்',voice:'ta',f:'முன்னே #',b:'பின்னே #',r:'வலது திரும்பு #',l:'இடது திரும்பு #',rep:'# முறை செய்',if:'# என்றால்',els:'இல்லையெனில்',c:'நிறம் #',set:'அளவு = #',add:'அளவு + #',fn:'முத்திரை',size:'அளவு',
  start:'தொடக்கம்',def:'என் முத்திரை',even:'சுற்று இரட்டை எண்',red:'சிவப்பு மிதவை',green:'பச்சை மிதவை',cols:['சிவப்பு','மஞ்சள்','ஊதா','இளஞ்சிவப்பு','பச்சை'],
  go:'போ',stop:'நிறுத்து',inside:'கட்டைகளை இங்கே வை',hollow:'குறியிட்ட "முறை செய்" கட்டை காலியாக உள்ளது. கட்டைகளை அதன் உள்ளே இழு.',nopaint:'படகு இன்னும் எதையும் வரையவில்லை. முன்னே கட்டை தேவை.',cleared:'நிரல் அழிக்கப்பட்டது. பின்வாங்கு அழுத்தினால் திரும்ப வரும்.',step:'ஒரு அடி',reset:'மறுபடி',undo:'பின்வாங்கு',hint:'குறிப்பு',again:'மேம்படுத்து',next:'அடுத்து',levels:'நிலைகள்',home:'வரைபடத்துக்குத் திரும்பு',fin:'முடி',close:'மூடு',sound:'ஒலி',read:'படித்துக் காட்டு',parent:'பெற்றோருக்கு',blocks:'கட்டைகள்',best:'3 நட்சத்திரம்',
  empty:'நிரல் காலியாக உள்ளது. ஒரு கட்டையை இழு அல்லது தொடு.',off:'குறியிட்ட கட்டையில் வண்ணம் கோட்டை விட்டு விலகியது. அதன் எண்ணைச் சரிபார்.',miss:'இதுவரை எல்லாம் சரி. கோட்டின் மீதி இன்னும் உள்ளது.',max:n=>`இங்கே அதிகபட்சம் ${n} கட்டைகள். திரும்பத் திரும்ப வரும் வடிவத்தைத் தேடு.`,long:'நிரல் மிக நீளமானது. சிறிய எண்களை முயற்சி செய்.',
  win:'வடிவம் முடிந்தது',tip:n=>`${n} கட்டைகளில் முடியும். எப்படி என்று கண்டுபிடி!`,all:'எல்லா நிலைகளையும் முடித்துவிட்டாய். இனி ஸ்டுடியோவில் நீயே உருவாக்கு.',code:'Python நிரலாகப் பார்',
  studio:'ஸ்டுடியோ',free:'இங்கே இலக்கு இல்லை. கட்டைகளைச் சேர்த்து படகு என்ன வரைகிறது என்று பார். உன் நிரல் சேமிக்கப்படும்.',
- gate:'பெரியவர்களுக்கு',ask:'விடை என்ன',wrong:'சரியில்லை. மீண்டும் முயலவும்.',lang:'மொழி',from:'முதல் நிலை',to:'கடைசி நிலை',wipe:'முன்னேற்றத்தை அழி',sure:'அழிக்க மீண்டும் தொடவும்',wiped:'அழிக்கப்பட்டது',inst:'செயலியாக நிறுவு',
+ gate:'பெரியவர்களுக்கு',ask:'விடை என்ன',wrong:'சரியில்லை. மீண்டும் முயலவும்.',lang:'மொழி',from:'முதல் நிலை',to:'கடைசி நிலை',wipe:'முன்னேற்றத்தை அழி',changes:'மாற்றங்கள்',tipfix:n=>`${n} மாற்றத்தில் சரிசெய்ய முடியும். மறுபடி அழுத்தினால் பழுதான நிரல் திரும்ப வரும்.`,sure:'அழிக்க மீண்டும் தொடவும்',wiped:'அழிக்கப்பட்டது',inst:'செயலியாக நிறுவு',
  lv:[['தூண்டில்','கோட்டின் மேல் வண்ணம் தீட்டு. எண்ணைத் தொட்டு மாற்று. நீளங்கள் படத்தில் உள்ளன.','முன்னே 100, வலது 90, அப்படியே தொடர். கடைசி இரண்டு துண்டுகள் 50.'],
  ['இரு சிகரங்கள்','ஒவ்வொரு சிகரமும் 60° கோணம். உச்சியில் படகு எவ்வளவு திரும்ப வேண்டும்?','முழுதாகத் திரும்ப 180°. 60° மூலைக்கு 180 − 60 திரும்பு. முதலில் வலது 30.'],
  ['சதுரம்','நான்கு பக்கம், நான்கு திருப்பம். 3 கட்டைகளில் செய்.','முன்னே, வலது இரண்டையும் "முறை செய்" கட்டைக்குள் வை.'],
@@ -213,7 +223,12 @@ ta:{name:'தமிழ்',voice:'ta',f:'முன்னே #',b:'பின்�
  ['மிதவை வழி','சிவப்பு மிதவையில் வலது, பச்சையில் இடது. 6 கட்டைகள் மட்டும்.','8 முறை: முன்னே 50, சிவப்பு மிதவை என்றால் வலது 90, இல்லையெனில் இடது 90.'],
  ['திறந்த கடல்','சில இடங்களில் மிதவை இல்லை, அங்கே நேராகப் போ. அதிகபட்சம் 8 கட்டைகள்.','இரண்டு "என்றால்" தேவை: சிவப்புக்கு ஒன்று, பச்சைக்கு ஒன்று. "இல்லையெனில்" காலி.'],
  ['மூன்று கொடிகள்','உன் சொந்தக் கட்டையை உருவாக்கு: என் முத்திரையில் ஒரு கொடி, அதை மூன்று முறை பயன்படுத்து.','முத்திரை: முன்னே 50, 30 சதுரம், பின்னே 50. கொடிகளின் இடைவெளி 70, 110.'],
- ['பெரும் மலர்','இரண்டு நிறங்களில் 8 இதழ்கள். ஒரு இதழ் இரண்டு வளைவுகள்; ஒரு வளைவு 9 சிறு அடிகள்: முன்னே 10, திருப்பம் 10.','முத்திரை: 2 முறை (9 முறை (முன்னே 10, வலது 10), வலது 90). ஒவ்வொரு இதழுக்கும் பிறகு 45 திரும்பு.']]}
+ ['பெரும் மலர்','இரண்டு நிறங்களில் 8 இதழ்கள். ஒரு இதழ் இரண்டு வளைவுகள்; ஒரு வளைவு 9 சிறு அடிகள்: முன்னே 10, திருப்பம் 10.','முத்திரை: 2 முறை (9 முறை (முன்னே 10, வலது 10), வலது 90). ஒவ்வொரு இதழுக்கும் பிறகு 45 திரும்பு.'],
+ ['சாய்ந்த கூரை','இந்த நிரல் பழுதாகிவிட்டது. அது ஒரு வீட்டை வரைய வேண்டும், ஆனால் ஒரு எண் தவறு. போ அழுத்தி, வண்ணம் எங்கே கோட்டை விட்டு விலகுகிறது என்று பார்த்துச் சரிசெய்.','சுவர்கள் சரி. கூரையின் முதல் திருப்பத்தைப் பார். மறுபக்கத்தின் திருப்பத்துடன் ஒப்பிடு.'],
+ ['கோட்டைச் சுவர்','சுவர் மேலும் கீழும் போக வேண்டும். எல்லாக் கட்டைகளும் உள்ளன, ஆனால் ஒன்று தவறான இடத்தில் உள்ளது.','மேலே, வலது, முன்னே, வலது, கீழே, இடது, முன்னே, இடது. ஒரு திருப்பக் கட்டையை நகர்த்து.'],
+ ['நின்றுபோன மலர்','படகு ஒரே சதுரத்தை எட்டு முறை வரைகிறது. ஒரு கட்டை தவறான இடத்தில் உள்ளது. எது?','கடைசிக் கட்டையைப் பார். அது முடிவில் ஒரே ஒரு முறைதான் இயங்குகிறது. ஒவ்வொரு சதுரத்துக்கும் பிறகு இயங்க எங்கே வைக்க வேண்டும்?'],
+ ['மறதிச் சுருள்','சுருள் வளர வேண்டும், ஆனால் படகு அளவை மறந்துகொண்டே இருக்கிறது. இரண்டு தவறுகள் உள்ளன.','அளவை 10 என்று ஒரே ஒரு முறை, சுழற்சிக்கு முன்பு வை. ஆறு மூலைச் சுருளுக்குத் திருப்பம் 90 அல்ல.'],
+ ['பெரிய பழுதுபார்ப்பு','இரண்டு நிறங்களில் பத்து முக்கோணங்கள். மூன்று தவறுகள் உள்ளன, ஒன்று முத்திரைக்குள்.','முதலில் முத்திரை: முக்கோணத்துக்கு எந்தத் திருப்பம்? பிறகு முக்கோணங்களை எண்ணு. பிறகு நிறங்களைப் பார்: சுற்று இரட்டை எண் என்றால் பச்சை.']]}
 };
 // ---------- Levels. sol is a shortest known answer: it draws the target and sets the 3 star count. ----------
 let uid=1;
@@ -240,8 +255,16 @@ const LEVELS=[
  {use:'f b r l rep fn',max:18,sol:[Fn(),Rt(90),F(70),Lt(90),Fn(),Rt(90),F(110),Lt(90),Fn()],def:[F(50),Rep(4,F(30),Rt(90)),B(50)]},
  {use:'f r rep if c fn',conds:['even'],sol:[Rep(8,If('even',[C(2)],[C(3)]),Fn(),Rt(45))],def:[Rep(2,Rep(9,F(10),Rt(10)),Rt(90))]}
 ];
+// The studio keeps its place, because saved programs are stored by number. Everything after it is a repair job: bug is the broken program, max1 the fewest changes.
 const STUDIO=LEVELS.length;
-LEVELS.push({free:true,use:'f b r l rep if c set add fn',conds:['even'],sol:[]});
+LEVELS.push({free:true,use:'f b r l rep if c set add fn',conds:['even'],sol:[]},
+ {use:'f r l',fix:1,sol:[F(80),Rt(30),F(80),Rt(120),F(80),Rt(30),F(80),Rt(90),F(80)],bug:()=>[[F(80),Rt(60),F(80),Rt(120),F(80),Rt(30),F(80),Rt(90),F(80)]]},
+ {use:'f r l rep',fix:1,sol:[Rep(4,F(40),Rt(90),F(40),Rt(90),F(40),Lt(90),F(40),Lt(90))],bug:()=>[[Rep(4,F(40),Rt(90),F(40),Rt(90),Lt(90),F(40),F(40),Lt(90))]]},
+ {use:'f r rep c',fix:1,sol:[Rep(8,C(3),Rep(4,F(60),Rt(90)),Rt(45))],bug:()=>[[Rep(8,C(3),Rep(4,F(60),Rt(90))),Rt(45)]]},
+ {use:'f r rep set add',fix:2,sol:[Set_(10),Rep(16,F('size'),Rt(60),Add(6))],bug:()=>[[Rep(16,Set_(10),F('size'),Rt(90),Add(6))]]},
+ {use:'f r rep if c fn',conds:['even'],fix:3,sol:[Rep(10,If('even',[C(4)],[C(1)]),Fn(),Rt(36))],def:[Rep(3,F(80),Rt(120))],bug:()=>[[Rep(5,If('even',[C(1)],[C(1)]),Fn(),Rt(36))],[Rep(3,F(80),Rt(60))]]});
+// Levels are numbered without the studio.
+const num=i=>i>STUDIO?i:i+1;
 const PAINT=['#ff5a4f','#ffd23c','#ab8bff','#ff8cc0','#5fdc6b'],DEF={f:50,b:50,r:90,l:90,rep:4,c:1,set:10,add:10};
 const KEY='paintboat-2',$=i=>document.getElementById(i),still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 
@@ -274,16 +297,18 @@ LEVELS.forEach(l=>{
 });
 
 // ---------- Saved on this device only ----------
-let S={lang:'en',mute:false,from:1,to:STUDIO,stars:{},lv:0,progs:{}};
+let S={lang:'en',mute:false,from:1,to:LEVELS.length,stars:{},lv:0,progs:{}};
 try{const old=JSON.parse(localStorage.getItem('kutti-paintboat-1')||'{}');if(old.lang)S.lang=old.lang;Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
 // Language and sound are shared with the other themes.
 try{const g=JSON.parse(localStorage.getItem('codetree-1')||'{}');if(g.lang)S.lang=g.lang;if(g.mute!=null)S.mute=g.mute}catch{}
+// A parent who never changed the last level gets the new levels too.
+if(S.to>=(S.n||STUDIO))S.to=LEVELS.length;S.n=LEVELS.length;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem('codetree-1',JSON.stringify({lang:S.lang,mute:S.mute}))}catch{}};
 const T=()=>TXT[S.lang]||TXT.en;
 // Two levels past the last solved one are open, so nobody gets stuck on a single puzzle.
 // The island map opens this page with ?g=6-11 to show only those levels.
-const[GA,GB]=(new URLSearchParams(location.search).get('g')?.match(/^(\d+)-(\d+)$/)||[0,1,STUDIO+1]).slice(1).map(Number),grouped=GA>1||GB<=STUDIO;
-const inRange=i=>i<STUDIO&&i>=Math.max(S.from,GA)-1&&i<Math.min(S.to,GB),open=i=>i==STUDIO?GB>STUDIO:inRange(i)&&i<=Math.max(Math.max(S.from,GA)-2,...Object.keys(S.stars).map(Number).filter(inRange))+3;
+const[GA,GB]=(new URLSearchParams(location.search).get('g')?.match(/^(\d+)-(\d+)$/)||[0,1,LEVELS.length]).slice(1).map(Number),grouped=GA>1||GB<LEVELS.length;
+const inRange=i=>i!=STUDIO&&i>=Math.max(S.from,GA)-1&&i<Math.min(S.to,GB),open=i=>i==STUDIO?GA<=STUDIO+1&&GB>STUDIO:inRange(i)&&i<=Math.max(Math.max(S.from,GA)-2,...Object.keys(S.stars).map(Number).filter(inRange))+3;
 const first=()=>{const all=LEVELS.map((_,i)=>i).filter(inRange);return all.find(i=>!S.stars[i])??all[0]??GA-1};
 const goMap=()=>{if(window.parent!==window)window.parent.postMessage('map','*');else location.href='./'};
 
@@ -344,11 +369,11 @@ function draw(focus){
  if(stuck)el.querySelector(`[data-id="${stuck}"]`)?.classList.add('stuck');
  if(focus)el.querySelector(`[data-id="${focus}"]`)?.focus();
  const n=count(prog.main)+count(prog.def),l=L();
- $('cnt').innerHTML=l.free?`${n} ${T().blocks}`:`${n}${l.max?' / '+l.max:''} ${T().blocks}<br>${T().best}: ${l.par}`;
+ $('cnt').innerHTML=l.fix?`${prog.n||0} ${T().changes}<br>${T().best}: ${l.fix}`:l.free?`${n} ${T().blocks}`:`${n}${l.max?' / '+l.max:''} ${T().blocks}<br>${T().best}: ${l.par}`;
  $('cnt').style.color=l.max&&n>l.max?'#b3261e':'';
  const can=undoS.length||n;$('undo').disabled=!can;$('undo').style.opacity=can?1:.45;
 }
-function edit(fn){halt();undoS.push(JSON.stringify(prog));if(undoS.length>80)undoS.shift();fn();stuck=null;if($('p0').childElementCount||$('bub').innerHTML)home();S.progs[S.lv]=prog;save();draw()}
+function edit(fn){halt();undoS.push(JSON.stringify(prog));if(undoS.length>80)undoS.shift();fn();if(L().fix)prog.n=(prog.n||0)+1;stuck=null;if($('p0').childElementCount||$('bub').innerHTML)home();S.progs[S.lv]=prog;save();draw()}
 const make=t=>mk(t,t=='if'?L().conds[0]:DEF[t],t=='rep'||t=='if'?[]:null,t=='if'?[]:null);
 function add(t){if(t=='fn'&&inDef(active))active='main';edit(()=>{const k=make(t);lists()[active].push(k);if(k.a)active=k.id;draw()});beep('tap');$('prog').querySelector('.active')?.lastElementChild?.scrollIntoView({block:'nearest'})}
 const inDef=li=>{if(li=='def')return true;if(li=='main')return false;return inDef(find(li.replace('-e',''))?.li||'main')};
@@ -502,12 +527,12 @@ function python(){
  w(prog.main,'',0);return s.join('\n');
 }
 function win(){
- const l=L(),n=count(prog.main)+count(prog.def),st=n<=l.par?3:n<=Math.ceil(l.par*1.5)?2:1,lv=S.lv;
+ const l=L(),n=count(prog.main)+count(prog.def),ch=prog.n||0,st=l.fix?ch<=l.fix?3:ch<=l.fix+3?2:1:n<=l.par?3:n<=Math.ceil(l.par*1.5)?2:1,lv=S.lv;
  S.stars[lv]=Math.max(S.stars[lv]||0,st);save();beep('win');say(T().win);$('hint').hidden=true;
  const more=inRange(lv+1);
  setTimeout(()=>{if(S.lv!=lv||R)return;
  if(framed)window.parent.postMessage('won','*');
- show(`<img class="hero" src="art/juno_cheer.webp" alt=""><div class="stars" role="img" aria-label="${st}/3">${[1,2,3].map(i=>`<img src="art/star_${i<=st?'on':'off'}.webp" alt="">`).join('')}</div>${Array.from({length:18},(_,i)=>`<i class="bit1" style="left:${(i*53)%100}%;background:${['#e2533f','#ffc52e','#4bbd5c','#3f97e8','#ff8cc0'][i%5]};--x:${(i%5-2)*40}px;animation-delay:${(i%6)*.12}s"></i>`).join('')}<h2>${T().win}</h2><p>${st<3?T().tip(l.par):more||grouped?'':T().all}</p><details><summary>${T().code}</summary><pre></pre></details><div class="row"><button class="big sec" data-a="close">${st<3?T().again:T().close}</button>${more?`<button class="big pri" data-a="next">${T().next}</button>`:grouped?`<button class="big pri" data-a="home">${framed?T().fin:T().home}</button>`:`<button class="big pri" data-a="studio">${T().studio}</button>`}</div>`,'won');$('card').querySelector('pre').textContent=python()},still()?500:900);
+ show(`<img class="hero" src="art/juno_cheer.webp" alt=""><div class="stars" role="img" aria-label="${st}/3">${[1,2,3].map(i=>`<img src="art/star_${i<=st?'on':'off'}.webp" alt="">`).join('')}</div>${Array.from({length:18},(_,i)=>`<i class="bit1" style="left:${(i*53)%100}%;background:${['#e2533f','#ffc52e','#4bbd5c','#3f97e8','#ff8cc0'][i%5]};--x:${(i%5-2)*40}px;animation-delay:${(i%6)*.12}s"></i>`).join('')}<h2>${T().win}</h2><p>${st<3?l.fix?T().tipfix(l.fix):T().tip(l.par):more||grouped?'':T().all}</p><details><summary>${T().code}</summary><pre></pre></details><div class="row"><button class="big sec" data-a="close">${st<3?T().again:T().close}</button>${more?`<button class="big pri" data-a="next">${T().next}</button>`:grouped?`<button class="big pri" data-a="home">${framed?T().fin:T().home}</button>`:`<button class="big pri" data-a="studio">${T().studio}</button>`}</div>`,'won');$('card').querySelector('pre').textContent=python()},still()?500:900);
 }
 
 // ---------- Sound and reading aloud ----------
@@ -523,7 +548,7 @@ const voice=()=>sy?.getVoices().find(v=>v.localService&&v.lang.toLowerCase().sta
 const voices=()=>$('read').hidden=!voice();
 sy?.addEventListener?.('voiceschanged',voices);
 $('read').onclick=()=>{const v=voice();if(!v)return;const u=new SpeechSynthesisUtterance(said);u.voice=v;u.lang=v.lang;sy.cancel();sy.speak(u)};
-const say=t=>{said=t;$('msg').textContent=t},goal=()=>L().free?T().free:T().lv[S.lv][1];
+const say=t=>{said=t;$('msg').textContent=t},lvT=i=>T().lv[i>STUDIO?i-1:i],goal=()=>L().free?T().free:lvT(S.lv)[1];
 
 // ---------- Screens ----------
 let back,q,inst=null;
@@ -532,9 +557,9 @@ const framed=window.parent!==window;document.documentElement.classList.toggle('f
 const show=(h,c='')=>{$('ov').className='ov '+c;$('card').className='card '+(c=='wide'?c:'');if($('ov').hidden)back=document.activeElement;$('card').innerHTML=h;$('ov').hidden=false;$('app').inert=true;$('card').focus({preventScroll:true})};
 const hide=()=>{$('ov').hidden=true;$('app').inert=false;back?.isConnected&&back.focus?.({preventScroll:true,focusVisible:false})};
 const xbtn=()=>`<div class="row"><button class="big sec" data-a="close">${T().close}</button></div>`;
-const showMap=()=>show(`<h2>${T().levels}</h2><div id="grid">${LEVELS.map((l,i)=>l.free?!open(i)?'':`<button data-lv="${i}" class="std">${thumb(l)}<span>${T().studio}</span><span></span></button>`:inRange(i)?`<button data-lv="${i}" ${open(i)?'':'disabled'}>${thumb(l)}<span>${i+1}. ${T().lv[i][0]}</span>${stars(S.stars[i]||0)}</button>`:'').join('')}</div>${xbtn()}`,'wide');
+const showMap=()=>show(`<h2>${T().levels}</h2><div id="grid">${LEVELS.map((l,i)=>l.free?!open(i)?'':`<button data-lv="${i}" class="std">${thumb(l)}<span>${T().studio}</span><span></span></button>`:inRange(i)?`<button data-lv="${i}" ${open(i)?'':'disabled'}>${thumb(l)}<span>${num(i)}. ${lvT(i)[0]}</span>${stars(S.stars[i]||0)}</button>`:'').join('')}</div>${xbtn()}`,'wide');
 const gate=()=>{q=[13+Math.floor(Math.random()*6),14+Math.floor(Math.random()*5)];show(`<h2>${T().gate}</h2><form id="gt"><p>${T().ask} ${q[0]} × ${q[1]}?</p><input id="ans" inputmode="numeric" autocomplete="off" aria-label="${q[0]} × ${q[1]}"><p id="no" aria-live="polite"></p><div class="row"><button type="button" class="big sec" data-a="close">${T().close}</button><button class="big pri">OK</button></div></form>`);$('ans').focus()};
-const parent=()=>{const o=v=>LEVELS.slice(0,STUDIO).map((_,i)=>`<option ${i+1==v?'selected':''}>${i+1}</option>`).join('');
+const parent=()=>{const o=v=>LEVELS.map((_,i)=>i==STUDIO?'':`<option value="${i+1}" ${i+1==v?'selected':''}>${num(i)}</option>`).join('');
  show(`<h2>${T().parent}</h2><label>${T().lang}<select id="s-lang">${Object.entries(TXT).map(([k,v])=>`<option value="${k}" ${k==S.lang?'selected':''}>${v.name}</option>`).join('')}</select></label><label>${T().from}<select id="s-from">${o(S.from)}</select></label><label>${T().to}<select id="s-to">${o(S.to)}</select></label><button class="big sec" data-a="wipe" id="wipe" style="width:100%;margin-top:14px">${T().wipe}</button>${inst?`<button class="big pri" data-a="inst" style="width:100%;margin-top:10px">${T().inst}</button>`:''}${xbtn()}`)};
 $('ov').addEventListener('submit',e=>{e.preventDefault();if(+$('ans').value==q[0]*q[1])parent();else{$('no').textContent=T().wrong;$('ans').value='';$('ans').focus()}});
 $('ov').addEventListener('change',e=>{
@@ -552,30 +577,33 @@ $('ov').addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{if(e.key!='Escape')return;if(pick)closePick();else if(!$('ov').hidden)hide()});
 function words(){
  const t=T();document.documentElement.lang=S.lang;
- $('ttl').textContent=L().free?t.studio:`${S.lv+1}. ${t.lv[S.lv][0]}`;
+ $('ttl').textContent=L().free?t.studio:`${num(S.lv)}. ${lvT(S.lv)[0]}`;
  for(const[i,h,n]of[['home',I.home,t.home],['map',I.map,t.levels],['snd',I.snd(!S.mute),t.sound],['par',I.par,t.parent],['read',I.read,t.read],['undo',I.undo,t.undo],['reset',I.back,t.reset]]){$(i).innerHTML=h;$(i).setAttribute('aria-label',n);$(i).title=n}
  $('snd').setAttribute('aria-pressed',!S.mute);
  goBtn();$('step').innerHTML=I.step+`<span>${t.step}</span>`;$('step').setAttribute('aria-label',t.step);$('hint').textContent=t.hint;$('board').setAttribute('aria-label',$('ttl').textContent);
  $('pal').innerHTML=L().use.split(' ').map(k=>`<button class="blk ${k}" data-t="${k}">${label({t:k,v:k=='if'?null:DEF[k]},'b')}</button>`).join('');
  say(goal());voices();draw();
 }
+const broken=i=>{const[main=[],def=[]]=LEVELS[i].bug?.()||[];return{main,def}};
 function load(i){
- halt();closePick();S.lv=i;const p=S.progs[i];prog=p?.main&&p?.def?p:{main:[],def:[]};
+ halt();closePick();S.lv=i;const p=S.progs[i];prog=p?.main&&p?.def?p:broken(i);
  for(const id of JSON.stringify(prog).matchAll(/"id":"b(\d+)"/g))uid=Math.max(uid,+id[1]+1);
  save();undoS=[];fails=0;active='main';stuck=null;$('hint').hidden=true;drawBoard();words();$('prog').scrollTop=0;
 }
 $('go').onclick=()=>{if(R?.auto){halt();home();draw()}else play(true)};
 $('step').onclick=()=>{if(!R?.auto&&!R?.busy)play(false)};
 // Reset empties the program. It goes through edit(), so Undo can bring it back.
-$('reset').onclick=()=>{const n=count(prog.main)+count(prog.def);if(n)edit(()=>{prog={main:[],def:[]};active='main'});halt();home();draw();say(n?T().cleared:goal());beep('off')};
+$('reset').onclick=()=>{const n=count(prog.main)+count(prog.def);if(L().fix){if(prog.n)undoS.push(JSON.stringify(prog));prog=broken(S.lv);active='main';S.progs[S.lv]=prog;save();halt();home();draw();say(goal());return beep('off')}
+ if(n)edit(()=>{prog={main:[],def:[]};active='main'});halt();home();draw();say(n?T().cleared:goal());beep('off')};
 $('undo').onclick=()=>{halt();
  if(undoS.length)prog=JSON.parse(undoS.pop());
+ else if(L().fix)prog=broken(S.lv); // No history of a repair job: back to the broken program.
  else{ // No history, for example after reopening the app: take the last block out.
   let l=prog.main.length?prog.main:prog.def;if(!l.length)return;
   for(let k;(k=l.at(-1)).a;){const n=k.b?.length?k.b:k.a;if(!n.length)break;l=n}
   l.pop()}
  S.progs[S.lv]=prog;save();home();draw();beep('off')};
-$('hint').onclick=()=>{say(T().lv[S.lv][2]);beep('tap')};
+$('hint').onclick=()=>{say(lvT(S.lv)[2]);beep('tap')};
 $('map').onclick=()=>{if(R)halt();showMap()};$('par').onclick=()=>{if(R)halt();gate()};
 $('snd').onclick=()=>{S.mute=!S.mute;save();$('snd').innerHTML=I.snd(!S.mute);$('snd').setAttribute('aria-pressed',!S.mute);beep('tap')};
 // The map asks for a level: at the start in the address (&l=7), later as a message.

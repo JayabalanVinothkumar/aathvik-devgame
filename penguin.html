@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Penguin Rules</title>
+<meta name="theme-color" content="#23628a">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Code Corner">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<link rel="stylesheet" href="kit.css">
+<style>
+:root{--bar:#23628a;--stage:#4c9cc4;--board:url(art/board_ice.webp)}
+#mid{flex:1;display:flex;min-height:0}#mid #stage{overflow:hidden}
+#rules{width:clamp(270px,31vw,400px);background:var(--desk);overflow:auto;padding:8px 12px;display:flex;flex-direction:column;justify-content:safe center;gap:10px}
+.rule{display:flex;align-items:center;gap:9px;background:linear-gradient(#fffaf0,#fbe8c2);box-shadow:0 4px 0 var(--rim);border-radius:18px;padding:7px 10px;transition:transform .12s}
+.rule.on{transform:scale(1.04);outline:4px solid #ffc52e}.rule.bad{outline:4px solid #e2533f}
+.rule>img,.rule .see{width:clamp(50px,8vh,64px);height:clamp(50px,8vh,64px);flex:none}.see{position:relative}.see img{width:100%;height:100%}.see .cap{position:absolute;right:-12px;top:-12px}
+.see .cap{width:36px;height:36px}
+.rule>i{font-style:normal;font-weight:800;opacity:.55}
+.op{flex:1;min-width:48px;height:clamp(52px,8vh,64px);margin-left:4px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:17px;line-height:1.05;font-weight:800;border-radius:14px;background:linear-gradient(#ffa05c,#ff8a3c);box-shadow:0 4px 0 #c9531a}
+.op svg{width:32px;height:32px;flex:none}.op img{width:36px;height:36px}.op.p,.op.h{flex:0 0 58px;background:linear-gradient(#fff,#e8f4fa);box-shadow:0 4px 0 #7fb4d6}.op .cap{width:44px;height:44px}
+.fix .op{background:none;box-shadow:none;flex:1}.fix .op.h{background:none;box-shadow:none}
+.tray{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}.tray button{position:relative;width:78px;height:78px;border-radius:18px;padding:7px;background:#fff8}.tray button[aria-pressed=true]{outline:5px solid #ff8a3c}.tray button:disabled{opacity:.4}
+.tray b{position:absolute;right:-6px;top:-8px;background:var(--ink);color:#fff;border-radius:12px;padding:1px 9px}
+.note{margin:0;text-align:center;font-weight:700;font-size:15px}
+.field{position:absolute}.field>*{position:absolute}.field img{pointer-events:none}.cell{padding:0;border-radius:18%}.cell img{width:100%;height:100%;display:block}
+button.cell:active{transform:scale(.92)}.cell.at::after{content:'';position:absolute;inset:4%;border-radius:18%;box-shadow:inset 0 0 0 5px #ff8a3c}
+.pg{transition:transform .26s linear}.fast .pg{transition-duration:.13s}.pg.hop{animation:hop .26s}@keyframes hop{50%{margin-top:-7px}}
+.got{opacity:.0;transform:translateY(-40px) scale(1.3);transition:.35s}.dot{border-radius:50%;background:#ff8a3c;opacity:.75}
+.tag{background:var(--ink);color:#fff;border-radius:12px;padding:1px 12px;font-weight:800;font-size:16px}.tag.y{background:#2c7a3c}
+#runs{flex:1;font-size:15px;line-height:1.2}#go{min-width:150px}#step svg{width:26px;height:26px}
+@media(orientation:portrait){#mid{flex-direction:column}#rules{width:auto;max-height:46%;flex:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:9px;padding:10px}.tray,.note{grid-column:1/-1}}
+@media(max-height:520px){#rules{gap:6px;padding:4px 10px;display:grid;grid-template-columns:1fr 1fr;align-content:safe center;width:clamp(270px,42vw,400px)}.rule{padding:4px 6px 5px;gap:3px}.op span{display:none}.fix .op{margin:0}.tray,.note{grid-column:1/-1}.note{font-size:13px}.rule>img,.rule .see{width:36px;height:36px}.op{height:42px;min-width:40px}.op.p,.op.h{flex:0 0 44px}.op .cap,.op img{width:32px;height:32px}.tray button{width:60px;height:60px}.see .cap{width:24px;height:24px;right:-8px;top:-8px}}
+@media(orientation:portrait) and (max-width:480px){#rules{grid-template-columns:1fr 1fr;padding:7px;gap:7px;max-height:48%}.rule{padding:5px 6px;gap:4px}.op span{display:none}.rule>img,.rule .see{width:42px;height:42px}.see .cap{width:26px;height:26px}.op.p,.op.h{flex:0 0 48px}.op{min-width:44px;font-size:13px;height:48px}.note{font-size:13px}.tray button{width:62px;height:62px}#go{min-width:110px}}
+@media(prefers-reduced-motion:reduce){.pg,.got{transition:none}.pg.hop{animation:none}}
+</style>
+<link rel="stylesheet" href="toy.css">
+</head>
+<body>
+<div id="app">
+<header><a class="ic" id="home" href="./"></a><button class="ic" id="map"></button><h1 id="ttl"></h1><button class="ic" id="snd"></button><button class="ic" id="par"></button></header>
+<div id="say"><p id="msg" aria-live="polite"></p><button id="hint" hidden>Hint</button></div>
+<div id="mid"><div id="stage"></div><div id="rules"></div></div>
+<div id="bar"><div id="runs"></div><button class="big" id="reset" aria-label="Clear"></button><button class="big" id="step"></button><button class="big" id="go"></button></div>
+</div>
+<div class="ov" id="ov" hidden><div class="card" id="card" role="dialog" aria-modal="true" tabindex="-1"></div></div>
+<script src="kit.js"></script>
+<script>
+{
+// A field is a few rows of text: . ice, # rock, r y b coloured tiles. s: start x, y and direction (0 up, 1 right, 2 down, 3 left).
+// A rule says what happens on a colour: t turns (0 straight, 1 right, 2 back, 3 left), p repaints the tile, h changes the hat. '#' is the rule for a rock ahead.
+// sol is an answer. All fields were made by search, so that few or no other rule sets work. lay: the tiles to place, f: one way to place them.
+const LEVELS=[
+ {name:"First rules",goal:"The penguin waddles straight ahead by itself. Decide what it does on each colour, so that it gets every fish and then reaches the flag.",
+  hint:"Follow the path with your finger from the penguin to the first coloured tile. Which way must it go from there? Left and right are as the penguin sees it.",
+  fact:"You wrote rules, and the penguin followed them. Robots that sort parcels work in the same way.",
+  sol:{'r':{'t':1},'y':{'t':3}},
+  maps:[{g:['#..r..r','..#r...','yr.y.r.','.....#.','...r..r'],s:[4,1,3],fish:[[6,1],[3,3]],goal:[1,0]}]},
+ {name:"Three colours",goal:"Three rules this time, and only one mix works. Think it through before you press Go.",
+  hint:"Start with the colour that it meets first. Only one choice does not end at the edge or a rock. Then do the next colour.",
+  fact:"Three rules with four choices each make 64 mixes. Thinking first is faster than trying them all.",
+  sol:{'r':{'t':2},'y':{'t':1},'b':{'t':3}},
+  maps:[{g:['..b..b##','rbby...y','..r..b..','.yr.#.r.','.y.y..#.'],s:[3,2,3],fish:[[5,1],[3,0],[2,4]],goal:[1,0]}]},
+ {name:"Two ice fields",goal:"One set of rules must work on both ice fields.",
+  hint:"On one field alone several rules seem right. Use the second field to decide.",
+  fact:"Good programs work in every case, not only in the one that you tried.",
+  sol:{'r':{'t':3},'y':{'t':2},'b':{'t':1}},
+  maps:[{g:['..#bbb','#b.r..','..y..r','.bb..#','......'],s:[4,3,3],fish:[[1,2]],goal:[4,1]},
+  {g:['.b....','y...#.','r.b...','....#.','rry..#'],s:[2,1,2],fish:[[1,3]],goal:[2,0]}]},
+ {name:"Rock ahead",goal:"New rule: what should it do when a rock or the edge is right in front of it?",
+  hint:"The rock rule comes after the colour rule. Find the first place where it walks into the edge, and see which side is free.",
+  fact:"A robot vacuum cleaner has the same rule: something is in the way, so turn.",
+  sol:{'r':{'t':3},'y':{'t':1},'#':{'t':3}},
+  maps:[{g:['.....yrr','..#...y#','.#.y.yr.','.r#.yr##','...ry..r'],s:[2,2,2],fish:[[3,3],[6,4],[4,0]],goal:[3,0]}]},
+ {name:"Lay the tiles",goal:"Now the other way round. The rules are fixed, and you lay the coloured tiles. Pick a colour, then tap the ice.",
+  hint:"Red turns right and yellow turns left. Look where the penguin has to turn to get to the first fish.",
+  fact:"You programmed the floor instead of the penguin. In some factories, robots follow marks on the floor like this.",
+  lay:{r:4,y:2},f:['r.r....','......#','r......','##..r..','##y.y##'],sol:{'r':{'t':1},'y':{'t':3}},
+  maps:[{g:['.......','......#','.......','##.....','##...##'],s:[3,2,3],fish:[[1,2],[1,0],[2,3],[5,3]],goal:[6,3]}]},
+ {name:"Three fields, one plan",goal:"Three ice fields, one set of rules, and the rock rule as well.",
+  hint:"Begin with the field where the penguin meets the fewest colours.",
+  fact:"Testing a program on many cases is a job of its own. Testers look for the case that breaks it.",
+  sol:{'r':{'t':3},'y':{'t':1},'b':{'t':3},'#':{'t':2}},
+  maps:[{g:['y.bbr','yyby.','..##.','#.b..','..y..'],s:[4,1,0],fish:[[1,0]],goal:[1,2]},
+  {g:['.....','b...#','#....','bb...','.r.b.'],s:[0,4,3],fish:[[1,2]],goal:[1,1]},
+  {g:['....#','....b','rrb..','yr..#','y....'],s:[1,4,0],fish:[[1,0]],goal:[2,1]}]},
+ {name:"Tiles that change",goal:"A rule can also repaint the tile. When the penguin comes back, it finds a new colour there.",
+  hint:"Some tiles are crossed twice. The second time the penguin has to do something else, so the tile must have changed.",
+  fact:"The floor now remembers that somebody was there. That is what memory in a computer is for.",
+  paint:1,sol:{'r':{'t':3},'y':{'t':1,'p':'r'}},
+  maps:[{g:['.r.rr##','.ry....','.yy..y.','rrrr#..','.yyy.y.'],s:[0,1,2],fish:[[3,2],[2,0],[5,3]],goal:[0,4]}]},
+ {name:"Paint three colours",goal:"Three colours, and every rule can turn and repaint.",
+  hint:"Look for the tile that it crosses first. It decides a lot. Watch the paint while the penguin is walking.",
+  fact:"In 1936 Alan Turing imagined a machine that reads and repaints squares. Every computer today can be described like that.",
+  paint:1,sol:{'r':{'t':0,'p':'y'},'y':{'t':1,'p':'r'},'b':{'t':2}},
+  maps:[{g:['yrr..y.','...#.rb','r#..y.b','y...rry','...#.bb'],s:[5,2,2],fish:[[3,3],[1,3],[0,1],[4,0]],goal:[3,2]}]},
+ {name:"Two hats",goal:"The penguin has two hats. Each colour has one rule for the red hat and one for the blue hat, and a rule can swap the hat.",
+  hint:"It starts with the red hat. Use the Step button and write down which hat it wears on each tile.",
+  fact:"The hat is called a state. A traffic light has states too: green, yellow, red.",
+  hats:1,sol:{'0r':{'t':0,'h':1},'1r':{'t':3,'h':0},'0y':{'t':1,'h':0},'1y':{'t':3,'h':1}},
+  maps:[{g:['.y#....','...r.rr','r#.....','y..yr..','..#rr.y'],s:[5,3,3],fish:[[6,3],[3,2],[1,3]],goal:[0,0]}]},
+ {name:"Hats on two fields",goal:"Two hats, two ice fields, one set of rules.",
+  hint:"Work with the first two coloured tiles on both fields. They need the same rule for the red hat.",
+  fact:"Games use states as well. A ghost that is hunting follows other rules than a ghost that is running away.",
+  hats:1,sol:{'0r':{'t':3,'h':1},'1r':{'t':1,'h':0},'0y':{'t':0,'h':1},'1y':{'t':1,'h':0}},
+  maps:[{g:['.r.yy.','.y#.ry','......','#..#..','...y..'],s:[1,4,0],fish:[[1,2],[5,2]],goal:[5,4]},
+  {g:['yy...r','y..r..','.#...y','.#.#ry','r.y.r.'],s:[0,2,0],fish:[[3,0],[3,4]],goal:[0,3]}]},
+ {name:"Hat trick",goal:"The rules are fixed, hats included. Lay the tiles so that it gets every fish and reaches the flag.",
+  hint:"Lay one tile, press Step until the penguin stands on it, and see where it goes. Then lay the next one.",
+  fact:"One tile can now mean two things. It depends on what happened before.",
+  hats:1,lay:{y:4,r:2},f:['y..#y.y','r.....y','..#...#','....r##','...#.#.'],sol:{'0r':{'t':1,'h':1},'1r':{'t':3,'h':0},'0y':{'t':3,'h':0},'1y':{'t':2,'h':1}},
+  maps:[{g:['...#...','.......','..#...#','.....##','...#.#.'],s:[4,1,3],fish:[[2,1],[5,0],[3,3]],goal:[1,3]}]},
+ {name:"Penguin master",goal:"Everything together: two hats, the rock rule and three ice fields.",
+  hint:"The rock rule is the same for both hats. Find it first, on a field where the penguin meets an edge early.",
+  fact:"Rules, states and tests are real computer science. It is called a finite state machine.",
+  hats:1,sol:{'0r':{'t':1,'h':0},'1r':{'t':2,'h':0},'0y':{'t':1,'h':1},'1y':{'t':3,'h':1},'#':{'t':1}},
+  maps:[{g:['...r..','.....y','......','#r.y..','....#.'],s:[0,0,1],fish:[[3,1]],goal:[3,4]},
+  {g:['......','y.#.#r','..yy#.','......','..yr..'],s:[3,1,1],fish:[[1,2]],goal:[0,0]},
+  {g:['#.y...','.....#','..ryr.','..#..y','...yy.'],s:[5,2,1],fish:[[3,3]],goal:[2,4]}]}
+];
+const K=Kit({key:'penguin-1',levels:LEVELS,load}),{$,S}=K,D=[[0,-1],[1,0],[0,1],[-1,0]],COL={r:'red',y:'yellow',b:'blue'},DIR='nesw';
+const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches,wait=ms=>new Promise(r=>setTimeout(r,ms));
+const arrow=t=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${['<path d="M12 21V4M6 10l6-6 6 6"/>','<path d="M5 21v-6a6 6 0 0 1 6-6h8M14 4l5 5-5 5"/>','<path d="M7 21V10a5 5 0 0 1 10 0v9M12 14.500l5 5 5-5"/>','<path d="M19 21v-6a6 6 0 0 0-6-6H5M10 4 5 9l5 5"/>'][t]}</svg>`;
+const HAT=h=>`<svg class="cap" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 22C5 10 10 6 16 6s11 4 11 16z" fill="${h?'#3f97e8':'#e2533f'}" stroke="#3b2616" stroke-width="2.200"/><rect x="3" y="20" width="26" height="8" rx="4" fill="#fff" stroke="#3b2616" stroke-width="2.200"/><circle cx="16" cy="5.500" r="4" fill="#fff" stroke="#3b2616" stroke-width="2.200"/></svg>`;
+const TURN=['straight on','turn right','turn back','turn left'];
+let l,R,G,runs,run=null,sel=null,bad=null;
+const keys=()=>Object.keys(l.sol),colOf=k=>k.at(-1);
+// ---- the walk, one step at a time ----
+const begin=m=>({m,g:m.g.map(r=>[...r]),x:m.s[0],y:m.s[1],d:m.s[2],h:0,n:0,fish:new Set(m.fish.map(String)),trail:[]});
+function stepOn(w){
+ const c=w.g[w.y][w.x],k=(l.hats?w.h:'')+c,r=R[k];w.key=r?k:null;
+ if(r){w.d=(w.d+r.t)%4;if(r.p)w.g[w.y][w.x]=r.p;if(l.hats)w.h=r.h}
+ const front=()=>[w.x+D[w.d][0],w.y+D[w.d][1]],shut=([x,y])=>w.g[y]?.[x]==null||w.g[y][x]=='#';
+ if(shut(front())&&R['#']){w.key2='#';w.d=(w.d+R['#'].t)%4}else w.key2=null;
+ if(shut(front()))return'bump';
+ w.trail.push([w.x,w.y]);[w.x,w.y]=front();w.n++;w.fish.delete(w.x+','+w.y);
+ if(w.x==w.m.goal[0]&&w.y==w.m.goal[1]&&!w.fish.size)return'home';return w.n>150?'loop':''}
+// ---- drawing ----
+let z=60,box=[];
+function layout(){
+ const st=$('stage'),W=st.clientWidth,H=st.clientHeight,n=G.length,w=G[0].m.g[0].length,h=G[0].m.g.length;let best=0,cols=n;
+ for(let c=1;c<=n;c++){const r=Math.ceil(n/c),q=Math.min((W-16)/(c*(w+.35)),(H-10)/(r*(h+1.05)));if(q>best){best=q;cols=c}}
+ z=Math.floor(Math.min(best,118));const rows=Math.ceil(n/cols),fw=z*(w+.35),fh=z*(h+1.05);
+ box=G.map((_,i)=>{const r=Math.floor(i/cols),inRow=Math.min(cols,n-r*cols);return[(W-fw*inRow)/2+(i%cols)*fw+z*.17,(H-fh*rows)/2+r*fh+z*.88]});
+}
+const tile=c=>`art/tile_${c=='.'?'ice':c=='#'?'block':COL[c]}.webp`;
+function draw(){
+ layout();$('stage').innerHTML=G.map((w,i)=>{const[bx,by]=box[i],W=w.g[0].length,at=(x,y,s='')=>`left:${x*z}px;top:${y*z}px;width:${z}px;height:${z}px;${s}`;let h='';
+  w.g.forEach((r,y)=>r.forEach((c,x)=>{const can=l.lay&&w.m.g[y][x]=='.'&&!special(w.m,x,y);h+=can?`<button class="cell" data-c="${x},${y}" style="${at(x,y)}" aria-label="Column ${x+1}, row ${y+1}, ${c=='.'?'ice':COL[c]}"><img src="${tile(c)}" alt=""></button>`:`<div class="cell" data-c="${x},${y}" style="${at(x,y)}"><img src="${tile(c)}" alt=""></div>`}));
+  w.trail.forEach(([x,y])=>h+=`<div class="dot" style="left:${(x+.4)*z}px;top:${(y+.4)*z}px;width:${z*.2}px;height:${z*.2}px"></div>`);
+  w.m.fish.forEach(([x,y])=>h+=`<img src="art/fishy.webp" alt="fish" data-f="${x},${y}" class="${w.fish.has(x+','+y)?'':'got'}" style="left:${(x+.1)*z}px;top:${(y+.22)*z}px;width:${z*.8}px;z-index:${y+2}">`);
+  const[gx,gy]=w.m.goal;h+=`<img src="art/goal.webp" alt="flag" style="left:${(gx+.08)*z}px;top:${(gy-.32)*z}px;width:${z*.94}px;z-index:${gy+2}">`;
+  h+=`<img class="pg" alt="penguin" src="${face(w)}" style="left:0;top:0;width:${z*.98}px;transform:${pos(w)};z-index:${w.y+3}">`;
+  if(G.length>1)h+=`<span class="tag ${w.end=='home'?'y':''}" style="left:0;top:${-.86*z}px;font-size:${Math.max(12,Math.min(18,z*.28))}px;z-index:1">${i+1}${w.end=='home'?' ✓':''}</span>`;
+  return`<div class="field" data-i="${i}" style="left:${bx}px;top:${by}px;width:${W*z}px;height:${w.g.length*z}px">${h}</div>`}).join('');
+}
+const special=(m,x,y)=>m.goal+''==x+','+y||m.s[0]==x&&m.s[1]==y||m.fish.some(f=>f+''==x+','+y);
+const face=w=>`art/penguin_${w.h?'b':'a'}${DIR[w.d]}.webp`,pos=w=>`translate(${(w.x+.01)*z}px,${(w.y-.52)*z}px)`;
+const see=k=>k=='#'?`<img src="${tile('#')}" alt="rock ahead">`:`<span class="see"><img src="${tile(colOf(k))}" alt="${COL[colOf(k)]}">${l.hats?HAT(+k[0]):''}</span>`;
+function rules(){
+ const fix=l.lay?'fix':'';
+ $('rules').innerHTML=keys().map(k=>{const r=R[k],T=fix?'span':'button';return`<div class="rule ${fix} ${bad==k?'bad':''}" data-r="${k}">${see(k)}<${T} class="op t" data-k="${k}" data-a="t" aria-label="${k=='#'?'Rock ahead':(l.hats?(+k[0]?'Blue hat, ':'Red hat, '):'')+COL[colOf(k)]}: ${TURN[r.t]}">${arrow(r.t)}<span>${TURN[r.t]}</span></${T}>${l.paint?`<button class="op p" data-k="${k}" data-a="p" aria-label="Repaint: ${r.p?COL[r.p]:'no'}">${r.p?`<img src="${tile(r.p)}" alt="">`:'no paint'}</button>`:''}${l.hats&&k!='#'?`<${T} class="op h" data-k="${k}" data-a="h" aria-label="Then wear the ${r.h?'blue':'red'} hat">${HAT(r.h)}</${T}>`:''}</div>`}).join('')
+ +(l.lay?`<div class="tray">${Object.keys(l.lay).map(c=>`<button data-t="${c}" aria-pressed="${sel==c}" ${left(c)?'':'disabled'} aria-label="${COL[c]} tile, ${left(c)} left"><img src="${tile(c)}" alt="" width="64" height="64" style="width:100%;height:100%"><b>${left(c)}</b></button>`).join('')}</div>`:`<p class="note">${l.paint?'Tap to change: where to go, and what to paint.':l.hats?'Tap to change: where to go, and which hat to wear next.':'Tap a rule to change it.'}</p>`);
+ $('runs').textContent=runs?`${runs} ${runs==1?'try':'tries'}. 3 stars: at most 3`:'3 stars: at most 3 tries';
+}
+const laid=()=>S.data[S.lv]?.f||(S.data[S.lv]={f:{}}).f,left=c=>l.lay[c]-Object.values(laid()).filter(v=>v==c).length;
+const goBtn=()=>{$('go').innerHTML=run?.auto?'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3" fill="currentColor"/></svg>Stop':K.I.go+'Go';$('go').classList.toggle('stop',!!run?.auto)};
+function home(){run=null;bad=null;G=l.maps.map(begin);if(l.lay)for(const k in laid()){const[x,y]=k.split(',');G[0].g[y][x]=laid()[k]}goBtn();draw();rules()}
+// ---- running ----
+async function go(auto){
+ if(run?.busy){run.auto=auto;goBtn();return}
+ if(!run){home();run={i:0};runs++;rules();K.say(l.goal)}
+ const me=run;me.auto=auto;me.busy=true;goBtn();
+ do{const w=G[me.i],el=$('stage').querySelector(`[data-i="${me.i}"]`),pg=el.querySelector('.pg');el.classList.toggle('fast',w.n>14&&me.auto);
+  const px=w.x,py=w.y,was=w.fish.size,r=stepOn(w);
+  $('rules').querySelectorAll('.on').forEach(e=>e.classList.remove('on'));for(const k of[w.key,w.key2])if(k)$('rules').querySelector(`[data-r="${k}"]`)?.classList.add('on');
+  el.querySelectorAll('.cell.at').forEach(e=>e.classList.remove('at'));if(w.key){const c=el.querySelector(`[data-c="${px},${py}"]`);c.classList.add('at');c.querySelector('img').src=tile(w.g[py][px])}
+  pg.src=face(w);if(w.key||w.key2){K.beep('tap');await wait(still()?60:me.auto?170:120);if(run!=me)return}
+  if(r!='bump'){const d=document.createElement('div');d.className='dot';d.style.cssText=`left:${(px+.4)*z}px;top:${(py+.4)*z}px;width:${z*.2}px;height:${z*.2}px`;el.append(d);pg.style.zIndex=Math.max(py,w.y)+3;pg.style.transform=pos(w);pg.classList.remove('hop');void pg.offsetWidth;pg.classList.add('hop');await wait(still()?90:w.n>14&&me.auto?145:270);if(run!=me)return;pg.style.zIndex=w.y+3;
+   if(w.fish.size<was){el.querySelector(`[data-f="${w.x},${w.y}"]`).classList.add('got');K.beep('good')}}
+  if(r=='bump'||r=='loop'){const on=G.length>1?` on ice field ${me.i+1}`:'';bad=r=='bump'?w.key2||w.key:null;const missed=r=='loop'&&w.fish.size;run={dead:1};goBtn();rules();
+   if(runs>1)K.hintOn();K.beep('bump');pg.animate?.([{translate:'0'},{translate:`${D[w.d][0]*z*.2}px ${D[w.d][1]*z*.2}px`},{translate:'0'}],{duration:still()?1:260});
+   return K.say(r=='loop'?`The penguin is walking in circles${on}${missed?', and there is still a fish left':''}.`:w.key||w.key2?`Bump${on}! The marked rule sent the penguin into ${edge(w)}.`:`Bump${on}! There was no colour to turn it, so it walked straight into ${edge(w)}.`)}
+  if(r=='home'){w.end='home';if(me.i+1<G.length){me.i++;K.beep('good');draw();me.busy=false;if(me.auto){await wait(260);if(run!=me)return;me.busy=true}else return}
+   else{run={dead:1};goBtn();draw();K.say('All fish, and home!');return K.win(runs<=3?3:runs<=6?2:1,`You needed ${runs} tries. Can you work it out in your head first?`,'again')}}
+ }while(me.auto);
+ me.busy=false;goBtn();
+}
+const edge=w=>w.g[w.y+D[w.d][1]]?.[w.x+D[w.d][0]]=='#'?'a rock':'the edge';
+// ---- changing things ----
+$('rules').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const{k,a,t}=b.dataset;
+ if(t){sel=t;K.beep('tap');return rules()}
+ const r=R[k];if(a=='t')r.t=(r.t+1)%4;if(a=='h')r.h=1-r.h;if(a=='p'){const o=['',...Object.keys(l.sol).filter(c=>c!=k)];r.p=o[(o.indexOf(r.p||'')+1)%o.length]}
+ S.data[S.lv]={R};K.save();K.beep('tap');home();
+});
+$('stage').addEventListener('click',e=>{
+ const b=e.target.closest('button.cell');if(!b)return;const k=b.dataset.c,f=laid();
+ if(f[k]&&(f[k]==sel||!left(sel)))delete f[k];else if(left(sel))f[k]=sel;else return K.say('No tiles of this colour left. Tap a laid tile to take it back.');
+ if(!left(sel))sel=Object.keys(l.lay).find(left)||sel;K.save();K.beep('tap');home();
+});
+$('go').onclick=()=>{if(run?.auto){run=null;home()}else{if(run?.dead)run=null;go(true)}};
+$('step').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14l9-7zM19 5v14" fill="currentColor" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>';$('step').setAttribute('aria-label','One step');
+$('step').onclick=()=>{if(run?.dead)run=null;if(!run?.busy)go(false)};
+$('reset').innerHTML=K.I.reset;$('reset').onclick=()=>{S.data[S.lv]=null;setup();K.save();K.say(l.goal);K.beep('off');home()};
+function setup(){const d=S.data[S.lv];R=l.lay?l.sol:Object.fromEntries(keys().map(k=>[k,d?.R?.[k]||{t:0,...(l.hats&&k!='#'?{h:+k[0]}:{})}]));sel=l.lay?Object.keys(l.lay)[0]:null}
+function load(i){l=LEVELS[i];runs=0;setup();home()}
+let rz;new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(()=>l&&!run?.busy&&draw(),60)}).observe($('stage'));
+for(const c of['b','a'])for(const d of DIR)new Image().src=`art/penguin_${c}${d}.webp`;
+K.begin();
+}
+</script>
+</body>
+</html>

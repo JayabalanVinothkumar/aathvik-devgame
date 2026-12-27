@@ -209,9 +209,10 @@ def fern():
 def puff(): ball(.32, (0, 0, 0), paint('#ffffff', .2, grain=.04)); ball(.24, (.3, -.05, -.06), paint('#eef3f6', .2, grain=.04)); ball(.2, (-.27, -.05, -.08), paint('#eef3f6', .2, grain=.04)); shoot('puff', (-55, -40, 120, 80), 1.2, 10, ground=False)
 
 # ---------- the island: thin painted boards laid on top of each other, in map coordinates ----------
-STOPS = [(360, 800), (800, 640), (1230, 780), (1650, 600), (2080, 770), (2520, 830), (2940, 640), (3350, 780), (3770, 600), (4140, 800)]
-ROAD = [[110,870],[360,800],[590,760],[800,640],[1010,640],[1230,780],[1440,800],[1650,600],[1860,620],[2080,770],[2300,870],[2520,830],[2740,720],[2940,640],[3150,680],[3350,780],[3560,740],[3770,600],[3960,640],[4140,800],[4320,860]]
-EDGE = [[-60,590],[300,560],[600,480],[900,450],[1300,490],[1650,440],[2050,480],[2400,560],[2700,540],[2940,570],[3200,490],[3560,450],[3780,430],[4100,490],[4460,570]]
+STOPS = [(360, 800), (800, 640), (1230, 780), (1650, 600), (2080, 770), (2520, 830), (2940, 640), (3350, 780), (3770, 600), (4140, 800), (4930, 800), (5340, 640), (5750, 790), (6170, 620), (6580, 790), (6990, 640), (7390, 770)]
+ROAD = [[110,870],[360,800],[590,760],[800,640],[1010,640],[1230,780],[1440,800],[1650,600],[1860,620],[2080,770],[2300,870],[2520,830],[2740,720],[2940,640],[3150,680],[3350,780],[3560,740],[3770,600],[3960,640],[4140,800],[4320,860],[4500,860],[4700,850],[4930,810],[5130,740],[5340,640],[5550,650],[5750,790],[5960,780],[6170,620],[6380,650],[6580,790],[6790,770],[6990,640],[7190,650],[7390,770],[7600,850]]
+EDGE = [[-60,590],[300,560],[600,480],[900,450],[1300,490],[1650,440],[2050,480],[2400,560],[2700,540],[2940,570],[3200,490],[3560,450],[3780,430],[4100,490],[4300,560],[4410,690],[4420,860],[4360,1090]]
+SNOW = [[4730,1090],[4670,900],[4690,720],[4800,600],[5020,530],[5340,470],[5750,530],[6170,440],[6580,520],[6990,460],[7390,530],[7760,570]]
 G = lambda x, y, z=0: (x / 100, -(y / 100 + z * math.cos(rad(30))) / math.sin(rad(30)))   # map point to ground point at height z
 def road_at(x):
     R = smooth(ROAD, 24); return min(R, key=lambda p: abs(p[0] - x))
@@ -221,20 +222,50 @@ def wide(P, w):
         a, b = P[max(0, i - 1)], P[min(len(P) - 1, i + 1)]; dx, dy = b[0] - a[0], b[1] - a[1]; L = math.hypot(dx, dy); o.append((p[0] - dy / L * w, p[1] + dx / L * w)); u.append((p[0] + dy / L * w, p[1] - dx / L * w))
     cap = lambda p, q: [((p[0] + q[0]) / 2 + math.cos(a) * w, (p[1] + q[1]) / 2 + math.sin(a) * w) for a in [math.atan2(p[1] - q[1], p[0] - q[0]) - math.pi * j / 10 for j in range(1, 10)]]
     return o + cap(o[-1], u[-1]) + u[::-1] + cap(u[0], o[0])
+def snow_island(P):
+    """The second island: snow boards, a plank bridge over the strait, snowmen, ice rocks and small firs."""
+    def plate(E, z, t, mat): cut([G(*p, z) for p in smooth(E, 10)] + [G(7760, 1090, z)], t, (0, 0, z - t / 2), mat, .04, up=False)
+    plate(SNOW, -.1, .5, paint('#8fd3ea', axis='x', grain=.07)); plate([[x + max(0, 60 - (x - 4670) * .12), y + 38] for x, y in SNOW[1:]][:0] + [[4800,1090],[4740,900],[4760,745],[4850,645]] + [[x, y + 40] for x, y in SNOW[4:]], 0, .14, paint('#dfeaf1', axis='x', grain=.05))
+    plate([[4900,1090],[4900,800],[5200,740],[5700,700],[6200,770],[6700,700],[7200,740],[7760,720]], .08, .08, paint('#d3e5f0', axis='x', grain=.05)); plate([[5000,1090],[5060,960],[5500,890],[6100,940],[6700,880],[7300,940],[7760,900]], .16, .08, paint('#c2dced', axis='x', grain=.05))
+    for x, y, c in ((4560, 640, .5), (4500, 720, .6), (4590, 780, .5), (4520, 960, .7), (4620, 985, .5), (4480, 580, .45)):
+        Q = [(G(x, y, 0)[0] + i / 8 * c, G(x, y, 0)[1] + math.sin(i / 8 * math.pi * 2) * .12) for i in range(-8, 9)]; cut(wide(Q, .05), .06, (0, 0, -.3), paint('#7fd3e6', .2), .012, up=False)
+    deck = [p for p in smooth(ROAD, 24) if 4350 < p[0] < 4770]  # the bridge
+    for i in range(0, 14): x = 4362 + i * 30; y = road_at(x)[1]; box(.26, 1.5, .1, (*G(x, y, .32), .32), wood('#c98f55' if i % 2 else '#dda866', 'y'), .025)
+    for s in (-1, 1):
+        rail = [(*G(4362 + i * 30, road_at(4362 + i * 30)[1], .32), 0) for i in range(14)]
+        for i in range(0, 14, 3): rod((rail[i][0], rail[i][1] + s * .7, .1), (rail[i][0], rail[i][1] + s * .7, .82), .055, paint('#e2533f')); ball(.075, (rail[i][0], rail[i][1] + s * .7, .85), paint('#ffc52e'))
+        tube([(p[0], p[1] + s * .7, .72 - .1 * abs(math.sin(i * math.pi / 3))) for i, p in enumerate(rail)], .03, paint('#f0cf9a', 0))
+    def at(x, y, s, f): m = mark(); f(); group((*G(x, y, .16), .16), s=s, since=m)
+    def man():
+        ball(.34, (0, 0, .28), paint('#ffffff', .2, grain=.03)); ball(.24, (0, 0, .74), paint('#ffffff', .2, grain=.03)); cyl(.2, .05, (0, 0, .92), paint('#3b4a63')); cyl(.14, .22, (0, 0, 1.04), paint('#3b4a63')); ring(.2, .05, (0, 0, .56), paint('#e2533f'))
+        rod((0, -.22, .75), (.06, -.46, .73), .045, paint('#ff8a2b'), .005); [ball(.03, (x, -.21, .82), INK()) for x in (-.08, .08)]; [ball(.035, (0, -.34, z), INK()) for z in (.24, .38)]; [rod((s * .3, 0, .4), (s * .58, -.05, .66), .025, wood('#8f5c34')) for s in (-1, 1)]
+    def ice(): [(lambda m: group((x, y, 0), (0, a, 15), since=m))((cyl(s * .75, s * 2.1, (0, 0, s), paint(c, .4), s * .15, .02, n=6), mark() - 1)[1]) for x, y, s, a, c in ((-.2, 0, .24, -10, '#7fcdea'), (.12, .08, .33, 5, '#a6e0f3'), (.36, -.04, .19, 14, '#6cc0e4'))]
+    def drift(): ball(.34, (-.2, 0, 0), paint('#ffffff', .1, grain=.03), (1.3, 1, .75)); ball(.26, (.24, -.05, 0), paint('#eef7fc', .1, grain=.03), (1.3, 1, .75))
+    def fir(): cyl(.07, .2, (0, 0, .1), wood('#8f5c34', 'z')); [(cyl(.34 - i * .08, .34, (0, 0, .32 + i * .21), paint('#3d9c7a' if i % 2 else '#4db38c'), .04, .02), cyl(.2 - i * .05, .1, (0, 0, .45 + i * .21), paint('#ffffff', .1, grain=.03), .05, .02)) for i in range(3)]
+    def cane():
+        for i in range(6): cyl(.05, .13, (0, 0, .07 + i * .12), paint('#e2533f' if i % 2 else '#fff6e6'), bevel=.01, n=20)
+        for i in range(6): a = math.pi * (1 - (i + .5) / 6); m = mark(); cyl(.05, .1, (0, 0, 0), paint('#fff6e6' if i % 2 else '#e2533f'), bevel=.01, n=20); group((.15 + math.cos(a) * .15, 0, .74 + math.sin(a) * .15), (0, 90 - math.degrees(a) + 90, 0), since=m)
+    for i, (x, y, s, f) in enumerate([(4840,940,1,drift),(4800,690,.85,ice),(5120,930,1.1,man),(5150,590,.75,fir),(5330,900,1,ice),(5520,920,1.1,cane),(5545,560,.75,ice),(5700,950,1,drift),(5960,900,1.1,fir),(5965,590,.7,drift),(6160,900,1,cane),(6370,880,1.1,ice),(6385,520,.7,fir),(6580,960,1,man),(6800,900,1.1,drift),(6790,570,.75,ice),(7000,920,1,fir),(7190,890,1.1,cane),(7185,560,.7,fir),(7360,950,1,ice),(7600,740,1,drift),(7630,960,1.2,man)]): at(x, y, s, f)
+    r = random.Random(9)
+    for i in range(34):
+        x = 4860 + i * 84; y = [970, 860, 915, 985][i % 4] + (i * 37) % 20
+        if any(abs(sx - x) < 190 and sy - 300 < y < sy + 90 for sx, sy in STOPS): continue
+        m = mark(); [box(.3, .045, .03, (0, 0, 0), paint(['#7fcdea', '#ffffff', '#a6e0f3'][i % 3], 0), .01, (0, 0, a)) for a in (0, 60, 120)]; group((*G(x, y, .18), .19), s=r.uniform(.7, 1.1), since=m)
 def island():
-    low = [(4460, 1090), (-60, 1090)]
+    low = [(-60, 1090)]
     def plate(E, z, t, mat): cut([G(*p, z) for p in smooth(E, 10)] + [G(*p, z) for p in low], t, (0, 0, z - t / 2), mat, .04, up=False)
     plate(EDGE, -.1, .5, paint('#f6dc9c', axis='x', grain=.08)); plate([[x, y + 38] for x, y in EDGE], 0, .14, paint('#86c95b', axis='x', grain=.07))
-    plate([[-60,770],[500,700],[1000,760],[1500,690],[2000,700],[2600,900],[3100,760],[3600,690],[4000,730],[4460,770]], .08, .08, paint('#77bd52', axis='x', grain=.07)); plate([[-60,935],[500,890],[1100,930],[1700,880],[2300,950],[2900,880],[3500,930],[4000,890],[4460,935]], .16, .08, paint('#63ab48', axis='x', grain=.07))
+    plate([[-60,770],[500,700],[1000,760],[1500,690],[2000,700],[2600,900],[3100,760],[3600,690],[4000,730],[4250,790],[4300,900],[4290,1090]], .08, .08, paint('#77bd52', axis='x', grain=.07)); plate([[-60,935],[500,890],[1100,930],[1700,880],[2300,950],[2900,880],[3500,930],[4000,890],[4200,935],[4230,1000],[4230,1090]], .16, .08, paint('#63ab48', axis='x', grain=.07))
     def pond(x, y, a, b):
         for k, z, c in ((1.1, .11, '#f6dc9c'), (1, .13, '#1b86a8'), (.93, .15, '#2ba9c8')): cut([(math.cos(i / 48 * 2 * math.pi) * a / 100 * k, math.sin(i / 48 * 2 * math.pi) * b / 50 * k) for i in range(48)], .1, (*G(x, y, z), z), paint(c, axis='x', grain=.06), .03, up=False)
     pond(330, 715, 240, 66); pond(2520, 745, 235, 68)
     P = [G(*p, .2) for p in smooth(ROAD, 12)]; cut(wide(P, .42), .12, (0, 0, .17), paint('#c9985a', axis='x'), .03, up=False); cut(wide(P, .36), .12, (0, 0, .21), paint('#f4d99f', axis='x', grain=.08), .03, up=False)
+    snow_island(P)
     d = 0
     for a, b in zip(P, P[1:]):
         d += math.dist(a, b)
         if d > .55: d = 0; cyl(.06, .04, (*b, .275), paint('#fff4d2'), bevel=.015, n=20)
-    for x, y in STOPS: g = road_at(x + 112); cyl(.78, .1, (*G(*g, .3), .26), paint('#c9985a')); cyl(.7, .1, (*G(*g, .3), .32), paint('#ffeabb'), bevel=.04)
+    for x, y in STOPS: g = road_at(x + 112); cyl(.78, .1, (*G(*g, .3), .26), paint('#c9985a' if x < 4500 else '#5d9cc4')); cyl(.7, .1, (*G(*g, .3), .32), paint('#ffeabb' if x < 4500 else '#ffffff'), bevel=.04)
     rnd = random.Random(4)
     def bush(x, y, s):
         m = mark()
@@ -249,11 +280,11 @@ def island():
     for i, (x, y, s) in enumerate([(160,960,1),(560,900,1.1),(980,880,.9),(1010,535,.75),(1420,930,1.2),(1450,555,.75),(1880,880,1),(2260,660,.8),(2290,980,1),(2760,870,1.1),(3180,585,.75),(3180,910,1),(3560,890,1.1),(3575,560,.75),(3960,870,1),(3985,555,.65),(4300,970,1.1)]): (rock if i % 4 == 2 else bush)(x, y, s)
     for i in range(52):
         x = 70 + i * 84; y = [905, 560, 945, 985][i % 4] + (i * 37) % 28
-        if y < 650 and (x < 620 or 2280 < x < 3180) or any(abs(sx - x) < 175 and sy - 300 < y < sy + 70 for sx, sy in STOPS): continue
+        if x > 4300 or y < 650 and (x < 620 or 2280 < x < 3180) or any(abs(sx - x) < 175 and sy - 300 < y < sy + 70 for sx, sy in STOPS): continue
         flower(x, y, ['#ff8cc0', '#fff6e6', '#ff7a2f', '#b79af5'][i % 4])
 # drawn in eight slices, so slices outside the screen can be skipped
 def _isl(i): RENDER[f'island{i}'] = lambda: (island(), shoot(f'island{i}', (i * 550, 400, 550, 600), 1.4, ground=False, samples=32))
-for _i in range(8): _isl(_i)
+for _i in range(14): _isl(_i)
 
 # ---------- things for the trails and games ----------
 def _stone(k, rim, top):
@@ -396,3 +427,162 @@ def title():
                 group((x, 0, z), (0, rnd.uniform(-7, 7), 0), s, m); i += 1
             x += w
     shoot('title', (-370, -160, 740, 320), 1.6, 8, ground=False)
+
+# ---------- the second island ----------
+def penguin(hat='#e2533f', wing=(24, -24), spin=0, scale=1, beak=True):
+    """A turned peg penguin that looks to -y, with a bobble hat."""
+    navy, white, org = paint('#33415f', .35), paint('#ffffff', .2, grain=.03), paint('#ff9d2e'); m = mark()
+    for s in (-1, 1): ball(.17, (s * .17, -.1, .05), org, (1, 1.35, .4))
+    turned([(0, 0), (.24, 0), (.4, .1), (.45, .32), (.42, .6), (.36, .82), (.36, 1.0), (.33, 1.18), (.2, 1.31), (0, 1.35)], (0, 0, .06), navy); ball(.35, (0, -.17, .46), white, (.95, .86, 1.16)); 
+    for s in (-1, 1): ball(.17, (s * .13, -.25, 1.06), white, (1, .72, 1.05)); ball(.055, (s * .13, -.375, 1.1), INK()); ball(.02, (s * .13 - .02, -.42, 1.13), white)
+    m2 = mark(); cyl(.1, .24, (0, 0, .12), org, .015, .01, n=24); group((0, -.34, .98), (96, 0, 0), (1.25, .75, 1), m2)
+    for s, a in ((-1, wing[0]), (1, wing[1])): m2 = mark(); ball(.3, (0, 0, -.28), navy, (.28, .62, 1.05)); group((s * .39, 0, .86), (0, a, 0), since=m2)
+    ring(.35, .075, (0, 0, 1.27), white, (-6, 0, 0)); turned([(.36, 0), (.35, .1), (.27, .25), (.12, .35), (0, .37)], (0, 0, 1.28), paint(hat), (-6, 0, 0)); ball(.1, (0, .04, 1.7), white)
+    group((0, 0, 0), (0, 0, spin), scale, m)
+def igloo(s=1, loc=(0, 0, 0), door='#2b4c6b', rot=0):
+    m = mark(); turned([(.8, 0), (.8, .12), (.72, .42), (.5, .68), (.24, .8), (0, .83)], (0, 0, 0), paint('#f7fcff', .3, axis='x', grain=.04))
+    for z, r in ((.2, .795), (.43, .715), (.63, .55)): ring(r, .018, (0, 0, z), paint('#a9d9ec', 0))
+    for i in range(9): a = i * 40; [rod((r1 * math.cos(rad(a + o)), r1 * math.sin(rad(a + o)), z1), (r2 * math.cos(rad(a + o)), r2 * math.sin(rad(a + o)), z2), .014, paint('#a9d9ec', 0)) for r1, z1, r2, z2, o in ((.81, .0, .8, .2, 0), (.795, .2, .72, .43, 20), (.71, .43, .56, .63, 0))]
+    arch = lambda w: [(-w, 0), (w, 0)] + [(w * math.cos(i * math.pi / 10), .22 + w * math.sin(i * math.pi / 10)) for i in range(11)]
+    cut(arch(.36), .5, (0, -.75, 0), paint('#dff2fa', .3, grain=.04), .04); cut(arch(.25), .06, (0, -1.0, 0), paint(door, 0), .01); group(loc, (0, 0, rot), s, m)
+def crate(w=.6, loc=(0, 0, 0), rot=(0, 0, 0), col='#d9a566', rim='#a8683c'):
+    m = mark(); box(w * .94, w * .94, w * .94, (0, 0, w / 2), paint(col, .3, axis='x', grain=.18), .02)
+    for x in (-1, 1):
+        for z in (.09, .91): box(w, w * .13, w * .16, (0, x * w * .45, w * z), paint(rim, axis='x'), .015); box(w * .13, w, w * .16, (x * w * .45, 0, w * z), paint(rim, axis='y'), .015)
+        for y in (-1, 1): box(w * .16, w * .16, w, (x * w * .45, y * w * .45, w / 2), paint(rim, axis='z'), .015)
+    group(loc, rot, since=m)
+def fish(loc, rot=(0, 0, 0), s=1, col='#ff7a5c'):
+    m = mark(); cut(smooth([(-.42, 0), (-.2, .19), (.12, .2), (.42, 0), (.12, -.2), (-.2, -.19)], 6, True), .12, (0, 0, 0), paint(col), .04); cut([(-.3, 0), (-.62, .24), (-.55, 0), (-.62, -.24)], .09, (0, 0, 0), paint('#ffc52e'), .03); ball(.045, (.2, -.07, .05), INK()); group(loc, rot, s, m)
+@pic
+def penguinbay():
+    cyl(1.38, .16, (0, .1, .02), paint('#8fd3ea')); cyl(1.28, .16, (0, .1, .1), paint('#f7fcff', .3, grain=.03)); igloo(1.02, (-.42, .45, .17), rot=-14)
+    m = mark(); penguin(spin=16); group((.62, -.35, .17), s=.92, since=m); rod((1.05, .25, .15), (1.05, .25, 1.5), .045, wood('#b57a45', 'z')); box(.85, .07, .46, (1.02, .19, 1.45), wood('#dda866'), .03, (0, 4, 0)); fish((1.04, .13, 1.45), s=.62)
+    shoot('penguinbay', (-150, -250, 300, 300))
+@pic
+def crane():
+    for i in range(6): box(.42, 1.3, .12, (-1.08 + i * .43, 0, .3), wood('#c98f55' if i % 2 else '#dda866', 'y'), .02)
+    for x in (-1.15, 0, 1.15): [cyl(.08, .4, (x, y, .14), wood('#8f5c34', 'z')) for y in (-.5, .5)]
+    y1 = paint('#ffc52e'); box(.62, .62, .2, (-.55, .15, .46), paint('#3f86b8'), .04)
+    for x in (-.77, -.33): [rod((x, y, .5), (x, y, 2.05), .05, y1) for y in (-.07, .37)]
+    for i in range(4): z = .62 + i * .36; [rod((-.77 if i % 2 else -.33, y, z), (-.33 if i % 2 else -.77, y, z + .36), .032, y1) for y in (-.07, .37)]
+    box(.62, .6, .5, (-.55, .15, 2.2), paint('#e2533f'), .05); box(.3, .04, .24, (-.5, -.16, 2.25), paint('#a8e4f4', 0, .15), .02); cut([(-1.15, 0), (1.55, 0), (1.5, .12), (-.4, .36), (-1.15, .2)], .16, (-.4, .15, 2.45), y1, .03); box(.36, .3, .4, (-1.35, .15, 2.4), paint('#5b6b7c'), .04)
+    rod((.92, .15, 2.5), (.92, .15, 1.62), .018, INK()); ring(.07, .025, (.92, .15, 1.58), paint('#5b6b7c'), (90, 0, 0)); [rod((.92, .15, 1.55), (.92 + s * .24, .15, 1.36), .014, INK()) for s in (-1, 1)]; crate(.56, (.92, .15, .82))
+    crate(.5, (.2, -.35, .36), (0, 0, 8)); crate(.5, (.78, -.42, .36), (0, 0, -6), '#8fc7e0', '#3f86b8'); shoot('crane', (-175, -270, 330, 325))
+def robot(s=1, loc=(0, 0, 0), rot=(0, 0, 0), wave=True):
+    m = mark(); b, d, y = paint('#58b6d6'), paint('#2f6d8c'), paint('#ffc52e')
+    for x in (-.2, .2): cyl(.09, .34, (x, 0, .22), d); box(.26, .38, .14, (x, -.05, .07), paint('#e2533f'), .04)
+    box(.82, .56, .74, (0, 0, .74), b, .07); box(.5, .05, .36, (0, -.29, .76), paint('#fff6e6'), .03); [ball(.055, (-.14 + i * .14, -.33, .84), paint(c, 0, glow=.3)) for i, c in enumerate(('#e2533f', '#ffc52e', '#4bbd5c'))]; box(.34, .03, .06, (0, -.325, .67), d, .01)
+    cyl(.12, .12, (0, 0, 1.16), d); box(.7, .5, .5, (0, 0, 1.44), b, .08); [(cyl(.12, .05, (x, -.26, 1.48), paint('#fff6e6'), rot=(90, 0, 0), bevel=.015), ball(.065, (x, -.29, 1.48), INK())) for x in (-.16, .16)]; box(.3, .04, .05, (0, -.26, 1.28), d, .01)
+    rod((0, 0, 1.68), (0, 0, 1.9), .025, d); ball(.075, (0, 0, 1.93), paint('#e2533f', 0, glow=.4)); [cyl(.09, .1, (x * .4, 0, 1.46), y, rot=(0, 90, 0)) for x in (-1, 1)]
+    for x, a in ((-1, 14), (1, -140 if wave else -14)): k = mark(); ball(.11, (0, 0, 0), y); rod((0, 0, 0), (0, 0, -.42), .065, d); ring(.11, .045, (0, 0, -.52), y, (90, 0, 0)); group((x * .5, 0, 1.0), (0, a, 0), since=k)
+    group(loc, rot, s, m)
+@pic
+def workshop():
+    box(1.7, 1.1, 1.05, (-.4, .3, .52), paint('#b4553f', axis='x'), .035); [box(1.72, 1.12, .03, (-.4, .3, z), paint('#8f3f2e', 0), .01) for z in (.35, .7)]
+    for i in range(3): cut([(-.3, 0), (.3, 0), (.3, .42), (-.3, .14)], 1.16, (-.97 + i * .57, .3, 1.04), paint('#ffffff' if i % 2 else '#eef7fc', .2, axis='y', grain=.03), .03)
+    cut([(-.34, 0), (.34, 0), (.34, .74), (-.34, .74)], .06, (-.72, -.28, 0), paint('#3a2a4d', 0), .015); box(.4, .05, .34, (.08, -.28, .66), paint('#ffe27a', 0, .3, glow=.8), .02); cyl(.13, .7, (-1.0, .5, 1.6), paint('#8f9ea5')); cyl(.17, .1, (-1.0, .5, 1.97), paint('#5b6b7c'))
+    teeth = [(math.cos(i * math.pi / 24) * (.34 if i % 6 < 3 else .26), math.sin(i * math.pi / 24) * (.34 if i % 6 < 3 else .26)) for i in range(48)]; cut(teeth, .08, (-.72, -.32, 1.04), paint('#ffc52e'), .015); cyl(.09, .1, (-.72, -.35, 1.04), paint('#a8683c'), rot=(90, 0, 0))
+    robot(1.08, (.82, -.38, 0), (0, 0, -12)); shoot('workshop', (-150, -245, 300, 300))
+@pic
+def icevillage():
+    igloo(.72, (-.85, .5, 0), rot=-10); igloo(.62, (.8, .85, 0), '#7d3f5b', 8); igloo(.78, (.55, -.42, 0), '#2f6d5c', 10)
+    for a, b in (((-.45, -.2), (.0, -.45)), ((-.2, .75), (.3, .95)), ((.95, .2), (.9, .0))):
+        n = 5; [box(.14, .3, .05, (a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n, .08), wood('#c98f55' if i % 2 else '#dda866', 'y'), .012, (0, 0, math.degrees(math.atan2(b[1] - a[1], b[0] - a[0])))) for i in range(n + 1)]
+    rod((-.95, -.65, 0), (-.95, -.65, 1.25), .05, wood('#b57a45', 'z')); [cut([(-.3 * s, -.1), (.22 * s, -.1), (.36 * s, 0), (.22 * s, .1), (-.3 * s, .1)][::s], .06, (-.95 + .1 * s, -.7, z), paint(c), .015) for s, z, c in ((1, 1.1, '#ffc52e'), (-1, .84, '#ff8a3c'))]
+    for i, c in enumerate(('#e2533f', '#ffc52e', '#4bbd5c', '#3f97e8', '#ff8cc0')): x = -.6 + i * .3; cut([(-.1, 0), (.1, 0), (0, -.2)], .025, (x, .55, 1.42 - .12 * math.sin((i + .5) / 5 * math.pi)), paint(c), .006)
+    tube([(-.8, .55, 1.42), (0, .55, 1.26), (.75, .55, 1.42)], .012, INK()); [rod((x, .6, 0), (x, .6, 1.45), .03, wood('#b57a45', 'z')) for x in (-.8, .75)]; shoot('icevillage', (-150, -230, 300, 300))
+@pic
+def garage():
+    box(1.6, 1.0, 1.0, (-.35, .35, .5), paint('#4f8fb5', axis='x'), .035); cut([(-1.0, 0), (1.0, 0), (0, .66)], 1.2, (-.35, .35, 1.0), paint('#f7fcff', .3, axis='y', grain=.03), .05); cut([(-.72, .04), (.72, .04), (0, .5)], .05, (-.35, -.27, 1.0), paint('#ffc52e'), .015)
+    cut([(-.55, 0), (.55, 0), (.55, .82), (-.55, .82)], .06, (-.35, -.18, 0), paint('#26384f', 0), .015); m = mark(); w = paint('#c4d0d6'); cut([(-.045, -.3), (.045, -.3), (.045, .16), (-.045, .16)], .05, (0, 0, 0), w, .012); cut([(-.14, .34), (-.14, .18), (-.07, .11), (.07, .11), (.14, .18), (.14, .34), (.06, .3), (.06, .22), (-.06, .22), (-.06, .3)], .05, (0, 0, 0), w, .012); group((-.35, -.32, 1.22), (0, 38, 0), .72, m)
+    [box(.09, .7, .3, (x, -.62, .15), wood('#a8683c', 'z'), .02) for x in (.05, .75)]; sailboat(1.12, (.42, -.62, .28), (0, 0, -5), '#e2533f'); box(.24, .03, .1, (.12, -.86, .46), paint('#f0cf9a', 0), .01, (0, 12, 0)); [cyl(.13, .24, (x, -.75, .12), paint('#eef3f5')) for x in (-1.0,)]; cyl(.11, .03, (-1.0, -.75, .245), paint('#4bbd5c', 0)); shoot('garage', (-150, -245, 300, 300))
+@pic
+def observatory():
+    cyl(.95, .16, (0, 0, .08), paint('#a9c7da')); cyl(.8, .95, (0, 0, .6), paint('#f3ead8'), .76, .04); ring(.79, .05, (0, 0, 1.08), paint('#7d55c7'))
+    ball(.78, (0, 0, 1.08), paint('#5b62c4', .4), (1, 1, .92)); m = mark(); box(.34, .1, .85, (0, -.7, .45), paint('#231f45', 0), .03, (-28, 0, 0)); group((0, 0, 1.08), (0, 0, 16), since=m)
+    m = mark(); cyl(.15, .7, (0, 0, .1), paint('#fff6e6'), .15); cyl(.19, .5, (0, 0, .6), paint('#ffc52e'), .21); cyl(.23, .1, (0, 0, .88), paint('#e2533f')); cyl(.17, .03, (0, 0, .945), paint('#8fdcf0', 0, .1), bevel=.01); group((.1, -.45, 1.5), (42, 0, 16), since=m)
+    cut([(-.2, 0), (.2, 0), (.2, .42), (0, .58), (-.2, .42)], .08, (0, -.8, .16), paint('#7d55c7'), .02); [cut(star5(s, s * .45), .05, (x, y, z), paint('#ffc52e'), .014) for x, y, z, s in ((-.5, -.66, .82, .13), (.5, -.66, .78, .13))]; [box(.5, .22, .1, (0, -1.0 + i * .12, .05 + i * .08), paint('#d5e6f0'), .02) for i in range(2)]
+    [ball(.3, (x, y, .02), paint('#ffffff', .1, grain=.03), (1.4, 1, .6)) for x, y in ((-1.0, -.4), (1.0, -.3))]; shoot('observatory', (-150, -270, 300, 325))
+@pic
+def icepalace():
+    a, b, p = paint('#9adcf2', .5), paint('#c4ecf8', .5), paint('#5b8fe0'); box(1.5, .8, 1.0, (0, .15, .5), b, .04); [box(.2, .84, .18, (-.6 + i * .3, .15, 1.06), a, .03) for i in range(5)]
+    for x, y, h, r, c in ((-.95, 0, 1.35, .33, a), (.95, 0, 1.35, .33, a), (-.42, .5, 1.85, .28, b), (.42, .5, 1.85, .28, b), (0, .6, 2.15, .32, a)):
+        cyl(r, h, (x, y, h / 2), c, r * .9, .03); cyl(r * 1.15, .1, (x, y, h), paint('#ffffff', .2, grain=.03)); cyl(r * 1.1, .72, (x, y, h + .38), p, .015, .02, n=8); ball(.055, (x, y, h + .77), paint('#ffffff', .1, .2)); cut([(-.07, 0), (.07, 0), (.07, .16), (0, .26), (-.07, .16)], .04, (x, y - r * .97, h * .62), paint('#2b4c6b', 0), .01)
+    arch = lambda w, h: [(-w, 0), (w, 0), (w, h), (0, h + w * 1.3), (-w, h)]; cut(arch(.34, .42), .1, (0, -.28, 0), paint('#ffffff', .2, grain=.03), .025); cut(arch(.23, .36), .06, (0, -.36, 0), paint('#2b4c6b', 0), .012)
+    for i in range(3): m = mark(); [box(.36, .05, .045, (0, 0, 0), paint('#ffffff', 0), .012, (0, t, 0)) for t in (0, 60, 120)]; group(((-.5, .5, 0)[i], -.3, (.6, .6, 1.02)[i]), s=(.75, .75, .8)[i], since=m)
+    m = mark(); penguin('#7d55c7', (150, -20), 20); group((.92, -.72, 0), s=.48, since=m); [ball(.28, (x, -.55, 0), paint('#ffffff', .1, grain=.03), (1.4, 1, .6)) for x in (-1.0,)]; shoot('icepalace', (-150, -290, 300, 345))
+@pic
+def pine():
+    cyl(.12, .4, (0, 0, .2), wood('#8f5c34', 'z'))
+    for i in range(4):
+        r = .8 - i * .16; z = .45 + i * .36; cyl(r, .55, (0, 0, z + .05), paint('#2f8f74' if i % 2 else '#3da586'), r * .28, .03, n=10); cyl(r * .62, .16, (0, 0, z + .24), paint('#ffffff', .1, grain=.03), r * .34, .02, n=10)
+        for k in range(5): a = k * 1.257 + i * .6; ball(.05, (math.cos(a) * r * .78, math.sin(a) * r * .78, z - .06), paint(['#e2533f', '#ffc52e', '#ff8cc0'][(k + i) % 3], 0))
+    cut(star5(.2, .09), .06, (0, 0, 2.02), paint('#ffc52e', glow=.2), .015); shoot('pine', (-110, -205, 220, 230))
+@pic
+def drift():
+    pts = smooth([(-1.6, 0), (-1.3, .5), (-.8, .75), (-.3, .6), (.2, .95), (.8, .8), (1.3, .4), (1.6, 0)], 8); cut(pts, .12, (0, 0, 0), paint('#ffffff', .2, axis='x', grain=.03), .04); cut([(x * .8 + .1, z * .62) for x, z in pts], .1, (0, -.14, 0), paint('#dff0f8', .2, axis='x', grain=.03), .03)
+    for x, a, h in ((-.75, -20, 1.2), (-.5, 5, 1.35), (.65, -8, 1.3), (.9, 16, 1.15)): m = mark(); rod((0, 0, 0), (0, 0, h), .025, wood('#8f5c34')); [cut([(0, 0), (s * .22, .16), (s * .05, .1)][::s], .03, (0, 0, z), paint('#3da586'), .008) for z in [.45 + k * .13 for k in range(int((h - .45) / .13))] for s in (-1, 1)]; group((x, .15, 0), (0, a, 0), since=m)
+    shoot('drift', (-170, -150, 340, 157), 1.3, 6, ground=False)
+@pic
+def hill3():
+    H = [(-2.6, 0), (-1.7, .9), (-1.2, 1.35), (-.6, 2.0), (-.1, 1.5), (.5, 1.85), (1.3, 1.0), (2.6, 0)]; cut(H, .2, (0, 0, 0), paint('#7fb4d6', axis='x', grain=.06), .04); cut([(-1.2, 1.35), (-.6, 2.0), (-.1, 1.5), (-.28, 1.38), (-.5, 1.55), (-.72, 1.32), (-.95, 1.5)], .1, (0, -.13, 0), paint('#ffffff', .2, axis='x', grain=.03), .03); cut([(.1, 1.63), (.5, 1.85), (.95, 1.4), (.72, 1.45), (.5, 1.3), (.3, 1.5)], .1, (0, -.13, 0), paint('#ffffff', .2, axis='x', grain=.03), .03)
+    cut(smooth([(-2.3, 0), (-1.4, .5), (-.6, .85), (.3, .45), (1.2, .7), (2.3, 0)]), .14, (0, -.24, 0), paint('#a9d3e8', axis='x', grain=.05), .04); shoot('hill3', (-265, -215, 530, 222), 1.2, 6, ground=False)
+@prize
+def p_penguinbay():
+    r = paint('#e2533f')
+    for s in (-1, 1): tube([(-.6, s * .26, .06), (0, s * .26, .06), (.5, s * .26, .06), (.78, s * .26, .2), (.72, s * .26, .46), (.52, s * .26, .4)], .04, r); [rod((x, s * .26, .06), (x, s * .26, .34), .03, r) for x in (-.4, .25)]
+    [box(1.05, .16, .06, (-.08, -.22 + i * .22, .37), wood('#dda866'), .02) for i in range(3)]; crate(.36, (-.25, 0, .4), (0, 0, 10), '#8fc7e0', '#3f86b8'); fish((.2, -.05, .52), (-60, 0, 20), .6)
+@prize
+def p_crane():
+    b, y = paint('#a8623a', axis='x'), paint('#ffc52e'); box(1.1, .7, .5, (0, 0, .28), b, .04); m = mark(); cut([(-.35, 0), (.35, 0), (.3, .2), (.16, .32), (-.16, .32), (-.3, .2)], 1.1, (0, 0, 0), b, .03); group((0, .28, .56), (-58, 0, 90), since=m)
+    box(1.0, .6, .06, (0, 0, .53), y, .02); r = random.Random(2); [cyl(.1, .035, (r.uniform(-.42, .42), r.uniform(-.24, .2), .58 + r.uniform(0, .12)), paint('#ffd84a'), rot=(r.uniform(-30, 30), r.uniform(-30, 30), 0), bevel=.01) for _ in range(22)]; [box(.1, .74, .54, (x, 0, .28), y, .02) for x in (-.36, .36)]; box(.2, .08, .24, (0, -.36, .42), y, .02); ball(.035, (0, -.41, .42), INK())
+@prize
+def p_workshop(): robot(.78, (0, 0, 0), (0, 0, -10))
+@prize
+def p_icevillage():
+    m = mark(); cyl(.6, .16, (0, 0, 0), paint('#ffc52e'), bevel=.04); cyl(.5, .05, (0, 0, .09), paint('#fff6e6'), bevel=.015); [box(.05, .13, .03, (math.sin(rad(a)) * .4, math.cos(rad(a)) * .4, .12), INK(), .008, (0, 0, -a)) for a in (0, 90, 180, 270)]
+    k = mark(); cut([(-.09, 0), (.09, 0), (0, .38)], .05, (0, 0, .15), paint('#e2533f'), .012, up=False); cut([(.09, 0), (-.09, 0), (0, -.38)], .05, (0, 0, .15), paint('#3f86b8'), .012, up=False); cyl(.06, .06, (0, 0, .17), paint('#ffc52e'), bevel=.01); group((0, 0, 0), (0, 0, -32), since=k); ring(.12, .035, (0, .7, 0), paint('#ffc52e')); group((0, 0, .68), (62, 0, 0), since=m); box(.7, .3, .1, (0, .1, .05), wood('#c98f55'), .03); box(.12, .1, .6, (0, .22, .35), wood('#b57a45', 'z'))
+@prize
+def p_garage():
+    r = paint('#e2533f', axis='x'); box(1.1, .5, .42, (0, 0, .24), r, .04); box(1.14, .54, .07, (0, 0, .47), paint('#b63a2a'), .02); [rod((s * .3, 0, .45), (s * .3, 0, .82), .035, paint('#5b6b7c')) for s in (-1, 1)]; rod((-.34, 0, .84), (.34, 0, .84), .055, wood('#c98f55')); box(.18, .05, .16, (0, -.27, .42), paint('#ffc52e'), .015)
+    m = mark(); rod((0, 0, 0), (0, 0, .7), .045, wood('#dda866', 'z')); box(.42, .15, .16, (0, 0, .74), paint('#8f9ea5'), .03); group((.42, .16, .45), (0, 16, 0), since=m); m = mark(); rod((0, 0, 0), (0, 0, .4), .025, paint('#c4d0d6')); cyl(.07, .3, (0, 0, .52), paint('#ffc52e')); group((-.42, .16, .4), (0, -14, 0), since=m)
+@prize
+def p_observatory():
+    cyl(.4, .1, (0, 0, .05), wood('#a8683c')); cyl(.05, .25, (0, 0, .2), paint('#ffc52e')); m = mark(); ball(.42, (0, 0, 0), paint('#ff9d5c', .3)); ring(.424, .035, (0, 0, .12), paint('#ffc98f', 0), s=(.97, .97, 1)); ring(.41, .035, (0, 0, -.14), paint('#e8743c', 0), s=(.97, .97, 1)); ring(.68, .07, (0, 0, 0), paint('#7d55c7'), s=(1, 1, .25)); group((0, 0, .84), (24, 18, 0), since=m); ball(.09, (.62, -.2, 1.25), paint('#c4d0d6')); rod((.4, -.05, .3), (.62, -.2, 1.2), .012, INK())
+@prize
+def p_icepalace():
+    y = paint('#ffc52e'); cyl(.52, .18, (0, 0, .5), y, .54, .03); ring(.53, .045, (0, 0, .42), paint('#fff6e6')); ring(.55, .035, (0, 0, .6), paint('#ffde7a'))
+    for i in range(8): a = i * math.pi / 4 + .39; m = mark(); cut([(-.2, 0), (.2, 0), (0, .5)], .07, (0, 0, 0), y, .02); ball(.07, (0, 0, .52), paint(['#e2533f', '#7fcdea'][i % 2], 0, .15)); ball(.06, (0, -.05, .1), paint(['#7d55c7', '#4bbd5c'][i % 2], 0, .15)); group((math.sin(a) * .5, -math.cos(a) * .5, .58), (12 * math.cos(a), 0, math.degrees(a)), since=m)
+    ball(.5, (0, 0, .22), paint('#7d55c7', .1), (1.25, 1.1, .5)); [ball(.06, (x, y1, .16), y) for x, y1 in ((-.55, -.28), (.55, -.28))]
+
+# ---------- pieces of the new games ----------
+for _d, _a in (('s', 0), ('e', 90), ('n', 180), ('w', -90)):
+    for _h, _c in (('a', '#e2533f'), ('b', '#3f97e8')): RENDER[f'penguin_{_h}{_d}'] = (lambda d, a, h, c: lambda: (penguin(c, spin=a), shoot(f'penguin_{h}{d}', (-66, -165, 132, 190), 1.7, 32)))(_d, _a, _h, _c)
+def _tile(k, rim, top, extra=None):
+    def f():
+        box(.98, .98, .16, (0, 0, .08), paint(rim, .4), .05); box(.8, .8, .05, (0, 0, .17), paint(top, .4, axis='x', grain=.05), .025); extra and extra(); shoot('tile_' + k, (-50, -50, 100, 100), 1.8, 90, ground=False)
+    RENDER['tile_' + k] = f
+def _cr(): cut([(-.3, -.05), (-.05, .06), (.0, -.02), (.22, .1), (.24, .07), (.0, -.06), (-.05, .01), (-.3, -.08)], .02, (0, 0, .195), paint('#bfe3f1', 0), .004, up=False)
+_tile('ice', '#a9d9ec', '#eaf7fd', _cr); _tile('red', '#a83426', '#f0705c'); _tile('yellow', '#c48500', '#ffd23c'); _tile('blue', '#2a5fa8', '#5aa2f0'); _tile('green', '#2c7a3c', '#6fcf6a')
+@pic
+def tile_block():
+    box(.98, .98, .5, (0, 0, .25), paint('#2f5f8c', .5), .1); [box(.42, .42, .12, (x, y, .5), paint('#5d95bd', .5, grain=.08), .06) for x in (-.23, .23) for y in (-.23, .23)]; shoot('tile_block', (-50, -50, 100, 100), 1.8, 90, ground=False)
+@pic
+def fishy(): fish((0, 0, .4), s=1.1); shoot('fishy', (-75, -70, 140, 80), 1.6, 10)
+@pic
+def goal(): cyl(.3, .1, (0, 0, .05), paint('#8f9ea5')); rod((0, 0, 0), (0, 0, 1.4), .045, wood('#c98f55', 'z')); ball(.07, (0, 0, 1.42), paint('#ffc52e')); cut([(0, 0), (.72, -.24), (0, -.48)], .05, (.03, 0, 1.36), paint('#e2533f'), .015); shoot('goal', (-45, -145, 130, 165), 1.6, 24)
+def _crate(k, c, r): RENDER['crate_' + k] = lambda: (crate(1, (0, 0, 0), (0, 0, 0), c, r), shoot('crate_' + k, (-56, -128, 112, 134), 1.8, 24, ground=False))
+_crate('wood', '#dda866', '#a8683c'); _crate('blue', '#8fc7e0', '#3f86b8'); _crate('red', '#f0a08c', '#b6483a')
+@pic
+def hut(): igloo(1, (0, .1, 0)); shoot('hut', (-95, -100, 190, 175), 1.5, 34)
+@pic
+def gate_nand():
+    cut(GP['and'], .2, (0, 0, .1), paint('#b7a2f2', .6, axis='x', grain=.07), .045, up=False); cyl(.075, .2, (.37, 0, .1), paint('#b7a2f2'), bevel=.03); shoot('gate_nand', (-56, -40, 116, 84), 2.4, 90)
+def _flakes():
+    r = random.Random(5)
+    for _ in range(24):
+        x, y, s = r.uniform(-6.6, 6.6), r.uniform(-4.9, 4.9), r.uniform(.5, 1); m = mark(); [box(.4, .05, .04, (0, 0, 0), paint('#ffffff', 0), .012, (0, 0, a)) for a in (0, 60, 120)]; group((x, y, .01), (0, 0, r.uniform(0, 60)), s, m)
+def _nails():
+    for i in range(-7, 8):
+        for j in range(-4, 5): cyl(.05, .04, (i * 1.0 + .3, j * 1.3 - .1, 0), paint('#c48a55', 0), bevel=.012, n=18)
+_board('ice', ['#6fb9da', '#69b3d5', '#76bfdf'], _flakes); _board('dock', ['#9a6a42', '#93643d', '#a27148'], _nails); _board('village', ['#4f9fb0', '#4a99aa', '#55a5b6'], _flakes)
