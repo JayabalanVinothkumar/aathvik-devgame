@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Beat the Fox</title>
+<meta name="theme-color" content="#8a4a1c">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Code Corner">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="toy.css">
+<style>
+:root{--bar:#8a4a1c;--stage:#8a4a1c;--board:url(art/board_sand.webp)}
+#stage{position:relative}
+.duel{display:flex;align-items:center;justify-content:center;gap:clamp(8px,3vw,40px);width:100%;height:100%}
+.duel>img{width:clamp(90px,19vw,250px);height:auto;flex:none;filter:drop-shadow(0 10px 12px #0006)}.duel.think>img{animation:nod 1s ease-in-out infinite}@keyframes nod{50%{transform:rotate(-3deg) translateY(-3px)}}
+.duel .scene{flex:1;min-width:0;height:100%;max-height:560px}
+@media(orientation:portrait){.duel{flex-direction:column}.duel>img{width:clamp(80px,22vh,230px)}.duel .scene{width:100%;height:auto;min-height:0}}
+@media(max-height:520px) and (orientation:landscape){.duel>img{width:110px}.duel .scene{height:calc(100dvh - 168px);min-height:180px}}
+@media(prefers-reduced-motion:reduce){.duel.think>img{animation:none}}
+@media(max-width:480px){#go,#go2{font-size:16px;min-width:0!important}.duel>img{width:13vh!important}.duel .scene{max-height:50dvh}}
+</style>
+</head>
+<body class="rnd">
+<div id="app">
+<header><a class="ic" id="home" href="./"></a><button class="ic" id="map"></button><h1 id="ttl"></h1><button class="ic" id="snd"></button><button class="ic" id="par"></button></header>
+<div id="say"><p id="msg" aria-live="polite"></p><button id="hint" hidden>Hint</button></div>
+<div id="stage"></div>
+<div id="bar"><div id="rounds"></div><button class="big" id="undo" aria-label="Undo"></button><button class="big" id="reset" aria-label="Start again"></button><button class="big pri" id="go2">Finn starts</button><button class="big" id="go">I start</button></div>
+</div>
+<div class="ov" id="ov" hidden><div class="card" id="card" role="dialog" aria-modal="true" tabindex="-1"></div></div>
+<script src="kit.js"></script>
+<script>
+{
+// Every game here is of the same kind: two players move in turn, and whoever cannot move has lost. So one short solver plays them all.
+const LEVELS=[
+ {t:'take',max:2,rounds:[7,9,11],name:'The last stone',goal:'Take one or two stones when it is your turn. Whoever takes the last stone wins. First decide who starts!',hint:'Leave Finn 3 stones, and he loses. Leave him 6, and he loses too. Which numbers are good to leave?',tip:'With the right plan you never lose a round.',fact:'You worked backwards from the end. Computers find winning moves in the same way.'},
+ {t:'take',max:3,cactus:1,rounds:[10,13,16],name:'Mind the cactus',goal:'Now you may take one, two or three stones. Whoever is left with the cactus loses.',hint:'Forget the cactus and count only the stones. If you leave 4, 8 or 12 of them, you can always answer: together you and Finn take 4.',tip:'With the right plan you never lose a round.',fact:'This game is hundreds of years old. An early computer could play it in 1951.'},
+ {t:'piles',rounds:[[3,5],[4,4],[5,8]],name:'Two piles',goal:'Take as many stones as you like, but only from one pile. Tap a stone: it goes, and all stones on top of it. The last stone wins.',hint:'Make both piles equal. Then copy everything that Finn does in the other pile.',tip:'Can you win every round without a loss?',fact:'Copying the other player is called a mirror strategy.'},
+ {t:'chomp',rounds:[[5,2],[4,4],[4,3]],name:'Prickly cake',goal:'Tap a piece of the cake. It is eaten, with everything above it and to the right of it. The piece with the cactus is bad: whoever has only that left loses.',hint:'Two rows: keep the top row exactly one piece shorter. A square cake: first eat all but the left column and the bottom row, then copy Finn.',tip:'Can you win every round without a loss?',fact:'It is proven that the first player can always win this game. But for big cakes nobody knows how!'},
+ {t:'race',rounds:[[6,3],[5,3],[7,5]],name:'Race to the well',goal:'Move the stone left, down or diagonally down to the left, as far as you like. Whoever reaches the well wins.',hint:'Look for the squares from which every move helps the other one. The first are 2 right and 1 up, or 1 right and 2 up. The next are 5 and 3.',tip:'Can you win every round without a loss?',fact:'The safe squares follow the golden ratio, a number that is also found in sunflowers.'},
+ {t:'piles',rounds:[[1,2,4],[1,4,5],[3,5,7]],name:'Three piles',goal:'The same rules with three piles: take as many as you like from one pile. The last stone wins.',hint:'Split each pile into 4, 2 and 1. If every size appears an even number of times, the player who has to move loses. So leave it like that.',tip:'Can you win every round without a loss?',fact:'That trick is the XOR of the pile sizes, the same XOR as in the logic gates.'},
+ {t:'ring',rounds:[6,8,9],name:'Ring of stones',goal:'Take one stone, or two that touch each other. Whoever takes the last stone wins. Tap the stones, then Take.',hint:'After the first move the ring has a gap. The second player can then cut the rest into two equal halves and copy.',tip:'Can you win every round without a loss?',fact:'The first player always loses here. Sometimes the best move is to let the other one begin.'}];
+for(const l of LEVELS)l.noundo=true,l.free=1;
+const R=Rounds({key:'fox-1',levels:LEVELS,draw,fresh:(q,l)=>({s:{take:()=>q-(l.cactus?1:0),piles:()=>[...q],chomp:()=>Array(q[0]).fill(q[1]),race:()=>[...q],ring:()=>Array(q).fill(1)}[l.t](),turn:null,sel:[],last:''})}),K=R.K,{$}=K;
+$('reset').hidden=true;
+// all states that one move can reach
+const MOVES={
+ take:(s,l)=>[1,2,3].filter(k=>k<=l.max&&k<=s).map(k=>s-k),
+ piles:s=>s.flatMap((n,i)=>Array.from({length:n},(_,k)=>s.map((v,j)=>j==i?k:v))),
+ chomp:s=>s.flatMap((h,c)=>Array.from({length:h},(_,r)=>c||r?s.map((v,j)=>j<c?v:Math.min(v,r)):null)).filter(Boolean),
+ race:([x,y])=>[...Array.from({length:x},(_,i)=>[i,y]),...Array.from({length:y},(_,i)=>[x,i]),...Array.from({length:Math.min(x,y)},(_,i)=>[x-i-1,y-i-1])],
+ ring:s=>s.flatMap((v,i)=>{if(!v)return[];const n=s.length,j=(i+1)%n,a=s.map((w,q)=>q==i?0:w);return s[j]?[a,a.map((w,q)=>q==j?0:w)]:[a]})};
+const memo={},norm=(t,s)=>t+(t=='piles'?[...s].filter(Boolean).sort():s);
+// true when the player who has to move can win
+const wins=(s,l=R.l)=>{const k=norm(l.t+(l.max||''),s);return memo[k]??=MOVES[l.t](s,l).some(z=>!wins(z,l))};
+const size=s=>typeof s=='number'?s:s.reduce((a,b)=>a+b,0);
+window.__fox={MOVES,wins,R};
+const stone=(x,y,r,c,x2='')=>`<ellipse cx="${x+r*.16}" cy="${y+r*.72}" rx="${r*.95}" ry="${r*.5}" fill="#000" opacity=".3"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#${c})" ${x2}/><ellipse cx="${x-r*.3}" cy="${y-r*.42}" rx="${r*.3}" ry="${r*.16}" fill="#fff" opacity=".55" transform="rotate(-24 ${x-r*.3} ${y-r*.42})"/>`;
+const cactus=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})" fill="none" stroke-linecap="round"><ellipse cx="4" cy="27" rx="20" ry="6" fill="#000" opacity=".3"/><g stroke="#1d5a2a"><path d="M0 24V-22" stroke-width="17"/><path d="M0 8H-16V-6M0 2H16V-12" stroke-width="10"/></g><g stroke="#4d9a4a"><path d="M-2 22V-22" stroke-width="7"/><path d="M-17 4V-6M15-2V-12" stroke-width="4"/></g><circle cy="-31" r="6" fill="url(#kRed)"/></g>`;
+const btn=(d,a,h,off)=>off?`<g>${h}</g>`:`<g role="button" tabindex="0" ${d} aria-label="${a}">${h}</g>`;
+const COL=['kBlue','kRed','kGold','kGreen'];
+function draw(){
+ const{g,l,q}=R,s=g.s,t=l.t,me=g.turn=='me',st=$('stage'),tall=st.clientHeight>st.clientWidth;let vb='0 0 800 400',h='';
+ if(t=='take'){const all=q-(l.cactus?1:0),per=tall?6:Math.min(9,Math.ceil((all+!!l.cactus)/2)),n=all+!!l.cactus,rows=Math.ceil(n/per);vb=`0 0 ${per*88+20} ${rows*104+20}`;
+  h=Array.from({length:n},(_,i)=>{const x=54+i%per*88,y=58+Math.floor(i/per)*104;if(l.cactus&&!i)return cactus(x,y,1.05);const k=i+1-!!l.cactus;if(k>s)return`<ellipse cx="${x}" cy="${y+8}" rx="26" ry="14" fill="#000" opacity=".13"/>`;const take=s-k+1;return btn(`data-n="${take}"`,`Take ${take}`,(me&&take<=l.max?`<circle cx="${x}" cy="${y}" r="41" fill="#ffe28a" opacity=".55"/>`:'')+stone(x,y,33,take<=l.max?'kGold':'kBlue'),!me||take>l.max)}).join('')}
+ if(t=='piles'){const m=Math.max(...q),w=q.length*170;vb=`0 0 ${w} ${m*62+60}`;h=s.map((n,i)=>{const x=85+i*170,y0=m*62+10;return`<ellipse cx="${x}" cy="${y0+18}" rx="66" ry="19" fill="#000" opacity=".22"/>`+Array.from({length:n},(_,k)=>btn(`data-p="${i}" data-k="${k}"`,`Pile ${i+1}: take ${n-k}`,`<rect x="${x-80}" y="${y0-k*62-31}" width="160" height="62" fill="transparent"/>`+`<ellipse cx="${x+4}" cy="${y0-k*62+20}" rx="54" ry="16" fill="#000" opacity=".25"/><ellipse cx="${x}" cy="${y0-k*62}" rx="${54-k*1.5}" ry="28" fill="url(#${COL[i]})"/><ellipse cx="${x-17}" cy="${y0-k*62-13}" rx="17" ry="6" fill="#fff" opacity=".5"/>`,!me)).join('')}).join('')}
+ if(t=='chomp'){const[C,H]=q,z=96;vb=`0 0 ${C*z+20} ${H*z+30}`;h=s.map((n,c)=>Array.from({length:H},(_,r)=>{const x=10+c*z,y=10+(H-1-r)*z;if(r>=n)return`<rect x="${x+4}" y="${y+4}" width="${z-8}" height="${z-8}" rx="12" fill="#000" opacity=".1"/>`;const f=`<rect x="${x+5}" y="${y+9}" width="${z-7}" height="${z-7}" rx="13" fill="#000" opacity=".35"/><rect x="${x+2}" y="${y+2}" width="${z-5}" height="${z-5}" rx="12" fill="#8a4a22"/><rect x="${x+2}" y="${y+2}" width="${z-5}" height="${z-14}" rx="12" fill="url(#kIvory)"/>`;return c||r?btn(`data-c="${c}" data-r="${r}"`,`Column ${c+1}, row ${r+1}`,f+stone(x+z/2-1,y+z/2-6,15,(c+r)%2?'kRed':'kGold'),!me):f+cactus(x+z/2,y+z/2-4,.95)}).join('')).join('')}
+ if(t=='race'){const z=60;vb='0 0 500 500';const ok=me?MOVES.race(s).map(String):[];for(let y=0;y<8;y++)for(let x=0;x<8;x++){const X=10+x*z,Y=10+(7-y)*z,on=ok.includes(x+','+y);h+=btn(`data-x="${x}" data-y="${y}"`,`${x} right, ${y} up`,`<rect x="${X+1}" y="${Y+1}" width="${z-2}" height="${z-2}" rx="7" fill="${(x+y)%2?'#f3dfb6':'#c99658'}" stroke="#5a371a" stroke-opacity=".5"/>`+(on?`<circle cx="${X+z/2}" cy="${Y+z/2}" r="10" fill="#fff" opacity=".85" stroke="#8a4a1c" stroke-width="2"/>`:''),!on)}
+  h+=`<g pointer-events="none"><circle cx="40" cy="460" r="25" fill="#6b4a2a"/><circle cx="40" cy="458" r="24" fill="url(#kIvory)"/><circle cx="40" cy="458" r="16" fill="url(#kBlue)"/>${stone(40+s[0]*z,40+(7-s[1])*z-3,22,'kRed')}</g>`}
+ if(t=='ring'){vb='0 0 480 480';const n=s.length;h='<circle cx="240" cy="240" r="172" fill="none" stroke="#000" stroke-opacity=".12" stroke-width="60"/>'+s.map((v,i)=>{const a=i/n*6.2832-1.5708,x=240+172*Math.cos(a),y=240+172*Math.sin(a),on=g.sel.includes(i);return v?btn(`data-i="${i}"`,`Stone ${i+1}${on?', chosen':''}`,(on?`<circle cx="${x}" cy="${y}" r="52" fill="#ffe28a" opacity=".8"/>`:'')+stone(x,y,42,on?'kGold':'kBlue'),!me):''}).join('')}
+ st.innerHTML=`<div class="duel ${g.turn=='fox'?'think':''}"><img src="art/fox.webp" alt="Finn the fox"><svg class="scene" viewBox="${vb}" role="group" aria-label="${l.name}">${h}</svg></div>`;
+ $('go').hidden=!!g.turn&&t!='ring';$('go').disabled=!!g.turn&&(!me||!g.sel.length);$('go').textContent=g.turn?'Take':'I start';$('go2').hidden=!!g.turn;
+}
+async function foxMove(){
+ const g=R.g,l=R.l;g.turn='fox';R.busy=true;R.draw();if(!await R.pause(1100))return;
+ const M=MOVES[l.t](g.s,l),good=M.filter(z=>!wins(z)),pool=good.length?good:M,big=Math.max(...pool.map(size)),lazy=pool.filter(z=>size(z)>=big-(l.t=='race'?2:0)),z=lazy[Math.floor(Math.random()*lazy.length)];
+ const took=l.t=='take'||l.t=='piles'||l.t=='ring'?size(g.s)-size(z):0;g.s=z;K.beep('off');
+ if(!MOVES[l.t](z,l).length){R.draw();R.oops(l.t=='chomp'||l.cactus?'Only the cactus is left for you. Finn wins this time. Try again!':l.t=='race'?'Finn reached the well first. Try again!':'Finn took the last stone. Try again!');if(await R.pause(2600))R.again();return}
+ g.turn='me';R.busy=false;R.draw();K.say(took?`Finn takes ${took}. Your turn.`:l.t=='race'?`Finn moves to ${z[0]} right, ${z[1]} up. Your turn.`:'Finn has eaten. Your turn.');
+}
+function mine(z){const g=R.g,l=R.l;g.s=z;g.sel=[];K.beep('on');if(!MOVES[l.t](z,l).length){g.turn='end';R.draw();return R.won(['You win! Finn looks surprised.','You win again!','You beat the fox!'][R.rd])}K.say('Finn is thinking ...');foxMove()}
+$('stage').addEventListener('click',e=>{
+ const b=e.target.closest('[role=button]');if(R.busy||R.done)return;const{g,l}=R,d=b?.dataset;if(!b){if(!g.turn&&e.target.closest('svg'))K.say('First choose who starts.');return}
+ if(d.n)return mine(g.s-d.n);if(d.p)return mine(g.s.map((v,i)=>i==d.p?+d.k:v));if(d.c)return mine(g.s.map((v,i)=>i<d.c?v:Math.min(v,+d.r)));if(d.x)return mine([+d.x,+d.y]);
+ if(d.i){const i=+d.i,n=g.s.length;g.sel=g.sel.includes(i)?g.sel.filter(x=>x!=i):g.sel.length==1&&[1,n-1].includes(Math.abs(g.sel[0]-i))?[...g.sel,i]:[i];K.beep('tap');R.draw()}
+});
+$('go').onclick=()=>{const g=R.g;if(R.busy||R.done)return;if(!g.turn){g.turn='me';K.beep('tap');K.say('Your turn.');R.draw()}else if(g.sel.length)mine(g.s.map((v,i)=>g.sel.includes(i)?0:v))};
+$('go2').onclick=()=>{if(R.busy||R.done||R.g.turn)return;K.beep('tap');K.say('Finn is thinking ...');foxMove()};
+K.begin();
+}
+</script>
+</body>
+</html>

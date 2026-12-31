@@ -29,10 +29,11 @@ def run(jobs):
 TEX='''aerial_grass_rock aerial_rocks_02 blue_painted_planks brown_leather brown_mud_rocks_01 castle_brick_01 clay_roof_tiles_02 coast_sand_01
 concrete_wall_007 corrugated_iron cotton_jersey dark_rock dark_wooden_planks denim_fabric gravelly_sand green_metal_rust jersey_melange leafy_grass
 marble_cliff_01 medieval_blocks_02 metal_plate oak_wood_planks palm_tree_bark pine_bark raw_plank_wall red_brick_03 rock_face roof_slates_02
-rough_linen rusty_metal_02 sandstone_blocks_05 snow_02 thatch_roof_angled weathered_planks white_plaster_02 wood_table_001'''.split()
+rough_linen rusty_metal_02 sandstone_blocks_05 snow_02 thatch_roof_angled weathered_planks white_plaster_02 wood_table_001
+brown_planks_05 clay_plaster marble_mosaic_tiles quatrefoil_jacquard_fabric red_sand sandstone_blocks_08 sandstone_cracks terracotta_floor_tiles'''.split()
 MODEL='''Lantern_01 boulder_01 celandine_01 dutch_ship_medium fern_02 fir_sapling_medium flower_empodium flower_gazania grass_medium_01 grass_medium_02
 lambis_shell namaqualand_boulder_02 namaqualand_boulder_04 periwinkle_plant rock_07 shrub_02 treasure_chest wine_barrel_01 wooden_crate_01
-wooden_crate_02'''.split()
+wooden_crate_02 Ukulele_01 brass_pot_01 brass_vase_01 brass_vase_03 ceramic_vase_02 cheiridopsis_succulent namaqualand_boulder_05 namaqualand_boulder_06 planter_pot_clay potted_plant_04 quiver_tree_02 wild_rooibos_bush'''.split()
 HDRI='''kloofendal_43d_clear_puresky:4k kloofendal_48d_partly_cloudy_puresky:8k'''.split()
 if __name__=='__main__':
     J=[]

@@ -44,6 +44,7 @@ svg,img{display:block;width:100%;height:100%;pointer-events:none}svg{overflow:vi
 .sway{animation:sway 4.600s ease-in-out infinite;transform-origin:50% 88%}
 .hang{animation:hang 7s ease-in-out infinite;transform-origin:50% 0}
 .tide{animation:tide 6s ease-in-out infinite}.glint{animation:tide 6.5s ease-in-out infinite reverse,glint 5s ease-in-out infinite}
+/* on bright sand the edge of the shadow in the picture would show */.palm img{-webkit-mask:linear-gradient(90deg,#0000,#000 24%,#000 76%,#0000);mask:linear-gradient(90deg,#0000,#000 24%,#000 76%,#0000)}
 #snow{position:absolute;inset:0;pointer-events:none;z-index:9;overflow:hidden}#snow i{position:absolute;top:-20px;border-radius:50%;background:#fff;animation:snow 10s linear infinite}
 @keyframes snow{to{transform:translate(70px,105vh)}}
 .sq{position:absolute}.spin{animation:spin 14s linear infinite}.swirl{animation:spin 11s linear infinite reverse}.swirl{opacity:.6}.puff{animation:puff 6s ease-out infinite}
@@ -123,12 +124,21 @@ const STOPS=[
  {id:'icevillage',game:'routes',a:1,b:7,x:6170,y:620,box:[-150,-230,300,300]},
  {id:'garage',game:'boat',a:20,b:24,x:6580,y:790,box:[-150,-245,300,300]},
  {id:'observatory',game:'codes',a:15,b:19,x:6990,y:640,box:[-150,-270,300,325]},
- {id:'icepalace',game:'penguin',a:7,b:12,x:7390,y:770,box:[-150,-290,300,345]}];
+ {id:'icepalace',game:'penguin',a:7,b:12,x:7390,y:770,box:[-150,-290,300,345]},
+ // the desert island behind the second bridge
+ {id:'foxden',game:'fox',a:1,b:7,x:8200,y:800,box:[-160,-245,320,315]},
+ {id:'pyramid',game:'mirrors',a:1,b:8,x:8640,y:640,box:[-160,-270,320,325]},
+ {id:'bazaar',game:'carpets',a:1,b:7,x:9090,y:790,box:[-160,-215,320,285]},
+ {id:'drumtent',game:'drums',a:1,b:7,x:9540,y:620,box:[-168,-210,336,275]},
+ {id:'oasis',game:'oasis',a:1,b:6,x:9990,y:790,box:[-150,-215,300,270]},
+ {id:'wisdom',game:'wisdom',a:1,b:6,x:10440,y:650,box:[-155,-265,310,320]}];
+const SNOW=10,DESERT=17; // the first stops of the second and the third island
 // n: how many levels a theme had at first. A saved last level of n or more means that the parent never limited it.
-const GAMES={boat:{n:18,href:'boat.html',key:'paintboat-2',board:'board_bay',bar:'#146f88'},logic:{n:14,href:'logic.html',key:'logic-1',board:'board_cave',bar:'#432d62'},codes:{n:14,href:'codes.html',key:'codes-1',board:'board_vault',bar:'#6b1c3b'},penguin:{n:12,href:'penguin.html',key:'penguin-1',board:'board_ice',bar:'#23628a'},crates:{n:7,href:'crates.html',key:'crates-1',board:'board_dock',bar:'#5f3a1e'},routes:{n:7,href:'routes.html',key:'routes-1',board:'board_village',bar:'#1d5c69'}};
+const GAMES={boat:{n:18,href:'boat.html',key:'paintboat-2',board:'board_bay',bar:'#146f88'},logic:{n:14,href:'logic.html',key:'logic-1',board:'board_cave',bar:'#432d62'},codes:{n:14,href:'codes.html',key:'codes-1',board:'board_vault',bar:'#6b1c3b'},penguin:{n:12,href:'penguin.html',key:'penguin-1',board:'board_ice',bar:'#23628a'},crates:{n:7,href:'crates.html',key:'crates-1',board:'board_dock',bar:'#5f3a1e'},routes:{n:7,href:'routes.html',key:'routes-1',board:'board_village',bar:'#1d5c69'},
+ fox:{n:7,href:'fox.html',key:'fox-1',board:'board_sand',bar:'#8a4a1c'},mirrors:{n:8,href:'mirrors.html',key:'mirrors-1',board:'board_tomb',bar:'#5f3c1d'},carpets:{n:7,href:'carpets.html',key:'carpets-1',board:'board_mosaic',bar:'#7a2230'},drums:{n:7,href:'drums.html',key:'drums-1',board:'board_velvet',bar:'#5b1f52'},oasis:{n:6,href:'oasis.html',key:'oasis-1',board:'board_oasis',bar:'#1f5e4a'},wisdom:{n:6,href:'wisdom.html',key:'wisdom-1',board:'board_wisdom',bar:'#2b3a6b'}};
 const lastOf=(q,g)=>!q.to||q.to>=(q.n||GAMES[g].n)?99:q.to;
-const ROAD=[[110,870],[360,800],[590,760],[800,640],[1010,640],[1230,780],[1440,800],[1650,600],[1860,620],[2080,770],[2300,870],[2520,830],[2740,720],[2940,640],[3150,680],[3350,780],[3560,740],[3770,600],[3960,640],[4140,800],[4320,860],[4500,860],[4700,850],[4930,810],[5130,740],[5340,640],[5550,650],[5750,790],[5960,780],[6170,620],[6380,650],[6580,790],[6790,770],[6990,640],[7190,650],[7390,770],[7600,850]];
-const W=7700,H=1000,FOOT=95,GW=.95,$=i=>document.getElementById(i),RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const ROAD=[[110,870],[360,800],[590,760],[800,640],[1010,640],[1230,780],[1440,800],[1650,600],[1860,620],[2080,770],[2300,870],[2520,830],[2740,720],[2940,640],[3150,680],[3350,780],[3560,740],[3770,600],[3960,640],[4140,800],[4320,860],[4500,860],[4700,850],[4930,810],[5130,740],[5340,640],[5550,650],[5750,790],[5960,780],[6170,620],[6380,650],[6580,790],[6790,770],[6990,640],[7190,650],[7390,770],[7580,850],[7760,866],[7960,860],[8200,800],[8420,730],[8640,640],[8860,660],[9090,790],[9310,780],[9540,620],[9760,640],[9990,790],[10220,770],[10440,650],[10620,680],[10780,790]];
+const W=10950,H=1000,FOOT=95,GW=.95,$=i=>document.getElementById(i),RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const read=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}')}catch{return{}}};
 const S={voice:true,music:true,at:0,won:[],been:[],...read('map-1')},save=()=>{try{localStorage.setItem('map-1',JSON.stringify(S))}catch{}};
 if(RM)document.body.classList.add('rm');
@@ -148,11 +158,13 @@ const items=[],world=$('world'),layer=(n,f,ms)=>{const el=document.createElement
 const put=(L,x,y,w,h,n,cls='',late=0)=>{const el=document.createElement('div');el.className='item '+cls;el.innerHTML=img(n);if(late)el.style.animationDelay=-late+'s';L.box.append(el);const o={el,L,x,y,w,h};items.push(o);return o};
 const L0=layer('sky',.06),LH=layer('hills',.22),S1=layer('sea1',.45,9),S2=layer('sea2',.5,6.5),LM=layer('main',1),LG=layer('stops',1),LF=layer('front',1.3);S2.box.classList.add('glint');
 const HZ=372;[0,1].forEach(i=>put(L0,i*1670-20,HZ-376,1672,380,'sky'+i));
-[[40,1],[560,2],[960,1],[1420,2],[1760,3],[2150,3],[2560,3],[2980,3]].forEach(([x,n])=>put(LH,x,n==2?HZ-140:HZ-208,n==2?410:530,n==2?152:222,'hill'+n));
+[[40,1],[560,2],[960,1],[1420,2],[1760,3],[2150,3],[2560,2],[2980,1],[3420,2],[3860,1]].forEach(([x,n])=>put(LH,x,n==2?HZ-140:HZ-208,n==2?410:530,n==2?152:222,'hill'+n));
 [S1,S2].forEach((L,q)=>{for(let x=-120-q*640;x<W*L.f+1600;x+=1466)put(L,x,HZ-(q?0:1),1469,300,'sea')});
-const SL=550;for(let i=0;i<14;i++)put(LM,i*SL,400,SL+2,600,'island'+i,'chunk');
+const SL=550;for(let i=0;i<20;i++)put(LM,i*SL,400,SL+2,600,'island'+i,'chunk');
 [[70,820,1.25],[610,640,1.05],[1000,610,.85],[1050,900,1.25],[1440,690,1.05],[1880,560,.85],[1900,870,1.15],[2270,760,1.05],[2760,640,.95],[3160,870,1.25],[3150,600,.85],[3570,660,1.05],[3960,560,.85],[3930,860,1.15],[4310,740,1.25]].forEach(([x,y,s],i)=>put(LG,x-110*s,y-190*s,220*s,215*s,'tree','sway',i*.9).el.style.zIndex=y);
 [[4870,625,.7],[5140,655,.85],[5235,915,1.1],[5560,600,.75],[5640,985,1.15],[5965,665,.85],[6075,960,1.1],[6390,590,.7],[6480,985,1.15],[6795,650,.85],[6890,955,1.1],[7190,600,.7],[7265,980,1.15],[7600,700,.85]].forEach(([x,y,s],i)=>put(LG,x-110*s,y-205*s,220*s,230*s,'pine','sway',i*.8).el.style.zIndex=y);
+[[8010,700,.8],[8415,600,.7],[8420,940,1.15],[8880,585,.75],[8870,985,1.1],[9320,640,.85],[9330,965,1.15],[9760,575,.7],[10230,640,.8],[10630,590,.75],[10560,950,1.15]].forEach(([x,y,s],i)=>put(LG,x-110*s,y-205*s,220*s,230*s,'quiver','sway',i*.7).el.style.zIndex=y);
+[[9800,905,1.1],[10170,925,1.15],[9830,690,.8]].forEach(([x,y,s],i)=>put(LG,x-110*s,y-190*s,220*s,215*s,'tree','sway palm',i*.9).el.style.zIndex=y);
 const MOVES={mill:'<div class="sq" style="left:8.300%;top:21.200%;width:83.300%;height:58.500%;transform:scaleY(.866)"><div class="spin" style="height:100%">'+img('blades')+'</div></div>',whirl:'<div class="sq" style="left:15%;top:40%;width:70%;height:56.800%;transform:scaleY(.5)"><div class="swirl" style="height:100%">'+img('swirl')+'</div></div>',volcano:[0,1.5,3].map((d,i)=>img('puff',`left:${30+i*6}%;top:18%;width:32%;height:auto;animation-delay:-${d}s`,'puff')).join('')};
 const got=s=>{const st=read(GAMES[s.game].key).stars||{};return Array.from({length:s.b-s.a+1},(_,q)=>st[s.a-1+q]||0)};
 STOPS.forEach((s,i)=>{const b=document.createElement('button');b.className='stop';b.style.zIndex=s.y-60;const[x,y,w,h]=s.box;
@@ -160,6 +172,7 @@ STOPS.forEach((s,i)=>{const b=document.createElement('button');b.className='stop
  LG.el.append(b);s.el=b;items.push({el:b,L:LG,x:s.x-150,y:s.y-FOOT-290,w:300,h:370});b.addEventListener('click',ev=>{if(!ev.detail)tapStop(i)});b.addEventListener('focus',()=>{if(b.matches(':focus-visible'))lookAt(s.x)})});
 [[120,1],[760,.8],[1500,1.1],[2150,.8],[2900,1],[3600,.9],[4350,1.1],[5000,.9],[5600,1]].forEach(([x,s],i)=>put(LF,x-150*s,1004-165*s,300*s,172*s,'fern','sway',i*1.3));
 [[6300,1],[6950,.8],[7650,1.1],[8350,.85],[9050,1],[9700,.9]].forEach(([x,s])=>put(LF,x-170*s,1004-150*s,340*s,157*s,'drift'));
+[[10650,1],[11300,.8],[12000,1.1],[12700,.85],[13400,1],[13950,.9]].forEach(([x,s])=>put(LF,x-170*s,1004-150*s,340*s,157*s,'dune'));
 const snow=document.createElement('div');snow.id='snow';snow.className='off';snow.innerHTML=Array.from({length:18},(_,i)=>`<i style="left:${(i*37)%100}%;width:${7+i%4*3}px;height:${7+i%4*3}px;animation-duration:${8+i%5*1.7}s;animation-delay:-${(i*2.3)%14}s"></i>`).join('');world.append(snow);
 
 // ---------- Juno: eight wooden poses in one strip; the pose is chosen from what Juno is doing ----------
@@ -176,7 +189,7 @@ const PLANK='class="plank" stroke="#2c1a0c" stroke-width="1.500" filter="url(#fS
 function progress(){
  let next=-1;STOPS.forEach((s,i)=>{const st=got(s),n=st.length,w=Math.max(96,n*27+26);s.done=!s.free&&st.every(Boolean);s.solved=st.filter(Boolean).length;
   s.el.querySelector('svg').innerHTML=`<g transform="translate(0 58)">`+(s.free?r(-48,-18,96,36,'url(#gW)',9,PLANK)+['#e2533f','#ffc52e','#4bbd5c','#3f97e8'].map((f,q)=>c(-28+q*19,0,8,f)).join(''):r(-w/2,-18,w,36,'url(#gW)',9,PLANK)+st.map((v,q)=>c((q-(n-1)/2)*27,0,9,v?'url(#gG)':'url(#gH)',v?'stroke="#5a3705" stroke-width="1"':'stroke="#9a7145" stroke-width="1.200"')).join(''))+'</g>'
-   +(s.done?[-1,0,1].map(q=>`<image href="${pic(Math.floor(st.reduce((a,b)=>a+b)/n+.001)>=q+2?'star_on':'star_off')}" x="${q*52-(q?27:33)}" y="${s.box[1]-(q?26:46)}" width="${q?54:66}" height="${q?54:66}"/>`).join(''):i>9&&!s.solved&&!S.been.includes(s.id)?`<g transform="translate(${s.box[0]+58} ${s.box[1]+34}) rotate(-8)"><path d="M-46-20H46L36 0 46 20H-46z" fill="url(#gR)" stroke="#5c0c08" stroke-width="1.500" filter="url(#fS)" stroke-linejoin="round"/><text x="-4" y="10" text-anchor="middle" font-size="29" font-weight="800" fill="#fff">NEW</text></g>`:'');
+   +(s.done?[-1,0,1].map(q=>`<image href="${pic(Math.floor(st.reduce((a,b)=>a+b)/n+.001)>=q+2?'star_on':'star_off')}" x="${q*52-(q?27:33)}" y="${s.box[1]-(q?26:46)}" width="${q?54:66}" height="${q?54:66}"/>`).join(''):i>=DESERT&&!s.solved&&!S.been.includes(s.id)?`<g transform="translate(${s.box[0]+58} ${s.box[1]+34}) rotate(-8)"><path d="M-46-20H46L36 0 46 20H-46z" fill="url(#gR)" stroke="#5c0c08" stroke-width="1.500" filter="url(#fS)" stroke-linejoin="round"/><text x="-4" y="10" text-anchor="middle" font-size="29" font-weight="800" fill="#fff">NEW</text></g>`:'');
   const q=read(GAMES[s.game].key);s.shut=!s.free&&((q.from||1)>s.b||lastOf(q,s.game)<s.a);s.el.classList.toggle('shut',s.shut);if(next<0&&!s.done&&!s.free&&!s.shut)next=i;
   s.el.setAttribute('aria-label',LINES[s.id].split('!')[0]+(s.free?'':`, ${s.solved} of ${n} solved`))});
  if(next<0)next=STOPS.length-1;STOPS.forEach((s,i)=>s.el.classList.toggle('next',i==next));
@@ -189,7 +202,7 @@ function layout(){k=Math.round(innerHeight/H*SL)/SL;vw=innerWidth/k;for(const o 
 function view(x){
  cam=Math.max(0,Math.min(Math.max(0,W-vw),x));
  for(const L of[L0,LH,S1,S2,LM,LG,LF])L.el.style.transform=`translate3d(${-Math.round(cam*L.f*k)}px,0,0)`;
- snow.classList.toggle('off',RM||cam+vw/2<4500);
+ snow.classList.toggle('off',RM||cam+vw/2<4500||cam+vw/2>7850);
  for(const o of items){const a=o.x-cam*o.L.f,off=a>vw+60||a+o.w<-60;if(off!==o.off){o.off=off;o.el.classList.toggle('off',off&&o.el!=document.activeElement)}}
 }
 let glide=0;
@@ -289,11 +302,11 @@ async function enter(i){
 const range=s=>{const q=read(GAMES[s.game].key),st=q.stars||{},lo=Math.max(q.from||1,s.a),hi=Math.min(lastOf(q,s.game),s.b),last=Math.max(lo-1,...Object.keys(st).map(n=>+n+1).filter(n=>n>=lo&&n<=hi));return n=>n>=lo&&n<=hi&&n<=last+3};
 const nextOf=s=>{const st=got(s),ok=range(s);for(let q=0;q<st.length;q++)if(!st[q]&&ok(s.a+q))return s.a+q;for(let q=0;q<st.length;q++)if(ok(s.a+q))return s.a+q;return s.a};
 function trail(i){
- const s=STOPS[i],el=$('trail'),st=got(s),n=st.length,w=innerWidth,h=innerHeight,wide=w>h*1.05,ok=range(s),nx=nextOf(s),low=h<480;
+ const s=STOPS[i],el=$('trail'),st=got(s),n=st.length,w=innerWidth,h=innerHeight,wide=w>h*1.05,ok=range(s),nx=nextOf(s),low=h<480,snowy=i>=SNOW&&i<DESERT;
  const z=wide?Math.min(h*(low?.27:.2),w/(n+1.7)*1.06,170):Math.max(68,Math.min(w*.25,h/(n+2)*1.12,150)),P=[];
  for(let q=0;q<=n;q++){const t=q/n;P.push(wide?[w*(.085+.8*t),h*(low?.72:.7)+Math.sin(q*1.9+.4)*h*(low?.06:.085)]:[w*(.5+(q%2?.23:-.23)*(q==n?0:1)),h*(.9-.6*t)])}
  const d=spline(P),A=(x,y,ww,hh,html,cls='')=>`<div class="at ${cls}" style="left:${x}px;top:${y}px;width:${ww}px;height:${hh}px">${html}</div>`,big=Math.min(wide?h*(low?.4:.44):h*.21,330),end=P[n];
- el.innerHTML=img(GAMES[s.game].board,'','floor')+`<svg style="position:absolute;inset:0" viewBox="0 0 ${w} ${h}"><path d="${d}" fill="none" stroke="#0d0a0766" stroke-width="${z*.31}" stroke-linecap="round" transform="translate(0 ${z*.05})"/><path d="${d}" fill="none" stroke="url(#${i>9?'pI':'pS'})" stroke-width="${z*.27}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${i>9?'#6f8fae':'#8a6238'}" stroke-opacity=".35" stroke-width="${z*.055}" stroke-linecap="round" stroke-dasharray="${z*.04} ${z*.2}"/></svg>`
+ el.innerHTML=img(GAMES[s.game].board,'','floor')+`<svg style="position:absolute;inset:0" viewBox="0 0 ${w} ${h}"><path d="${d}" fill="none" stroke="#0d0a0766" stroke-width="${z*.31}" stroke-linecap="round" transform="translate(0 ${z*.05})"/><path d="${d}" fill="none" stroke="url(#${snowy?'pI':'pS'})" stroke-width="${z*.27}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${snowy?'#6f8fae':'#8a6238'}" stroke-opacity=".35" stroke-width="${z*.055}" stroke-linecap="round" stroke-dasharray="${z*.04} ${z*.2}"/></svg>`
   +(!wide&&h<900?'':A(w*.5,wide?h*(low?.27:.29):h*.145,big*s.box[2]/s.box[3],big,img(s.id)+(s.id=='mill'?`<div class="sq" style="left:8%;top:-5%;width:83%;height:86%;transform:scaleY(.866)"><div class="spin" style="height:100%">${img('blades')}</div></div>`:'')))
   +A(end[0],end[1],z*1.45,z*.82,img('pad'))+A(end[0],end[1]-z*.42,z*1.25,z*1.25,img('prize_'+s.id),s.done?'':'dim')
   +st.map((v,q)=>{const[x,y]=P[q],lv=s.a+q,o=ok(lv);return A(x,y,z*1.14,z,`<span class="halo"></span><button class="stone" data-lv="${o?lv:''}" aria-label="Level ${q+1}${v?`, ${v} stars`:o?'':', closed'}" style="--n:${z*.4}px">${img('stone_'+(v?'done':o?'open':'shut'))}<span>${o||v?q+1:`<svg viewBox="0 0 24 24" style="width:${z*.34}px;height:${z*.34}px"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="#5a6a71" stroke-width="3"/><rect x="4" y="11" width="16" height="11" rx="3" fill="#5a6a71"/></svg>`}</span>${v?`<em>${[1,2,3].map(m=>img(m<=v?'star_on':'star_off')).join('')}</em>`:''}</button>`,lv==nx&&!v?'now':'nohalo')}).join('')
@@ -317,7 +330,7 @@ async function toMap(el){if(busy||screen=='map'||screen=='game')return;const fro
 async function camp(el,won){
  const fresh=STOPS.filter(s=>s.done&&!S.won.includes(s.id));
  await change(el,'camp',()=>{drop();
-  const w=innerWidth,h=innerHeight,wide=w>h*1.05,low=h<480,many=STOPS.length-1,cols=wide?8:4,rows=Math.ceil(many/cols),top=wide?h*(low?.4:.42):h*.31,z=Math.min((w-24)/cols,(h-top-(low?10:26))/rows*(low?1:.98)),t=Math.min(wide?h*(low?.42:.42):h*.27,w*.42);
+  const w=innerWidth,h=innerHeight,wide=w>h*1.05,low=h<480,many=STOPS.length-1,cols=wide?(low?11:8):h>900&&w>600?5:4,rows=Math.ceil(many/cols),top=wide?h*(low?.4:.42):h*.31,z=Math.min((w-24)/cols,(h-top-(low?10:26))/rows*(low?1:.98)),t=Math.min(wide?h*(low?.42:.42):h*.27,w*.42);
   $('camp').innerHTML=img('board_camp','','floor')+`<div class="at" style="left:50%;top:${top-t*(low?.42:.46)}px;width:${t*1.51}px;height:${t}px">${img('tent')}</div><div class="at pal" style="left:calc(50% + ${t*.62}px);top:${top-t*.4}px;width:${t*.62}px;height:${t*.82}px;pointer-events:none"></div><div id="pads" style="left:50%;top:${top}px;width:${z*cols+4}px;margin-left:${-z*cols/2-2}px;height:${h-top-6}px">${STOPS.filter(s=>!s.free).map(s=>`<button data-id="${s.id}" class="${s.done&&!fresh.includes(s)?'':'dim'}" style="width:${z}px;height:${z}px" aria-label="${LINES[s.id].split('!')[0]}, ${s.done?'prize won':'not finished'}">${img('pad','','pad')}${img('prize_'+s.id,'','toy')}</button>`).join('')}</div>`;
   mkJuno($('camp').querySelector('.pal'));
   $('pads').querySelectorAll('button').forEach(b=>b.onclick=()=>{const[x,y]=mid(b);pop();bounce(b);if(b.className!='dim'){sparkle(x,y);chime()}else speak(b.dataset.id)})},'camp');
@@ -364,8 +377,9 @@ $('play').onclick=async()=>{
  f.remove();$('hud').hidden=false;guide.style.opacity=1;
  if(!RM){const t0=performance.now(),to=pos,from=Math.max(0,to-170);await new Promise(ok=>{const h=t=>{const q=Math.min(1,Math.max(0,(t-t0)/800));pos=from+(to-from)*q;lift=Math.abs(Math.sin(q*Math.PI*2))*(1-q*.4)*90;stand();if(q<1)requestAnimationFrame(h);else{lift=0;stand();ok()}};requestAnimationFrame(h)})}
  started=true;busy=false;lastTap=performance.now();if(await speak('welcome',true)){
-  // Once, for a child who has played before: show the bridge to the snowy island, then come back.
+  // Once each, for a child who has played before: show the bridge to the snowy island and the one to the desert, then come back.
   if(!S.bridge&&STOPS.some(s=>s.solved)&&S.at<10){S.bridge=1;save();lookAt(4640,2000);await speak('bridge',true);if(target<0&&!busy&&screen=='map')lookAt(at(pos).x,1200)}
+  else if(!S.bridge2&&STOPS.some(s=>s.solved)&&S.at<DESERT){S.bridge2=1;save();lookAt(7900,2400);await speak('bridge2',true);if(target<0&&!busy&&screen=='map')lookAt(at(pos).x,1400)}
   else await speak('intro')}idle();
 };
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});

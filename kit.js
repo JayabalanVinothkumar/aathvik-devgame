@@ -85,10 +85,35 @@ function Kit({ key, levels, load }) {
   $('snd').onclick = () => { G.mute = !G.mute; save(); setSnd(); beep('tap'); };
   $('hint').onclick = () => { say(levels[S.lv].hint); beep('tap'); };
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
-  return { $, S, I, save, say, beep, win, hintOn: () => $('hint').hidden = false, begin: () => start(asked && open(asked - 1) ? asked - 1 : open(S.lv) && !(gb - ga < levels.length - 1 && S.stars[S.lv]) ? S.lv : first()) };
+  return { $, S, I, save, say, beep, win, muted: () => G.mute, hintOn: () => $('hint').hidden = false, begin: () => start(asked && open(asked - 1) ? asked - 1 : open(S.lv) && !(gb - ga < levels.length - 1 && S.stars[S.lv]) ? S.lv : first()) };
 }
 
 // Real-looking materials for the drawings: Mat.defs is put on the page once, Mat.rod draws a round bar, cable or rail along a path.
 const Mat = { rod: (d, w, [dark, base, light], x = '') => `<g fill="none" stroke-linecap="round" ${x}><path d="${d}" stroke="#000" stroke-opacity=".28" stroke-width="${w * 1.15}" transform="translate(${w * .22} ${w * .42})"/><path d="${d}" stroke="${dark}" stroke-width="${w}"/><path d="${d}" stroke="${base}" stroke-width="${w * .74}"/><path d="${d}" stroke="${light}" stroke-width="${w * .24}" stroke-opacity=".85" transform="translate(${-w * .1} ${-w * .14})"/></g>`,
   STEEL: ['#3a4148', '#8f9ba5', '#f2f7fb'], BRASS: ['#5e3d04', '#cf962a', '#fff0b4'], RED: ['#5c100a', '#c0392b', '#ff9d8c'], WOOD: ['#2c190b', '#7b4e2a', '#c08a55'], ORANGE: ['#7a3200', '#f07f22', '#ffd2a1'], CORD: ['#4a3a28', '#c7ae8a', '#f6ead2'], LIVE: ['#a56a00', '#ffcb2e', '#fffbd9'] };
 document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${[['kIvory', '#fff', '#f3ead9', '#a8977b'], ['kGold', '#fff6c4', '#f4bc31', '#8a5a08'], ['kRed', '#ffb3a4', '#d2402f', '#6b120b'], ['kGreen', '#c6f3c4', '#3aa14c', '#125323'], ['kBlue', '#c4e2ff', '#3b86d6', '#123f75'], ['kDark', '#7d7480', '#332a3a', '#0c0811']].map(([n, a, b, c]) => `<radialGradient id="${n}" cx=".36" cy=".28" r=".85"><stop stop-color="${a}"/><stop offset=".4" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></radialGradient>`).join('')}<pattern id="kWood" width="300" height="300" patternUnits="userSpaceOnUse"><image href="art/wood.webp" width="300" height="300"/></pattern><filter id="kLift" x="-30%" y="-30%" width="170%" height="190%"><feDropShadow dx="2" dy="5" stdDeviation="4" flood-color="#000" flood-opacity=".5"/></filter></defs></svg>`);
+
+// The flow of a page whose levels have several rounds: levels [{t, rounds:[q, ...], tip}], fresh(q, l) makes the state of a round, draw() shows it.
+// R.g is the state (plain data, so that Undo can keep copies), R.q the round, R.l the level. over counts what costs a star, bad counts misses.
+function Rounds({ key, levels, fresh, draw, redraw = true }) {
+  const R = { levels, g: null, q: null, l: null, rd: 0, bad: 0, over: 0, busy: false, done: false }; let past = [], tok = 0;
+  const K = R.K = Kit({ key, levels, load }), { $ } = K, wait = ms => new Promise(r => setTimeout(r, ms));
+  R.still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  // Resolves to false when the child has gone to another level in the meantime.
+  R.pause = async ms => { const me = tok; await wait(ms); return me == tok; };
+  R.keep = () => past.push(JSON.stringify(R.g));
+  R.draw = () => { draw(); $('rounds').textContent = R.l.rounds.length > 1 ? `Round ${R.rd + 1} of ${R.l.rounds.length}` : ''; $('undo').hidden = R.l.noundo; $('undo').disabled = !past.length; };
+  const begin = () => { past = []; R.q = R.l.rounds[R.rd]; R.busy = false; R.g = fresh(R.q, R.l); R.draw(); };
+  R.again = begin;
+  R.oops = (t, k = 1) => { R.bad += k; K.beep('bump'); K.say(t); if (R.bad > 1) K.hintOn(); };
+  R.won = async t => {
+    R.busy = true; if (R.rd + 1 < R.l.rounds.length) { K.beep('good'); K.say((t ? t + ' ' : '') + 'Here is the next one.'); if (await R.pause(1700)) { R.rd++; begin(); } return; }
+    R.done = true; K.say(t || 'Done!'); const x = R.bad + R.over; K.win(x > 3 ? 1 : x > (R.l.free || 0) ? 2 : 3, R.l.tip, 'again');
+  };
+  function load(i) { tok++; R.l = levels[i]; R.rd = R.bad = R.over = 0; R.done = false; $('stage').scrollTop = 0; begin(); }
+  $('undo').innerHTML = K.I.undo; $('undo').onclick = () => { if (R.busy || R.done || !past.length) return; R.g = JSON.parse(past.pop()); K.beep('off'); R.draw(); };
+  $('reset').innerHTML = K.I.reset; $('reset').onclick = () => { if (R.busy || R.done) return; K.say(R.l.goal); K.beep('off'); begin(); };
+  $('stage').addEventListener('keydown', e => { const b = e.target.closest('[role=button]'); if (b && (e.key == 'Enter' || e.key == ' ')) { e.preventDefault(); b.dispatchEvent(new MouseEvent('click', { bubbles: true })); } });
+  if (redraw) { let rz; new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(() => R.l && !R.busy && !R.done && R.draw(), 60); }).observe($('stage')); }
+  return R;
+}

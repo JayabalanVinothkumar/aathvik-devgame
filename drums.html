@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Drum Tent</title>
+<meta name="theme-color" content="#5b1f52">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Code Corner">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="toy.css">
+<style>
+:root{--bar:#5b1f52;--stage:#5b1f52;--board:url(art/board_velvet.webp)}
+.lane{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;background:var(--face);border-radius:14px;padding:7px 10px;box-shadow:var(--lift);max-width:100%}.lane b{align-self:center;color:var(--ink);min-width:62px;font-size:16px}
+.beat{width:var(--b,38px);aspect-ratio:1;border-radius:9px;background:#0002;position:relative}.beat svg{width:100%;display:block}.beat.now{outline:3px solid var(--orange);transform:scale(1.12)}.beat.bad{outline:4px solid #e23a2e}.beat:nth-of-type(4n+1){box-shadow:inset 3px 0 #0003}
+.prog{display:flex;align-items:center;gap:7px;background:var(--face);border-radius:14px;padding:6px 10px;box-shadow:var(--lift)}.prog b{color:var(--ink);min-width:62px;font-size:17px}.tok{width:clamp(44px,5.4vw,60px);aspect-ratio:1;border-radius:12px;padding:3px;background:#0002;box-shadow:var(--well);touch-action:manipulation;display:grid;place-items:center;font-weight:800;font-size:21px;color:var(--ink)}.tok svg{width:100%;display:block}.tok.full,.pal .tok{background:var(--cream);box-shadow:var(--lift)}.tok.sel{outline:4px solid var(--orange)}.tok.call{background:#d9c2f0!important}.tok.rep{background:#ffd98a!important}
+.pal{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+@media(max-height:520px){.beat{--b:24px}.tok{width:40px;border-radius:9px;font-size:16px}.lane,.prog{padding:3px 8px}.prog b,.lane b{min-width:46px;font-size:14px}}
+@media(max-width:480px){.beat{--b:27px}.tok{width:43px}.prog b,.lane b{min-width:44px;font-size:14px}.prog{gap:4px;padding:5px 7px}#go{padding:0 8px!important;min-width:76px!important}#lis{padding:0 8px;font-size:15px}}
+</style>
+</head>
+<body class="rnd">
+<div id="app">
+<header><a class="ic" id="home" href="./"></a><button class="ic" id="map"></button><h1 id="ttl"></h1><button class="ic" id="snd"></button><button class="ic" id="par"></button></header>
+<div id="say"><p id="msg" aria-live="polite"></p><button id="hint" hidden>Hint</button></div>
+<div id="stage"></div>
+<div id="bar"><div id="rounds"></div><button class="big" id="undo" aria-label="Undo"></button><button class="big" id="reset" aria-label="Start again"></button><button class="big pri" id="lis">Listen</button><button class="big" id="go">Play</button></div>
+</div>
+<div class="ov" id="ov" hidden><div class="card" id="card" role="dialog" aria-modal="true" tabindex="-1"></div></div>
+<script src="kit.js"></script>
+<script>
+{
+// Letters: D boom, T tak, B bell, . pause, a and b play the lines A and B, a digit repeats the next block that many times.
+const LEVELS=[
+ {rounds:[{t:['DDDTDDDT'],s:{m:6},p:'DT23'},{t:['TTDDDDTB'],s:{m:6},p:'DTB24'},{t:['DDDDDDDDDB'],s:{m:4},p:'DB23'}],name:'Short, please',goal:'Write a program that plays this song. A number repeats the block behind it. There are not many places, so use the numbers well.',hint:'A number can also stand in front of another number. Two times three times is six times.',tip:'Can you do it at the first try?',fact:'A program that says "repeat" is shorter, and it is easier to change.'},
+ {rounds:[{t:['DTTDTTDTTDTT'],s:{m:2,a:3},p:'DT34a'},{t:['DTTDTTDTTB'],s:{m:3,a:3},p:'DTB23a'},{t:['BDTDTDTBDTDTDT'],s:{m:2,a:3,b:2},p:'DTB23ab'}],name:'Line A',goal:'What you write into line A can be played with a single block. Then you can repeat all of it.',hint:'Look for the part that comes again and again. Put it into line A.',tip:'Can you do it at the first try?',fact:'Such a part with its own name is called a function.'},
+ {rounds:[{t:['DTTDTTDTTDTTDT'],s:{m:3,a:3,b:2},p:'DT24ab'},{t:['T.BT.BDT.BT.BDT.BT.BDT.B'],s:{m:3,a:3,b:3},p:'DTB.23ab'},{t:['DTDTDT.DTDTDT.B'],s:{m:3,a:3,b:2},p:'DTB.23ab'}],name:'A line in a line',goal:'Line A may use line B. Find the small part inside the bigger part.',hint:'First look for the smallest part that repeats. That is line B. Then describe the bigger part with it.',tip:'Can you do it at the first try?',fact:'Big programs are made of small functions that call other small functions.'},
+ {rounds:[{t:['DTDTDTD'],s:{m:3,a:2},p:'DT23a'},{t:['TDDTDDTDDT'],s:{m:3,a:3},p:'DT23a'},{t:['D.BTTD.BTTD.B'],s:{m:3,a:3,b:3},p:'DTB.23ab'}],name:'One more at the end',goal:'These songs do not end where the part ends. Something is left over. Can you still fit it in?',hint:'Play the whole part one time less than you think, and add the rest behind it.',tip:'Can you do it at the first try?',fact:'Being wrong by one is so common in programming that it has a name: the off-by-one error.'},
+ {rounds:[{t:['DTDTDTDTDTDT'],s:{m:1,a:3},p:'DTa',e:1},{t:['BD.TD.TD.TD.TD.'],s:{m:2,a:4},p:'DTB.a',e:1},{t:['DTTBDTTBDTTBDTTB'],s:{m:1,a:3,b:3},p:'DTBab',e:1}],name:'The song without end',goal:'This song goes on forever, and there are no numbers. But a line may play itself at its end!',hint:'Write one round of the song into line A. The last block of line A is A again.',tip:'Can you do it at the first try?',fact:'A function that calls itself is called recursion.'},
+ {rounds:[{t:['D..D..D..D..','B.B.B.B.B.B.'],s:{m:2,n:3,a:3,b:2},p:'DB.234ab'},{t:['DT.DT.DT.DT.','DT.BDT.BDT.B'],s:{m:2,n:2,a:2,b:3},p:'DTB.34ab'},{t:['DTDTBDTDTBDT','DTDTDTDTDTDT'],s:{m:3,n:2,a:3,b:2},p:'DTB236ab'}],name:'Two drummers',goal:'Two drummers play at the same time, each with their own line. Both may use the lines A and B.',hint:'Look for a part that both drummers play. It should have its own line.',tip:'Can you do it at the first try?',fact:'Several programs running at once are called parallel. Your iPad does it all the time.'},
+ {rounds:[{t:['DTDTTDTTT'],s:{m:6,a:2},p:'DT2a'},{t:['DTTDTDDT'],s:{m:4,a:2,b:2},p:'DTab'},{t:['D.BTTD.BD.BTTD.BD.BTTD.BD.BTTD.B'],s:{m:3,a:4,b:3},p:'DTB.2ab'}],name:'The masterpiece',goal:'No part repeats in a simple way here. Look for what the pieces have in common.',hint:'First song: every group begins the same way. Second song: one half is the other one turned round. Third song: use 2 twice.',tip:'Can you do it at the first try?',fact:'Making something shorter without losing anything is called compression. Music files use it.'}];
+const LN={m:'Play',n:'Play 2',a:'A',b:'B'};
+// what a program plays, cut off after max beats; a line that plays only itself stops after many steps
+function run(prog,start,max){const out=[];let n=0;const go=(L,i)=>{const c=prog[L][i];if(!c)return 0;if(++n>3000||out.length>=max)return 1;if(c>='2'&&c<='9'){let k=1;while(prog[L][i]>='2'&&prog[L][i]<='9')k*=+prog[L][i++];for(let j=0;j<k&&n<3000;j++)go(L,i);return 1}if(LN[c])line(c);else out.push(c);return 1},line=(L,d)=>{for(let i=0;i<prog[L].length&&out.length<max&&n<3000;i++){if(!prog[L][i])continue;go(L,i);while(prog[L][i]>='2'&&prog[L][i]<='9')i++}};line(start);return out}
+const R=Rounds({key:'drums-1',levels:LEVELS,draw,redraw:false,fresh:q=>({p:Object.fromEntries(Object.entries(q.s).map(([k,n])=>[k,Array(n).fill('')])),at:['m',0]})}),K=R.K,{$}=K;
+window.__d={run,R};
+const O=(c1,c2,x='')=>`<ellipse cx="21" cy="33" rx="15" ry="4" fill="#0003"/><path d="M6 13C6 24 12 34 20 34S34 24 34 13Z" fill="url(#${c1})"/><ellipse cx="20" cy="13" rx="14" ry="6.5" fill="url(#${c2})" stroke="#5a371a" stroke-width="1.2"/>${x}`;
+const PIC={D:O('kRed','kIvory'),T:O('kBlue','kIvory','<path d="M24 11L37 3" stroke="#7a4a1f" stroke-width="3.5" stroke-linecap="round"/>'),B:'<ellipse cx="21" cy="34" rx="14" ry="3.5" fill="#0003"/><path d="M20 4C11 6 11 18 9 25L5 30H35L31 25C29 18 29 6 20 4Z" fill="url(#kGold)"/><circle cx="20" cy="32" r="4" fill="#8a5a0a"/>','.':'<circle cx="20" cy="20" r="5" fill="#7a6248" opacity=".7"/>'},NAME={D:'boom',T:'tak',B:'bell','.':'pause',a:'line A',b:'line B'};
+const pic=c=>PIC[c]?`<svg viewBox="0 0 40 40">${PIC[c]}</svg>`:LN[c]?LN[c]:c?c+'×':'',cls=c=>LN[c]?'call':c>='2'&&c<='9'?'rep':'';
+const lane=(s,n,id)=>`<div class="lane" data-lane="${id}"><b>${n}</b>${[...s].map(c=>`<span class="beat">${PIC[c]?pic(c):''}</span>`).join('')}</div>`;
+function draw(){const{q,g}=R,two=q.t.length>1,mine=g.out||q.t.map(()=>[]);
+ $('stage').innerHTML=`<div class="col">${q.t.map((t,i)=>lane(t+'',two?'Song '+(i+1):'Song','t'+i)+lane(Array.from(t,(_,j)=>mine[i][j]||' '),two?'You '+(i+1):'You','y'+i)).join('')}${q.e?'<p class="lead">... and so on, forever</p>':''}
+ <div class="line">${Object.keys(q.s).map(L=>`<div class="prog"><b>${two&&L=='m'?'Play 1':LN[L]}</b>${g.p[L].map((c,i)=>`<button class="tok ${c?'full '+cls(c):''} ${g.at[0]==L&&g.at[1]==i?'sel':''}" data-l="${L}" data-i="${i}" aria-label="${LN[L]}, place ${i+1}: ${c?NAME[c]||c+' times':'empty'}">${pic(c)}</button>`).join('')}</div>`).join('')}</div>
+ <div class="pal">${[...q.p].map(c=>`<button class="tok ${cls(c)}" data-t="${c}" aria-label="${NAME[c]||c+' times'}">${pic(c)}</button>`).join('')}<button class="tok" data-t="" aria-label="Empty this place">✕</button></div></div>`}
+let ac;const hit=c=>{if(K.muted()||c=='.'||!PIC[c])return;try{ac??=new(window.AudioContext||webkitAudioContext)();ac.resume();const t=ac.currentTime,g=ac.createGain();g.connect(ac.destination);
+ if(c=='T'){const b=ac.createBuffer(1,2200,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<2200;i++)d[i]=(Math.random()*2-1)*(1-i/2200)**3;const s=ac.createBufferSource(),f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=1900;s.buffer=b;s.connect(f);f.connect(g);g.gain.value=.9;s.start(t);return}
+ const o=ac.createOscillator();o.connect(g);if(c=='D'){o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(48,t+.16);g.gain.setValueAtTime(.8,t)}else{o.type='triangle';o.frequency.value=990;g.gain.setValueAtTime(.35,t)}g.gain.exponentialRampToValueAtTime(.001,t+(c=='D'?.3:.5));o.start(t);o.stop(t+.55)}catch{}};
+// plays the lanes beat by beat; stops at the first beat that is wrong
+async function play(lanes,id,upto=1e9){R.busy=true;const n=Math.max(...lanes.map(l=>l.length)),el=lanes.map((_,i)=>[...$('stage').querySelectorAll(`[data-lane="${id+i}"] .beat`)]);
+ for(let j=0;j<Math.min(n,upto+1);j++){lanes.forEach((l,i)=>{const e=el[i][j];if(!e)return;e.classList.add('now');if(id=='y'&&l[j]&&PIC[l[j]])e.innerHTML=pic(l[j]);hit(l[j])});if(!await R.pause(n>20?170:230))return false;el.forEach(e=>e[j]?.classList.remove('now'))}R.busy=false;return true}
+$('stage').addEventListener('click',e=>{const b=e.target.closest('.tok');if(!b||R.busy||R.done)return;const g=R.g,d=b.dataset;
+ if(d.l){g.at=[d.l,+d.i];K.beep('tap');return R.draw()}
+ R.keep();g.out=null;const[L,i]=g.at;g.p[L][i]=d.t;if(d.t&&PIC[d.t]&&d.t!='.')hit(d.t);else K.beep(d.t?'on':'off');
+ if(d.t){const ks=Object.keys(R.q.s),all=ks.flatMap(k=>g.p[k].map((c,j)=>[k,j,c])),k=all.findIndex(a=>a[0]==L&&a[1]==i),nx=g.p[L].findIndex((c,j)=>j>i&&!c);g.at=nx>=0?[L,nx]:(all.slice(k+1).find(a=>!a[2])||all.find(a=>!a[2])||[L,i]).slice(0,2)}R.draw()});
+$('lis').onclick=async()=>{if(R.busy||R.done)return;await play(R.q.t.map(t=>[...t]),'t')};
+$('go').onclick=async()=>{if(R.busy||R.done)return;const{q,g}=R;if(!g.p.m.some(Boolean))return K.say('The Play line is still empty. Tap a place, then a block.');
+ const outs=q.t.map((t,i)=>run(g.p,'mn'[i],t.length+(q.e?0:1))),bad=Math.min(...outs.map((o,i)=>{const t=q.t[i];for(let j=0;j<Math.max(o.length,t.length);j++)if(o[j]!=t[j])return j;return 1e9}));
+ g.out=q.t.map(()=>[]);R.draw();if(!await play(outs.map((o,i)=>o.slice(0,q.t[i].length)),'y',bad))return;g.out=outs;
+ if(bad==1e9)return R.won('That is the song!');R.draw();$('stage').querySelectorAll('[data-lane^="y"]').forEach((l,i)=>{const o=outs[i],t=q.t[i];if(o[bad]!=t[bad])l.querySelectorAll('.beat')[bad]?.classList.add('bad')});
+ R.oops(outs.some((o,i)=>o.length>q.t[i].length)&&bad>=Math.min(...q.t.map(t=>t.length))?'Your song goes on for too long.':outs.some((o,i)=>o.length==bad&&q.t[i].length>bad)?`Your song stops after ${bad} ${bad==1?'beat':'beats'}.`:`Beat ${bad+1} is different.`)};
+K.begin();
+}
+</script>
+</body>
+</html>

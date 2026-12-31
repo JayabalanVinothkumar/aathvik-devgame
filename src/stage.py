@@ -251,7 +251,7 @@ def shoot(name, view, px=1.5, tilt=30, floor_z=0, ground=True, samples=None, fad
     sc.render.filepath = f'{OUT}/{name}.png'; bpy.ops.render.render(write_still=True); ground and soften(sc.render.filepath, fade); print('rendered', name, flush=True)
 
 
-for part in ('models.py', 'land.py'): exec(open(os.path.join(HERE, part)).read())
+for part in ('models.py', 'land.py', 'desert.py'): exec(open(os.path.join(HERE, part)).read())
 if __name__ == '__main__':
     import time
     for n in sys.argv[1:]: t = time.time(); reset(); RENDER[n](); print(n, round(time.time() - t), 's', flush=True)

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mirror Pyramid</title>
+<meta name="theme-color" content="#5f3c1d">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Code Corner">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="toy.css">
+<style>
+:root{--bar:#5f3c1d;--stage:#5f3c1d;--board:url(art/board_tomb.webp)}
+#info{flex:1}.rnd #stage{padding:4px}.scene{width:100%;height:100%;min-height:330px}#left{color:var(--gold);font-weight:800}
+@media(max-height:520px){.scene{height:calc(100dvh - 168px);min-height:210px}}
+</style>
+</head>
+<body class="rnd">
+<div id="app">
+<header><a class="ic" id="home" href="./"></a><button class="ic" id="map"></button><h1 id="ttl"></h1><button class="ic" id="snd"></button><button class="ic" id="par"></button></header>
+<div id="say"><p id="msg" aria-live="polite"></p><button id="hint" hidden>Hint</button></div>
+<div id="stage"></div>
+<div id="bar"><div id="info"><div id="rounds"></div><div id="left"></div></div><button class="big" id="undo" aria-label="Undo"></button><button class="big" id="reset" aria-label="Start again"></button><button class="big" id="go">Check</button></div>
+</div>
+<div class="ov" id="ov" hidden><div class="card" id="card" role="dialog" aria-modal="true" tabindex="-1"></div></div>
+<script src="kit.js"></script>
+<script>
+{
+// The light: walks every ray through the room. Colours are bits: 1 red, 2 green, 4 blue. Letters of the plan:
+// # rock, a / and e \ mirrors that turn, m n half mirrors, A E mirrors put there by the child, R G B coloured glass, digit = crystal that needs this colour, * bat, k key crystal, | gate
+const DX=[1,0,-1,0],DY=[0,1,0,-1],SL=[3,2,1,0],BS=[1,0,3,2];
+function shine(l,c){
+ const{w,h}=l;let open=false,cells,rays;
+ for(;;){cells=new Uint8Array(w*h);rays=[];const seen=new Set(),q=l.src.map(([x,y,d,k])=>[x,y,d,k]);let key=false;
+  while(q.length){let[x,y,d,k]=q.pop();const from=[x,y];
+   for(;;){x+=DX[d];y+=DY[d];const out=x<0||y<0||x>=w||y>=h,i=y*w+x,p=out?'#':c[i];
+    if(out||p=='#'||(p=='|'&&!open)){rays.push([...from,x,y,k,d,1]);break}
+    const id=((i*4+d)<<3)|k;if(seen.has(id)){rays.push([...from,x,y,k,d,0]);break}seen.add(id);cells[i]|=k;
+    if(p=='k')key=true;
+    if('aAmeEn'.includes(p)){const n=('aAm'.includes(p)?SL:BS)[d];rays.push([...from,x,y,k,d,0]);q.push([x,y,n,k]);if(p=='m'||p=='n')q.push([x,y,d,k]);break}
+    if('RGB'.includes(p)){const f={R:1,G:2,B:4}[p];rays.push([...from,x,y,k,d,0]);if(k&f)q.push([x,y,d,k&f]);break}}}
+  if(key&&!open){open=true;continue}return{cells,rays,open}}
+}
+const solved=(l,c,s=shine(l,c))=>[...c].every((p,i)=>p>='1'&&p<='7'?s.cells[i]==p:p=='*'?!s.cells[i]:true);
+
+const LEVELS=[
+ {rounds:[{w:7,h:5,src:[[3,-1,1,7]],c:"aaee.#.e.a#.#..7#....7e..........#.",k:0},
+  {w:8,h:6,src:[[8,3,2,7]],c:".#..........#.......#.ae.#...eae#...e7e7..#.aa.7",k:0}],
+  name:'Turn the mirrors',goal:'Tap a mirror to turn it. Send the light through every crystal at the same time.',hint:'Follow the light from the lamp. At each mirror ask: which turn leads to a crystal or to the next mirror?',tip:'Can you do it with fewer checks?',fact:'You traced a ray step by step. Films and games make their pictures like that. It is called ray tracing.'},
+ {rounds:[{w:7,h:5,src:[[4,5,3,7]],c:"...#.....#....#7.......7.#..#......",k:3},
+  {w:8,h:6,src:[[-1,2,0,7]],c:".#...#...........#.#.........#7.......#...77....",k:4}],
+  name:'Your own mirrors',goal:'Now you put the mirrors in yourself. Tap an empty square: once, twice or three times. You have only as many as the number below.',hint:'Start at a crystal and go backwards: from which side could the light come in?',tip:'Can you do it with fewer checks?',fact:'Light can take a path in both directions. That is why working backwards helps.'},
+ {rounds:[{w:7,h:5,src:[[-1,4,0,7]],c:"#......7....#.e7e....m.7n#..e#ae..#",k:0},
+  {w:8,h:6,src:[[8,1,2,7]],c:"###........#n7ea....mmaa#.....a7.#..77..........",k:0}],
+  name:'Half mirrors',goal:'A half mirror lets the light pass and sends it round the corner too. So one ray becomes two.',hint:'A half mirror is worth most when crystals lie on both of its ways. Turn those first.',tip:'Can you do it with fewer checks?',fact:'Quantum computers and laser labs use half mirrors. They are called beam splitters.'},
+ {rounds:[{w:7,h:5,src:[[0,5,3,7]],c:".....*..*.........#.*#.77#.*..#..#.",k:3},
+  {w:8,h:6,src:[[3,6,3,7]],c:"#.*.#*..#...*.#.7..#....7.*........*.*...#......",k:4}],
+  name:'Sleeping bats',goal:'Put in mirrors and light every crystal, but no light may touch a bat. They want to sleep!',hint:'First find the squares that you must not cross. Then look for a way around them.',tip:'Can you do it with fewer checks?',fact:'A plan with things that must not happen is called a plan with constraints.'},
+ {rounds:[{w:7,h:5,src:[[7,1,2,7]],c:"##.#.4....a1Be.....7.#.#nRne.......",k:0},
+  {w:8,h:6,src:[[3,6,3,7]],c:"#...4.......B#......m.R1...ae.#...e...G2.#am#..#",k:0}],
+  name:'Coloured glass',goal:'White light holds red, green and blue. A coloured glass lets only its own colour pass. Every crystal wants light of its own colour.',hint:'For each crystal ask which glass the light has to pass. White crystals must not get their light through a glass.',tip:'Can you do it with fewer checks?',fact:'Every dot on a screen is made of a tiny red, green and blue light.'},
+ {rounds:[{w:7,h:6,src:[[-1,2,0,1],[4,-1,1,2]],c:".....32....#...n......1#.#.#...#..#.......",k:2},
+  {w:8,h:6,src:[[5,-1,1,1],[8,2,2,2],[8,0,2,4]],c:"..#...#............#.5.......3.m....4.......#.##",k:3}],
+  name:'Mix the light',goal:'Now there are several lamps. Where red and green meet, the light is yellow. Red and blue make pink, green and blue make light blue.',hint:'A yellow crystal needs a red ray and a green ray, but no blue. They may come from different sides.',tip:'Can you do it with fewer checks?',fact:'Mixing light is not like mixing paint. All colours of light together make white.'},
+ {rounds:[{w:7,h:5,src:[[4,5,3,7]],c:".7...#..|..7#.......#...k#..#..n...",k:3},
+  {w:8,h:6,src:[[8,1,2,7]],c:".##..........#..*...e.n.7..|a..#..#.7.*..k....#.",k:3}],
+  name:'The light key',goal:'The gate is shut. It opens as soon as light shines on the golden key.',hint:'Two jobs: light the key and pass the gate. A half mirror can do both at once.',tip:'Can you do it with fewer checks?',fact:'You used light as a switch. Glass fibres and light sensors work in the same way.'},
+ {rounds:[{w:8,h:6,src:[[4,6,3,7]],c:"##.*...5.*....4m.........#*.#.B1.#.....R#.....m.",k:3}],
+  name:'Chamber of the king',goal:'Everything at once: mirrors, half mirrors, coloured glass and bats. Can you light the chamber of the king?',hint:'Take the coloured crystals first. Pink light must pass no glass at all or come from two sides.',tip:'Can you do it with fewer checks?',fact:'You solved a puzzle with thousands of possible settings by thinking, not by trying them all.'}];
+const R=Rounds({key:'mirrors-1',levels:LEVELS,draw,redraw:false,fresh:q=>({c:q.c})}),K=R.K,{$}=K;
+window.__m={shine,solved,R};
+const HUE=['','#ff3b30','#3ddc55','#ffd93b','#4c7dff','#ff5fd0','#45e3ee','#fff8e0'],NAME=['no','red','green','yellow','blue','pink','light blue','white'],Z=100;
+const left=()=>R.q.k-[...R.g.c].filter(p=>p=='A'||p=='E').length;
+const glass=(x,y,s,own,half)=>`<g transform="translate(${x} ${y})"><ellipse cx="5" cy="34" rx="30" ry="9" fill="#000" opacity=".35"/><circle r="38" fill="${own?'#2f6d8c':'#5a3a1c'}" opacity=".55"/><g transform="rotate(${s?45:-45})"><rect x="-44" y="-9" width="88" height="19" rx="9" fill="#000" opacity=".4" transform="translate(3 6)"/><rect x="-46" y="-10" width="92" height="20" rx="9" fill="url(#${own?'kBlue':'kGold'})"/><rect x="-39" y="-5" width="78" height="10" rx="4" fill="${half?'#bfe9f5':'#f6fbff'}" stroke="#3a4c55" stroke-width="1" opacity="${half?.75:1}"/>${half?'<path d="M-30 0H30" stroke="#2d5a6b" stroke-width="3" stroke-dasharray="7 7"/>':'<path d="M-30-2H20" stroke="#9cc4d8" stroke-width="2"/>'}</g></g>`;
+function draw(){
+ const{q,g}=R,{w,h}=q,s=shine(q,g.c),at=i=>[(i%w)*Z+Z/2,Math.floor(i/w)*Z+Z/2];let a='',b='',top='';
+ for(let i=0;i<w*h;i++){const[x,y]=at(i),p=g.c[i],lit=s.cells[i];
+  a+=`<rect x="${x-48}" y="${y-48}" width="96" height="96" rx="7" fill="${(i%w+Math.floor(i/w))%2?'#d9b98a':'#c9a673'}" opacity="${p=='#'?0:.2}"/>`;
+  if(p=='#')b+=`<rect x="${x-45}" y="${y-37}" width="94" height="90" rx="12" fill="#000" opacity=".45"/><rect x="${x-47}" y="${y-47}" width="94" height="94" rx="12" fill="#7a5a36"/><rect x="${x-47}" y="${y-47}" width="94" height="80" rx="12" fill="url(#kIvory)"/><rect x="${x-47}" y="${y-47}" width="94" height="80" rx="12" fill="#b98748" opacity=".6"/><path d="M${x-30} ${y-20}l16 12 8-7M${x+12} ${y+14}l14-9" fill="none" stroke="#5d3e1c" stroke-width="3" opacity=".5"/>`;
+  if('RGB'.includes(p)){const k=HUE[{R:1,G:2,B:4}[p]];top+=`<rect x="${x-33}" y="${y-33}" width="66" height="66" rx="10" fill="url(#kGold)"/><rect x="${x-26}" y="${y-26}" width="52" height="52" rx="6" fill="${k}" opacity=".8"/><path d="M${x-18} ${y+4}L${x+4} ${y-18}" stroke="#fff" stroke-width="7" opacity=".6" stroke-linecap="round"/><text x="${x}" y="${y+9}" font-size="24" fill="#fff" stroke="#0008" stroke-width="3" paint-order="stroke">${p}</text>`}
+  if(p>='1'&&p<='7'){const k=HUE[p],on=lit==p;top+=`<g>${on?`<circle cx="${x}" cy="${y}" r="47" fill="${k}" opacity=".45"/>`:''}<ellipse cx="${x+4}" cy="${y+34}" rx="26" ry="8" fill="#000" opacity=".35"/><path d="M${x} ${y-38}L${x+27} ${y-10}L${x} ${y+36}L${x-27} ${y-10}Z" fill="${k}" stroke="#2b1a0b" stroke-width="3" opacity="${on?1:.62}"/><path d="M${x} ${y-38}L${x-9} ${y-10}L${x} ${y+36}M${x-27} ${y-10}H${x+27}" fill="none" stroke="#2b1a0b" stroke-opacity=".5" stroke-width="2"/><path d="M${x-6} ${y-28}L${x-20} ${y-13}" stroke="#fff" stroke-width="5" opacity=".8"/>${on?`<circle cx="${x+27}" cy="${y-27}" r="14" fill="url(#kGreen)"/><path d="M${x+20} ${y-27}l5 6 9-11" fill="none" stroke="#fff" stroke-width="4"/>`:''}</g>`}
+  if(p=='*')top+=`<g transform="translate(${x} ${y})"><ellipse cx="4" cy="30" rx="30" ry="8" fill="#000" opacity=".3"/><path d="M0 4C-14-16-34-16-44-2C-32-6-30 6-26 10C-20 2-12 8-8 16H8C12 8 20 2 26 10C30 6 32-6 44-2C34-16 14-16 0 4Z" fill="#453058"/><ellipse rx="15" ry="19" cy="4" fill="#6b4c86"/><path d="M-13-6L-11-24L-2-13ZM13-6L11-24L2-13Z" fill="#6b4c86"/>${lit?'<circle cx="-6" cy="0" r="5" fill="#fff"/><circle cx="6" cy="0" r="5" fill="#fff"/><circle cx="-6" cy="0" r="2.4"/><circle cx="6" cy="0" r="2.4"/><ellipse cy="12" rx="4" ry="5" fill="#241631"/>':'<path d="M-10 0q4 4 8 0M2 0q4 4 8 0" fill="none" stroke="#1b1026" stroke-width="2.5"/><text x="26" y="-20" font-size="20" fill="#fff">z</text>'}</g>`;
+  if(p=='k')top+=`<g transform="translate(${x} ${y})">${lit?'<circle r="44" fill="#ffe28a" opacity=".55"/>':''}<g fill="none" stroke-linecap="round"><path d="M-6 0H30M22 0V14M30 0V11" stroke="#7a4d06" stroke-width="13"/><circle cx="-18" r="13" stroke="#7a4d06" stroke-width="13"/><path d="M-6 0H30M22 0V14M30 0V11" stroke="#ffcf4a" stroke-width="7"/><circle cx="-18" r="13" stroke="#ffcf4a" stroke-width="7"/></g></g>`;
+  if(p=='|')top+=`<g opacity="${s.open?.3:1}"><rect x="${x-42}" y="${y-42}" width="84" height="84" rx="8" fill="#000" opacity=".25"/>${[-30,-10,10,30].map(d=>`<rect x="${x+d-6}" y="${y-44}" width="12" height="88" rx="6" fill="url(#kDark)"/>`).join('')}<rect x="${x-44}" y="${y-24}" width="88" height="11" rx="5" fill="url(#kGold)"/><rect x="${x-44}" y="${y+14}" width="88" height="11" rx="5" fill="url(#kGold)"/></g>`;
+  const own=p=='A'||p=='E',half=p=='m'||p=='n';
+  if('aemnAE'.includes(p))top+=`<g role="button" tabindex="0" data-i="${i}" aria-label="Mirror ${i%w+1}, ${Math.floor(i/w)+1}"><rect x="${x-50}" y="${y-50}" width="100" height="100" fill="transparent"/>${glass(x,y,'enE'.includes(p),own,half)}</g>`;
+  if(p=='.'&&q.k)top+=`<g role="button" tabindex="0" data-i="${i}" aria-label="Empty ${i%w+1}, ${Math.floor(i/w)+1}"><rect x="${x-50}" y="${y-50}" width="100" height="100" fill="transparent"/><circle cx="${x}" cy="${y}" r="6" fill="#fff" opacity=".35"/></g>`}
+ const rays=s.rays.map(([x,y,X,Y,k,d,stop])=>{const f=v=>v*Z+Z/2;let e=[f(X),f(Y)];if(stop)e=[e[0]-DX[d]*48,e[1]-DY[d]*48];return[8,k,`M${f(x)} ${f(y)}L${e}`]});
+ const beam=rays.map(([,k,d])=>`<path d="${d}" stroke="${HUE[k]}" stroke-width="26" opacity=".22"/><path d="${d}" stroke="${HUE[k]}" stroke-width="11" opacity=".9"/>`).join('')+rays.map(([,,d])=>`<path d="${d}" stroke="#fff" stroke-width="4" opacity=".85"/>`).join('');
+ const lamps=q.src.map(([x,y,d,k])=>`<g transform="translate(${x*Z+50} ${y*Z+50}) rotate(${d*90})"><ellipse cy="6" rx="34" ry="34" fill="#000" opacity=".3"/><circle r="33" fill="url(#kGold)"/><circle r="22" fill="${HUE[k]}"/><circle cx="-6" cy="-7" r="7" fill="#fff" opacity=".8"/><path d="M28-15L48-22V22L28 15Z" fill="url(#kGold)"/></g>`).join('');
+ $('stage').innerHTML=`<svg class="scene" viewBox="-104 -104 ${w*Z+208} ${h*Z+208}" role="group" aria-label="${R.l.name}">${a}${b}<g fill="none" stroke-linecap="round" pointer-events="none">${beam}</g>${lamps}${top}</svg>`;
+}
+const rounds=R.draw;R.draw=()=>{rounds();$('left').textContent=R.q.k?`Mirrors left: ${left()}`:'';$('go').disabled=false};
+$('stage').addEventListener('click',e=>{
+ const b=e.target.closest('[data-i]');if(!b||R.busy||R.done)return;const i=+b.dataset.i,c=R.g.c,p=c[i];let n={a:'e',e:'a',m:'n',n:'m',A:'E',E:'.','.':'A'}[p];
+ if(p=='.'&&!left()){K.beep('bump');return K.say('All your mirrors are in use. Tap one until it is gone.')}
+ R.keep();R.g.c=c.slice(0,i)+n+c.slice(i+1);K.beep(n=='.'?'off':p=='.'?'on':'tap');R.draw();$('stage').querySelector(`[data-i="${i}"]`)?.focus({preventScroll:true});
+});
+$('go').onclick=()=>{
+ if(R.busy||R.done)return;const{q,g}=R,s=shine(q,g.c);if(solved(q,g.c,s))return R.won('Every crystal shines!');
+ const bad=[...g.c].findIndex((p,i)=>p=='*'&&s.cells[i]);if(bad>=0)return R.oops('A bat woke up! Keep the light away from it.');
+ const i=[...g.c].findIndex((p,i)=>p>='1'&&p<='7'&&s.cells[i]!=p);R.oops(s.cells[i]?`One crystal gets ${NAME[s.cells[i]]} light, but it wants ${NAME[g.c[i]]}.`:'One crystal is still dark.');
+};
+K.begin();
+}
+</script>
+</body>
+</html>

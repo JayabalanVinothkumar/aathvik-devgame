@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>House of Wisdom</title>
+<meta name="theme-color" content="#2b3a6b">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Code Corner">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="toy.css">
+<style>
+:root{--bar:#2b3a6b;--stage:#2b3a6b;--board:url(art/board_wisdom.webp)}
+.shelf{display:grid;justify-items:center;gap:5px;background:var(--face);border-radius:16px;padding:8px 12px;box-shadow:var(--lift);max-width:100%}.shelf>b{color:var(--ink);font-size:17px}.shelf .line{gap:4px}
+.pot{width:var(--p,clamp(58px,7.6vw,92px));padding:2px;background:none;border-radius:10px;touch-action:manipulation;position:relative;box-shadow:none}.pot svg{width:100%;display:block}.pot.off{opacity:.18}.pot.mark{outline:4px solid var(--orange)}.pot:disabled{opacity:1}.pot.off:disabled{opacity:.18}
+.tree{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;width:min(100%,900px)}.tree>.top{grid-column:1/3;justify-self:center}.side{display:grid;gap:7px;justify-items:center}.side>b{background:var(--cream);color:var(--ink);border-radius:9px;padding:0 12px;font-size:16px}.leaves{display:grid;grid-template-columns:1fr 1fr;gap:7px;width:100%}.leaves .shelf{padding:5px;align-content:start;min-height:72px}.leaves .pot{--p:44px}.leaves .bad{outline:4px solid #e23a2e}
+.tale{background:var(--face);color:var(--ink);border-radius:16px;padding:10px 20px;box-shadow:var(--lift);font-size:clamp(16px,2.5vh,21px);line-height:1.5;margin:0;max-width:760px;column-gap:28px}.tale span{display:block}.talk{background:var(--cream);color:var(--ink);border-radius:16px;padding:10px 20px;font-size:clamp(20px,3.4vh,28px);font-weight:800;box-shadow:var(--lift);min-width:min(520px,94%);text-align:center}
+.step{display:flex;align-items:center;gap:8px;background:var(--face);color:var(--ink);border-radius:14px;padding:6px 10px;box-shadow:var(--lift);font-weight:800;font-size:18px}.step output{min-width:34px;text-align:center;font-size:22px}
+.scene.map{width:min(100%,calc((100dvh - 270px)*1.5));min-width:min(100%,330px);border-radius:14px;box-shadow:var(--lift)}.lead svg{display:inline-block}.leaves .pot{--p:clamp(44px,5vw,60px)}
+@media(max-height:520px){.pot{--p:42px}.leaves .pot{--p:34px}.leaves .shelf{min-height:50px}.shelf>b{font-size:14px}.talk{padding:4px 14px}.tale{line-height:1.3;columns:2;font-size:14px}.step{padding:2px 8px;font-size:15px}}
+@media(max-width:480px){.pot{--p:46px}.leaves .pot{--p:36px}.tree{gap:6px}.tree .pick{padding:4px 7px;font-size:14px}.tale{padding:8px 12px;font-size:16px;line-height:1.35}}
+</style>
+</head>
+<body class="rnd">
+<div id="app">
+<header><a class="ic" id="home" href="./"></a><button class="ic" id="map"></button><h1 id="ttl"></h1><button class="ic" id="snd"></button><button class="ic" id="par"></button></header>
+<div id="say"><p id="msg" aria-live="polite"></p><button id="hint" hidden>Hint</button></div>
+<div id="stage"></div>
+<div id="bar"><div id="rounds"></div><button class="big" id="undo" aria-label="Undo"></button><button class="big" id="reset" aria-label="Start again"></button><button class="big" id="go">Test</button></div>
+</div>
+<div class="ov" id="ov" hidden><div class="card" id="card" role="dialog" aria-modal="true" tabindex="-1"></div></div>
+<script src="kit.js"></script>
+<script>
+{
+// A pot is a number, each bit says one thing about it.
+const ASK=['Is it tall?','Is it red?','Has it a lid?','Has it stripes?','Has it handles?'],KIND=['oil','water','honey'];
+const LEVELS=[
+ {t:'tree',rounds:[{nf:4,ex:[[5,1],[7,1],[3,1],[9,0],[2,1],[11,0],[8,0],[1,0],[13,1]]},{nf:5,ex:[[10,0],[15,0],[27,1],[3,1],[13,0],[12,0],[11,0],[9,0],[31,1],[2,0],[20,0]]},{nf:5,ex:[[6,0],[4,2],[21,2],[11,0],[22,0],[24,1],[31,0],[14,0],[29,2],[27,1],[7,0],[15,0]]}],name:'The right questions',goal:'The robot has to learn which pots hold what. Choose its three questions, so that every group at the bottom holds only one kind.',hint:'Try each question at the top. A good one makes both halves easy: look for a half where one more question is enough.',tip:'Can you do it at the first try?',fact:'This is a decision tree. Doctors and banks use such trees, and the computer finds the questions by itself.'},
+ {t:'guess',noundo:1,rounds:[{set:[13,0,25,1,6,9,24],q:3},{set:[13,26,0,8,11,9,22,2,31,18,25,19],q:4},{set:[19,2,25,29,5,24,20,14,4,18,16,7,0,3,8],q:4}],name:'Which pot is it?',goal:'The robot thinks of one pot, and you ask. But it is sly: it answers so that as many pots as possible are left! Find its pot.',hint:'Before you ask, count: how many pots would be left with yes, and how many with no? The best question makes two equal halves.',tip:'With good questions you need no second try.',fact:'With 20 good questions you can find one thing out of a million.'},
+ {t:'near',rounds:[{P:[[35,15,1],[10,5,0],[50,56,1],[53,38,1],[35,51,0],[62,52,1],[23,36,0],[74,7,0],[34,5,1],[72,18,0],[82,51,0],[10,30,0]],k:3},{P:[[24,52,0],[7,20,0],[66,38,1],[60,59,0],[74,8,0],[79,19,0],[42,26,1],[92,33,0],[76,45,0],[15,32,0],[94,23,0],[36,59,0],[78,55,0],[54,22,1]],k:3},{P:[[17,38,1],[60,11,1],[67,20,1],[19,54,1],[56,22,1],[38,28,0],[22,6,0],[73,5,1],[33,39,1],[45,44,1],[45,7,0],[64,47,0],[90,10,1]],k:4}],name:'A small memory',goal:'The robot remembers only a few places. For every other place it takes the colour of the nearest one that it remembers. Choose which ones!',hint:'You need at least one from every group. Places in the middle of a group are often better than those at the edge.',tip:'Can you do it at the first try?',fact:'This method is called nearest neighbour. Films are suggested to you in a similar way.'},
+ {t:'line',free:1,rounds:[{P:[[8,2,1],[7,0,0],[0,1,0],[2,7,1],[3,0,0],[4,2,0],[1,6,0],[3,7,1],[7,7,1],[6,5,1]]},{P:[[1,3,0],[5,7,1],[0,7,1],[7,2,0],[1,4,0],[3,4,0],[6,3,0],[0,6,0],[7,5,1],[6,6,1],[4,3,0],[6,4,1]]},{P:[[7,7,0],[5,3,1],[1,3,0],[9,4,1],[3,3,0],[0,1,0],[5,6,0],[6,1,1],[10,6,1],[2,0,0],[5,4,0],[4,1,1],[1,4,0]]}],name:'Two scales',goal:'The robot multiplies how sweet a fruit is, and how big. If the sum is above the limit, it says "tasty". Set the three numbers so that it is right about every fruit.',hint:'First turn the line until it runs along the gap between the two groups. Then move it with the limit.',tip:'Can you do it with fewer tests?',fact:'This is one artificial brain cell. Big AI programs have billions of them.'},
+ {t:'wrong',rounds:[{ex:[[26,1],[4,0],[23,1],[14,1],[8,0],[21,0],[22,1],[30,0],[5,1],[9,0]],k:2},{ex:[[29,1],[11,1],[2,0],[23,1],[13,1],[7,1],[12,0],[19,0],[17,0],[9,0],[4,0],[27,1],[31,1],[28,0]],k:2},{ex:[[21,1],[17,0],[1,1],[22,1],[11,1],[20,1],[30,0],[13,1],[27,0],[16,0],[5,0],[18,1],[7,0],[25,0],[0,0]],k:3}],name:'The wrong labels',goal:'',hint:'Try to find a simple rule that is right for nearly all pots. It may use one question or two. The pots that do not fit have the wrong label.',tip:'Can you do it at the first try?',fact:'A computer learns wrong things from wrong examples. That is why people check the data first.'},
+ {t:'word',noundo:1,free:1,rounds:[
+  {n:1,s:'the',len:6,text:['the fox drinks tea','a camel likes the oasis','the moon shines','a camel likes dates','the fox likes tea','the camel sleeps','a fox drinks water','tea is hot .','a cat drinks tea']},
+  {n:1,s:'we',len:7,text:['we see the big camel','we see the big moon','the big moon is far','the moon is bright','big camel runs','we see a star','the big moon sleeps','a moon is round','it is bright .','so bright .']},
+  {n:2,s:'I am',len:9,text:['I am a robot','I am a small robot','I am a small fox','a small fox is not a robot','a fox is not happy','fox is not here','is not a small cat','he is not a robot','is not a camel','a big dog sleeps','he is happy .']}],
+  name:'The robot learns to talk',goal:'',hint:'Go through the sentences and count: which word stands behind this one most often?',tip:'Can you do it without a mistake?',fact:'Chat programs also guess the next word again and again. But they have read almost the whole internet.'}];
+const WRONG=n=>`Somebody mixed up ${n} labels. A simple rule tells which pots hold water, for example "red and with a lid". Tap the ${n} pots that do not fit the rule.`,WORD=n=>n<2?'The robot writes word by word. It always takes the word that comes most often after the last one in these sentences. What does it write?':'Now the robot looks at the last two words. It takes the word that comes most often after exactly these two. What does it write?';
+const bit=(p,f)=>p>>f&1;
+const R=Rounds({key:'wisdom-1',levels:LEVELS,draw,fresh:(q,l)=>{const say=l.t=='wrong'?WRONG(q.k):l.t=='word'?WORD(q.n):'';if(say)K.say(l.goal=say);return{tree:{f:[null,null,null]},guess:{s:q.set,n:q.q,log:[]},near:{m:[]},line:{a:1,b:0,c:5},wrong:{m:[]},word:{w:q.s?.split(' ')}}[l.t]}}),K=R.K,{$}=K;
+const next=(q,w)=>{const c={},k=w.slice(-q.n);for(const t of q.text){const s=t.split(' ');for(let i=0;i+q.n<s.length;i++)if(k.every((v,j)=>s[i+j]==v))c[s[i+q.n]]=(c[s[i+q.n]]||0)+1}return Object.entries(c).sort((a,b)=>b[1]-a[1])};
+const nearest=(P,S,p)=>S.map(i=>[(P[i][0]-p[0])**2+(P[i][1]-p[1])**2,P[i][2]]).sort((a,b)=>a[0]-b[0])[0]?.[1];
+window.__w={next,nearest,LEVELS,R};
+const LAB=['#e0a12a','#2f8fc0','#b8541e'],SYM=['<path d="M0-8Q8 2 0 8Q-8 2 0-8Z" fill="#fff"/>','<path d="M-8-2q4-5 8 0t8 0M-8 5q4-5 8 0t8 0" stroke="#fff" stroke-width="3" fill="none"/>','<path d="M0-8L7-4V4L0 8L-7 4V-4Z" fill="#fff"/>'];
+function pot(p,l){const tall=bit(p,0),c=bit(p,1)?'kRed':'kBlue',d=tall?'M34 24C26 34 28 78 36 96H64C72 78 74 34 66 24Z':'M36 40C10 46 10 88 34 96H66C90 88 90 46 64 40Z',y=tall?24:40;
+ return`<svg viewBox="0 0 100 ${l==null?104:118}"><ellipse cx="53" cy="97" rx="${tall?26:34}" ry="6" fill="#0003"/>${bit(p,4)?`<path d="${tall?'M32 36C12 36 14 66 31 66M68 36C88 36 86 66 69 66':'M24 50C4 46 4 78 20 78M76 50C96 46 96 78 80 78'}" fill="none" stroke="#5a371a" stroke-width="6"/>`:''}<path d="${d}" fill="url(#${c})" stroke="#0004" stroke-width="1.5"/>${bit(p,3)?`<path d="${tall?'M29 46H71M29 60H71M31 74H69':'M19 58H81M17 69H83M21 80H79'}" stroke="#fff3d6" stroke-width="6"/>`:''}<path d="M${tall?37:32} ${y+14}q-5 14-2 28" stroke="#fff" stroke-width="5" opacity=".5" fill="none" stroke-linecap="round"/>${bit(p,2)?`<ellipse cx="50" cy="${y}" rx="22" ry="7" fill="url(#kGold)" stroke="#7a4d06"/><circle cx="50" cy="${y-9}" r="6" fill="url(#kGold)" stroke="#7a4d06"/>`:`<ellipse cx="50" cy="${y}" rx="18" ry="6" fill="#1c0f06" stroke="#e9cfa0" stroke-width="3"/>`}${l==null?'':`<rect x="24" y="94" width="52" height="23" rx="9" fill="${LAB[l]}"/><g transform="translate(50 105.5)">${SYM[l]}</g>`}</svg>`}
+const say=p=>[bit(p,0)?'tall':'round',bit(p,1)?'red':'blue',bit(p,2)?'lid':'',bit(p,3)?'stripes':'',bit(p,4)?'handles':''].filter(Boolean).join(', ');
+const pots=(L,o='disabled',c=()=>'')=>L.map(([p,l],i)=>`<button class="pot ${c(p,i)}" data-i="${i}" ${o} aria-label="${say(p)}${l==null?'':': '+KIND[l]}">${pot(p,l)}</button>`).join('');
+const FR=(x,y,l,extra='')=>`<g transform="translate(${x} ${y})"><ellipse cx="1" cy="3.2" rx="3.4" ry="1.2" fill="#000" opacity=".3"/><circle r="3.4" fill="url(#${l?'kRed':'kBlue'})"/><circle cx="-1" cy="-1.2" r=".9" fill="#fff" opacity=".7"/>${extra}</g>`;
+const legend=n=>`<p class="lead">${KIND.slice(0,n).map((k,i)=>`<svg width="34" height="20" viewBox="-17 -10 34 20" style="vertical-align:-3px"><rect x="-17" y="-10" width="34" height="20" rx="7" fill="${LAB[i]}"/><g transform="scale(.85)">${SYM[i]}</g></svg> ${k}`).join(' &nbsp; ')}</p>`;
+function draw(){const{g,q,l}=R,t=l.t;let h='';
+ if(t=='tree'){const sel=(i,x)=>`<button class="pick ${g.f[i]!=null?'on':''}" data-f="${i}">${g.f[i]==null?'Choose a question':ASK[g.f[i]]}</button>`,grp=(r,s)=>q.ex.filter(([p])=>(g.f[0]==null||bit(p,g.f[0])==r)&&(s==null||bit(p,g.f[1+r])==s)),kinds=new Set(q.ex.map(e=>e[1])).size;
+  if(g.f[0]==null)h=`${legend(kinds)}<div class="shelf"><b>The robot asks first:</b>${sel(0)}<div class="line">${pots(q.ex)}</div></div>`;
+  else h=`${legend(kinds)}<div class="tree"><div class="top">${sel(0)}</div>${[0,1].map(r=>`<div class="side"><b>${r?'Yes':'No'}</b>${sel(1+r)}<div class="leaves" ${g.f[1+r]==null?'style="grid-template-columns:1fr"':''}>${(g.f[1+r]==null?[null]:[0,1]).map(s=>{const L=grp(r,s),bad=g.show&&new Set(L.map(e=>e[1])).size>1;return`<div class="shelf ${bad?'bad':''}">${s==null?'':`<b>${s?'Yes':'No'}</b>`}<div class="line">${pots(L)}</div></div>`}).join('')}</div></div>`).join('')}</div>`}
+ if(t=='guess')h=`<p class="lead">${g.log.length?g.log.join(' &nbsp; '):'Which question do you ask?'}</p><div class="shelf"><b>${g.s.length} possible. Questions left: ${g.n}</b><div class="line" style="max-width:640px">${pots(q.set.map(p=>[p]),g.n?'disabled':'',p=>g.s.includes(p)?'':'off')}</div></div><div class="line">${ASK.map((a,i)=>`<button class="pick" data-a="${i}" ${g.n&&g.s.length>1?'':'disabled'}>${a}</button>`).join('')}</div>`;
+ if(t=='near'){const S=g.m;h=`<p class="lead">Remember ${q.k} places. Chosen: ${S.length}</p><svg class="scene map" viewBox="0 0 100 65"><rect width="100" height="65" rx="2" fill="#ecd3a0"/><path d="M0 50Q25 38 50 48T100 44M0 20Q30 8 55 18T100 12" stroke="#c99a58" stroke-opacity=".45" stroke-width="1.2" fill="none"/>${g.show?q.P.map((p,i)=>{const[,n]=S.map(j=>[(q.P[j][0]-p[0])**2+(q.P[j][1]-p[1])**2,j]).sort((a,b)=>a[0]-b[0])[0];return`<path d="M${p[0]} ${p[1]}L${q.P[n][0]} ${q.P[n][1]}" stroke="${q.P[n][2]==p[2]?'#4a8a3a':'#e23a2e'}" stroke-width=".9" stroke-dasharray="2 1"/>`}).join(''):''}${q.P.map(([x,y,l],i)=>`<g role="button" tabindex="0" data-p="${i}" aria-label="${l?'Red':'Blue'} place ${i+1}${S.includes(i)?', remembered':''}"><circle cx="${x}" cy="${y}" r="5.4" fill="${S.includes(i)?'#ffd23e':'transparent'}" stroke="${S.includes(i)?'#5a371a':'none'}" stroke-width=".7"/>${FR(x,y,l,g.show&&nearest(q.P,S,q.P[i])!=l?'<path d="M-2.4-2.4L2.4 2.4M2.4-2.4L-2.4 2.4" stroke="#fff" stroke-width="1.3"/>':'')}</g>`).join('')}</svg>`}
+ if(t=='line'){const{a,b,c}=g,X=x=>12+x*8,Y=y=>58-y*7;let ar='';for(let i=0;i<=43;i++)for(let j=0;j<=27;j++){const x=-.5+i*.25+.125,y=-.5+j*.3;if(a*x+b*y>c)ar+=`<rect x="${X(x)-1.05}" y="${Y(y)-1.1}" width="2.1" height="2.2"/>`}
+  const st=(k,n)=>`<div class="step">${n}<button class="pick" data-s="${k}" data-d="-1" aria-label="${n} less">−</button><output>${g[k]}</output><button class="pick" data-s="${k}" data-d="1" aria-label="${n} more">+</button></div>`;
+  h=`<p class="lead">sweet × ${a} + big × ${b}: tasty if more than ${c}</p><svg class="scene map" viewBox="0 0 100 65"><rect width="100" height="65" rx="2" fill="#f1dfb8"/><g fill="#e8602c" opacity=".38" shape-rendering="crispEdges">${ar}</g><path d="M8 61.5H97M8 61.5V3" stroke="#5a371a" stroke-width=".7"/><text x="90" y="60" font-size="3.6" fill="#3a2110">sweet</text><text x="13" y="6" font-size="3.6" fill="#3a2110">big</text>${q.P.map(([x,y,l])=>FR(X(x),Y(y),l,g.show&&(a*x+b*y>c)!=!!l?'<circle r="4.6" fill="none" stroke="#111" stroke-width=".9"/>':'')).join('')}</svg><div class="line">${st('a','Sweet ×')}${st('b','Big ×')}${st('c','Limit')}</div><p class="lead">Red fruit is tasty, blue fruit is not.</p>`}
+ if(t=='wrong')h=`${legend(2)}<div class="shelf"><b>${q.k} labels are wrong. Marked: ${g.m.length}</b><div class="line" style="--p:clamp(52px,8vw,84px);max-width:760px">${pots(q.ex,'',(p,i)=>g.m.includes(i)?'mark':'')}</div></div>`;
+ if(t=='word'){const all=[...new Set(q.text.flatMap(t=>t.split(' ')))].filter(w=>w!='.'),opt=[...new Set([...next(q,g.w).map(e=>e[0]),...all])].slice(0,8).sort();h=`<p class="tale">${q.text.map(t=>`<span>${t}</span>`).join('')}</p><div class="talk" aria-live="polite">${g.w.join(' ')} ${R.done?'':'...'}</div><div class="line">${opt.filter(w=>w!='.').map(w=>`<button class="pick" data-w="${w}">${w}</button>`).join('')}</div>`}
+ $('stage').innerHTML=`<div class="col">${h}</div>`;$('go').hidden=t=='guess'||t=='word';$('go').textContent=t=='wrong'?'Check':'Test';$('reset').hidden=t=='word';
+}
+$('stage').addEventListener('click',async e=>{const b=e.target.closest('button,[data-p]');if(!b||R.busy||R.done)return;const{g,q,l}=R,t=l.t,d=b.dataset;
+ if(d.f){R.keep();const i=+d.f,n=q.nf;let v=g.f[i]==null?0:g.f[i]+1;while(i&&v%n==g.f[0])v++;g.f[i]=v%n;if(!i)g.f[1]=g.f[2]=null;g.show=0;K.beep('tap');R.draw();return $('stage').querySelector(`[data-f="${i}"]`).focus({preventScroll:true})}
+ if(d.p){const i=+d.p;if(!g.m.includes(i)&&g.m.length>=q.k)return K.say(`The robot can remember only ${q.k}. Tap a chosen one to take it out.`);R.keep();g.m=g.m.includes(i)?g.m.filter(x=>x!=i):[...g.m,i];g.show=0;K.beep('tap');return R.draw()}
+ if(d.s){const v=g[d.s]+ +d.d,m=d.s=='c'?20:3;if(Math.abs(v)>m)return K.beep('bump');R.keep();g[d.s]=v;g.show=0;K.beep('tap');R.draw();return $('stage').querySelector(`[data-s="${d.s}"][data-d="${d.d}"]`).focus({preventScroll:true})}
+ if(d.a){const f=+d.a,y=g.s.filter(p=>bit(p,f)),n=g.s.filter(p=>!bit(p,f));if(!y.length||!n.length)return K.say('You know the answer to that already. Save your question!');const yes=y.length>n.length||y.length==n.length&&f%2;g.s=yes?y:n;g.n--;g.log.push(`${ASK[f]} <b>${yes?'Yes':'No'}</b>`);K.beep(yes?'on':'off');R.draw();
+  if(g.s.length==1)return R.won('Only one pot is left. You found it!');if(!g.n){R.busy=true;R.oops(`No questions left, but ${g.s.length} pots. Try other questions.`);if(await R.pause(2600))R.again();return}return K.say(`${yes?'Yes':'No'}! Now ${g.s.length} pots are left.`)}
+ if(t=='wrong'&&d.i){const i=+d.i;if(!g.m.includes(i)&&g.m.length>=q.k)return K.say(`Only ${q.k} labels are wrong. Tap a marked pot to take the mark off.`);R.keep();g.m=g.m.includes(i)?g.m.filter(x=>x!=i):[...g.m,i];K.beep('tap');return R.draw()}
+ if(d.w){const n=next(q,g.w);if(n[0][0]!=d.w){const k=n.find(e=>e[0]==d.w)?.[1]||0;return R.oops(`"${d.w}" comes ${k?k==1?'once':k+' times':'never'} after "${g.w.slice(-q.n).join(' ')}". Another word comes more often.`)}g.w.push(d.w);K.beep('on');if(g.w.length>=q.len)R.done=true;R.draw();R.done=false;if(g.w.length>=q.len)return R.won(`"${g.w.join(' ')}". The robot can talk!`);K.say('Right. And the next word?')}
+});
+$('go').onclick=()=>{if(R.busy||R.done)return;const{g,q,l}=R,t=l.t;g.show=1;
+ if(t=='tree'){if(g.f.includes(null))return K.say('Choose all three questions first.');const m={};for(const[p,k]of q.ex){const r=bit(p,g.f[0]);(m[r*2+bit(p,g.f[1+r])]??=new Set).add(k)}const bad=Object.values(m).filter(s=>s.size>1).length;R.draw();return bad?R.oops(`${bad} ${bad==1?'group is':'groups are'} still mixed.`):R.won('Every group holds just one kind!')}
+ if(t=='near'){if(g.m.length<q.k){g.show=0;return K.say(`Choose ${q.k} places first.`)}R.draw();const n=q.P.filter(p=>nearest(q.P,g.m,p)!=p[2]).length;return n?R.oops(`The robot gets ${n} ${n==1?'place':'places'} wrong.`):R.won('The robot knows every place!')}
+ if(t=='line'){R.draw();const n=q.P.filter(([x,y,k])=>(g.a*x+g.b*y>g.c)!=!!k).length;return n?R.oops(`The robot is wrong about ${n} fruit.`):R.won('The robot knows what is tasty!')}
+ if(g.m.length<q.k)return K.say(`Mark ${q.k} pots first.`);
+ // fewest exceptions over all rules with one or two questions: these are the wrong labels
+ let best=[99];for(let a=0;a<5;a++)for(let b=a+1;b<5;b++)for(let r=1;r<15;r++){const e=q.ex.flatMap(([p,k],i)=>(r>>(bit(p,a)*2+bit(p,b))&1)!=k?i:[]);if(e.length<best[0])best=[e.length,e]}
+ const n=g.m.filter(i=>best[1].includes(i)).length;n==q.k?R.won('Now all labels are right!'):R.oops(n?`${n} of ${q.k} ${n==1?'is':'are'} right.`:'None of these is wrong.')};
+K.begin();
+}
+</script>
+</body>
+</html>

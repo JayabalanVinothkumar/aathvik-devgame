@@ -35,3 +35,12 @@ header h1{font-size:22px;font-weight:800;text-shadow:0 1px 3px #0009}
 @media(max-width:480px){.ic{width:46px;height:44px}header{padding:6px 9px 9px;gap:8px}header h1{font-size:18px}#go{min-height:56px;font-size:20px}#bar .big:not(#go){min-height:50px;padding:0 10px}.won h2{font-size:30px}}
 @media(max-height:520px){header{padding:3px 9px 6px}header h1{font-size:18px}.ic{height:40px}#go,#bar .big:not(#go){min-height:44px}#go{font-size:18px;border-radius:14px}.won .card{padding:46px 16px 14px;margin-top:40px;max-height:none}.won .stars{top:-46px}.won .stars img{width:74px}.won .stars img:nth-child(2){width:92px;margin-bottom:6px}.won .hero{right:calc(100% - 20px);left:auto;margin:0;bottom:-8px;width:140px}.won h2{font-size:24px;margin:0 0 4px}.won p{margin:4px 0;font-size:15px}.won .pri{min-height:50px;font-size:19px}.won .row{margin-top:10px}}
 @media(prefers-reduced-motion:reduce){.won *,.won .card{animation:none!important}.bit1{display:none}}
+/* what the pages with rounds share */
+.col{display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:clamp(8px,2.2vh,22px);width:100%}.line{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:clamp(5px,1vw,12px);max-width:100%}
+.lead{margin:0;color:var(--ink);background:var(--cream);border-radius:14px;padding:5px 18px;font-size:clamp(16px,2.4vh,21px);text-align:center;box-shadow:var(--lift)}
+.rnd #stage{display:grid;place-items:center;padding:12px;overflow:hidden auto}.rnd #rounds{flex:1;font-size:16px;line-height:1.2}.rnd #go{min-width:140px}
+.pick{background:var(--face);color:var(--ink);border-radius:14px;box-shadow:var(--lift);min-height:48px;min-width:48px;padding:6px 14px;font-weight:800;font-size:17px;touch-action:manipulation}.pick:active{transform:scale(.97);box-shadow:var(--down)}.pick:disabled{opacity:.45}.pick.on{background:var(--gold)}
+.scene{display:block;max-width:100%}.scene text{text-anchor:middle;font-weight:800;pointer-events:none}.scene [role=button]{cursor:pointer;outline:none}.scene [role=button]:focus-visible{filter:drop-shadow(0 0 4px #ffc52e) drop-shadow(0 0 4px #ffc52e)}
+@media(max-height:520px){.rnd #stage{padding:6px}.rnd .col{gap:6px}.rnd .lead{padding:2px 14px;font-size:15px}.pick{min-height:40px;font-size:15px;padding:3px 10px}.rnd #rounds{font-size:14px}}
+@media(max-width:480px){.rnd #rounds{font-size:14px}.rnd #go{min-width:96px;padding:0 12px}}
+

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Carpet Market</title>
+<meta name="theme-color" content="#7a2230">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Code Corner">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="toy.css">
+<style>
+:root{--bar:#7a2230;--stage:#7a2230;--board:url(art/board_mosaic.webp)}
+.loom{display:grid;justify-items:center;gap:6px}.loom b{background:var(--cream);color:var(--ink);border-radius:10px;padding:1px 12px;font-size:16px}.loom .scene{border-radius:10px;box-shadow:var(--glow)}
+.cards{display:grid;grid-template-columns:repeat(4,auto);gap:9px;background:var(--face);border-radius:16px;padding:10px;box-shadow:var(--lift)}.cards.few{grid-template-columns:repeat(2,auto)}.rule{background:none;padding:0;border-radius:10px;min-width:44px;box-shadow:none;touch-action:manipulation}.rule svg{display:block;width:clamp(52px,7vw,82px)}.rule:disabled{opacity:1}
+@media(max-height:520px){.rule svg{width:50px}}
+@media(max-width:480px){.cards{gap:5px;padding:7px}}
+</style>
+</head>
+<body class="rnd">
+<div id="app">
+<header><a class="ic" id="home" href="./"></a><button class="ic" id="map"></button><h1 id="ttl"></h1><button class="ic" id="snd"></button><button class="ic" id="par"></button></header>
+<div id="say"><p id="msg" aria-live="polite"></p><button id="hint" hidden>Hint</button></div>
+<div id="stage"></div>
+<div id="bar"><div id="rounds"></div><button class="big" id="undo" aria-label="Undo"></button><button class="big" id="reset" aria-label="Start again"></button><button class="big" id="go">Check</button></div>
+</div>
+<div class="ov" id="ov" hidden><div class="card" id="card" role="dialog" aria-modal="true" tabindex="-1"></div></div>
+<script src="kit.js"></script>
+<script>
+{
+// b(...) reads the threads of a rule in the order of the cards; row 0 is the first row. Outside the carpet all threads count as white.
+const LEVELS=[
+ {t:'apply',rounds:[{k:2,rule:[0,1,1,0],a:'1000000',n:4},{k:3,rule:[0,1,1,0,1,0,0,1],a:'0001000',n:4},{k:3,rule:[0,1,1,1,1,0,0,0],a:'0010010',n:4}],name:'Weave by the rule',goal:'Every new thread looks at the threads above it. The cards say which colour it gets. Tap the empty threads and weave the rest.',hint:'Take one empty thread. Look at the threads above it and find the card with the same picture. Outside the carpet everything is white.',tip:'Can you weave it without a mistake?',fact:'A carpet that grows from one small rule is called a cellular automaton.'},
+ {t:'rule',rounds:[{k:2,rule:[0,1,1,0],a:'10000000000',n:9},{k:2,rule:[0,1,1,1],a:'01000100000',n:7},{k:2,rule:[1,0,0,1],a:'01011000100',n:9}],name:'Find the rule',goal:'Someone wove the left carpet with four cards. Which cards were they? Tap a card to change its new thread, then weave.',hint:'Read the rule from the carpet: find a place with the same threads as on the card, and look at the thread below.',tip:'You can read every card from the carpet, without guessing.',fact:'The triangles in the first carpet are a famous shape, the Sierpinski triangle. It contains itself again and again.'},
+ {t:'rule',rounds:[{k:3,rule:[0,1,0,1,1,0,1,0],a:'00000100001',n:7},{k:3,rule:[0,1,1,1,1,0,0,0],a:'00000010000',n:9},{k:3,rule:[0,1,1,1,0,1,1,0],a:'00000000001',n:10}],name:'Eight cards',goal:'This time a thread looks at three threads above it. That makes eight cards. Find them all.',hint:'Start with the card with three white threads. Then look at the second row: it shows you up to three more cards.',tip:'You can read every card from the carpet, without guessing.',fact:'The second carpet is rule 30. It looks so random that it was used to make random numbers.'},
+ {t:'bug',rounds:[{k:2,rule:[0,1,1,0],a:'100000000',n:7,bugs:[[3,5],[5,1]]},{k:3,rule:[0,1,1,1,1,0,0,0],a:'000010000',n:7,bugs:[[2,2],[4,7],[6,3]]},{k:3,rule:[1,0,0,1,0,1,1,0],a:'001000110',n:8,bugs:[[2,6],[4,1],[5,5],[7,3]]}],name:'The tired weaver',goal:'The weaver made some mistakes, and then simply went on weaving from there. Tap every thread that does not follow the cards.',hint:'Check each row only against the row just above it, even if that row has a mistake itself.',tip:'Can you find them all at the first check?',fact:'You were debugging. A mistake is often not where it looks wrong first, but earlier.'},
+ {t:'rule',rounds:[{sum:1,c:3,rule:[0,1,2,0,1,2,0],a:'000001100',n:7},{sum:1,c:3,rule:[0,2,1,1,0,2,0],a:'000010100',n:8},{sum:1,c:3,rule:[0,1,2,2,0,1,1],a:'002010200',n:9}],name:'Three colours',goal:'White counts 0, red 1 and blue 2. A new thread adds up the three threads above it. The card for this sum gives its colour.',hint:'Pick a thread, add up the three above it and write its colour on that card. Work through the sums one by one.',tip:'You can read every card from the carpet, without guessing.',fact:'With adding, seven cards are enough. Without it there would be 27 of them.'},
+ {t:'back',free:.5,rounds:[{k:2,rule:[0,1,1,0],a:'1011001',n:3},{k:3,rule:[0,1,1,0,1,0,0,1],a:'01001101',n:3},{k:3,rule:[0,1,1,1,1,0,0,0],a:'11001010',n:4}],name:'Weave backwards',goal:'You know the cards, but only the last row is left of the old carpet. Which first row did it start with? Tap the first row, then weave.',hint:'The thread at the edge has only few possibilities. Decide it first and go on from there to the other side.',tip:'Can you find it with at most one test?',fact:'Forwards is easy, backwards is hard. Secret messages on the internet are protected by exactly that.'},
+ {t:'life',rounds:[{w:6,a:['......','......','.###..','......','...##.','...##.']},{w:6,a:['......','..#...','...#..','.###..','......','......']},{w:7,a:['.......','..##...','.#..#..','..##.#.','.....#.','..#....','.......']}],name:'The carpet that lives',goal:'Count the red neighbours of each square, also the diagonal ones. A red one stays red with 2 or 3. A white one turns red with exactly 3. Tap the next picture.',hint:'Write small numbers in your head: how many red neighbours has this square? Look at the old picture only, never at your new one.',tip:'Can you get it right at the first check?',fact:'This is the Game of Life from 1970. With enough squares it can do everything a computer can do.'}];
+const row=(q,p)=>p.map((_,x)=>{const v=i=>p[i]||0;return q.sum?q.rule[v(x-1)+v(x)+v(x+1)]:q.k==2?q.rule[v(x-1)*2+v(x)]:q.rule[v(x-1)*4+v(x)*2+v(x+1)]});
+const weave=(q,a=q.a)=>{const r=[[...a].map(Number)];while(r.length<q.n)r.push(row(q,r.at(-1)));return r};
+const buggy=q=>{const r=[[...q.a].map(Number)];for(let y=1;y<q.n;y++){r.push(row(q,r[y-1]));for(const[Y,X]of q.bugs)if(Y==y)r[y][X]=1-r[y][X]}return r};
+const life=a=>a.map((r,y)=>r.map((v,x)=>{let n=0;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++)if(i||j)n+=a[y+j]?.[x+i]||0;return+(n==3||v&&n==2)}));
+const cells=q=>q.a.map(r=>[...r].map(c=>+(c=='#')));
+const R=Rounds({key:'carpets-1',levels:LEVELS,draw,fresh:(q,l)=>{const w=q.w||q.a.length;return l.t=='apply'?{m:Array.from({length:q.n-1},()=>Array(w).fill(null))}:l.t=='rule'?{r:Array(q.rule.length).fill(null)}:l.t=='bug'?{m:[]}:l.t=='back'?{m:Array(w).fill(0)}:{m:cells(q).map(r=>r.map(()=>0))}}}),K=R.K,{$}=K;
+window.__c={weave,buggy,life,cells,row,R};
+const COL=['kIvory','kRed','kBlue'],NM=['white','red','blue'];
+const thread=(x,y,v,s=40)=>v==null?`<rect x="${x+3}" y="${y+3}" width="${s-6}" height="${s-6}" rx="6" fill="#2a160a" stroke="#ffe9c4" stroke-width="2" stroke-dasharray="5 4"/>`:`<rect x="${x+1}" y="${y+1}" width="${s-2}" height="${s-2}" rx="5" fill="url(#${COL[v]})"/><path d="M${x+5} ${y+s*.28}h${s-10}M${x+5} ${y+s*.5}h${s-10}M${x+5} ${y+s*.72}h${s-10}" stroke="${v?'#fff':'#8a6a3c'}" stroke-opacity=".28" stroke-width="2.5"/>`;
+// rows of a carpet; act(y,x) says which threads can be tapped, mark is a set of marked ones
+function carpet(rows,name,o={}){const w=rows[0].length,h=rows.length,st=$('stage'),wide=st.clientWidth>st.clientHeight,parts=o.parts||2,tall=st.clientHeight>420,W=wide?o.three?(st.clientWidth-(tall?Math.min(220,st.clientWidth*.2):Math.min(420,st.clientWidth*.36))-90)/2:(st.clientWidth-60)*(parts==2?.44:.55):st.clientWidth-40,H=wide?st.clientHeight-(o.less||(tall?70:40)):st.clientHeight*(parts==2?o.three?.32:.42:.55),s=Math.max(o.min||20,Math.min(58,W/(w+.6),H/(h+1.3)));
+ let g=`<rect width="${w*40+16}" height="${h*40+40}" rx="6" fill="#5a1620"/><path d="M6 6H${w*40+10}M6 ${h*40+34}H${w*40+10}" stroke="#ffe9c4" stroke-width="9" stroke-dasharray="3 5"/>`;
+ rows.forEach((r,y)=>r.forEach((v,x)=>{const X=8+x*40,Y=20+y*40,t=thread(X,Y,v)+(o.mark?.includes(y+','+x)?`<circle cx="${X+20}" cy="${Y+20}" r="15" fill="none" stroke="#fff" stroke-width="9"/><circle cx="${X+20}" cy="${Y+20}" r="15" fill="none" stroke="#1b1b1b" stroke-width="4"/>`:'');g+=o.act?.(y)?`<g role="button" tabindex="0" data-y="${y}" data-x="${x}" aria-label="Row ${y+1}, thread ${x+1}, ${v==null?'empty':NM[v]}">${t}</g>`:t}));
+ return`<div class="loom"><b>${name}</b><svg class="scene" style="width:${s*(w+.4)}px" viewBox="0 0 ${w*40+16} ${h*40+40}">${g}</svg></div>`}
+function cards(q,r,free){return`<div class="cards ${r.length<5||free&&$('stage').clientWidth>$('stage').clientHeight&&$('stage').clientHeight>420?'few':''}">${r.map((v,i)=>{let g='';const n=q.sum?3:q.k;if(q.sum)g=`<rect x="4" y="4" width="112" height="32" rx="8" fill="#f8ecd0"/><text x="60" y="28" font-size="26" fill="#3a2110">sum ${i}</text>`;else for(let j=0;j<n;j++)g+=thread(60-n*20+j*40,0,i>>(n-1-j)&1);const x=q.sum||q.k==3?40:60;return`<button class="rule" data-r="${i}" ${free?'':'disabled'} aria-label="Card ${i+1}: ${v==null?'not set':NM[v]}"><svg class="scene" viewBox="-3 -3 126 92">${g}${thread(x,44,v)}${v==null?`<text x="${x+20}" y="73" font-size="24" fill="#ffe9c4">?</text>`:''}</svg></button>`}).join('')}</div>`}
+function draw(){const{g,l,q}=R,t=l.t;let h='';
+ if(t=='apply')h=cards(q,q.rule)+carpet([[...q.a].map(Number),...g.m],'Your carpet',{act:y=>y>0,parts:1,min:34});
+ if(t=='rule')h=carpet(weave(q),'The old carpet',{three:1,min:16})+cards(q,g.r,true)+carpet(g.w?weave({...q,rule:g.r}):Array(q.n).fill().map((_,y)=>y?Array(q.a.length).fill(null):[...q.a].map(Number)),'Yours',{three:1,min:16});
+ if(t=='bug')h=cards(q,q.rule)+carpet(buggy(q),'Tap the mistakes',{act:y=>y>0,mark:g.m,parts:1,min:32});
+ if(t=='back'){const e=weave(q).at(-1);h=cards(q,q.rule)+`<div class="col" style="width:auto">${carpet([g.m,...(g.w?weave(q,g.m).slice(1):Array(q.n-1).fill(Array(g.m.length).fill(null)))],'Yours: tap the first row',{act:y=>!y,parts:1,min:34,less:190})}${carpet([e],'The last row must be',{parts:1,min:34,less:190})}</div>`}
+ if(t=='life')h=carpet(cells(q),'Now',{min:24})+carpet(g.m,'Next: tap it',{act:()=>true,min:24});
+ $('stage').innerHTML=`<div class="line">${h}</div>`;$('go').textContent=t=='rule'||t=='back'?'Weave':'Check';
+}
+$('stage').addEventListener('click',e=>{const b=e.target.closest('[data-x],[data-r]');if(!b||R.busy||R.done)return;const{g,l,q}=R,d=b.dataset;R.keep();
+ if(d.r)g.r[d.r]=((g.r[d.r]??-1)+1)%(q.c||2),g.w=0;else if(l.t=='apply'){const r=g.m[d.y-1];r[d.x]=((r[d.x]??0)+1)%2}else if(l.t=='bug'){const k=d.y+','+d.x;g.m=g.m.includes(k)?g.m.filter(x=>x!=k):[...g.m,k]}else if(l.t=='back')g.m[d.x]^=1,g.w=0;else g.m[d.y][d.x]^=1;
+ K.beep('tap');R.draw();$('stage').querySelector(d.r?`[data-r="${d.r}"]`:`[data-y="${d.y}"][data-x="${d.x}"]`)?.focus({preventScroll:true})});
+$('go').onclick=()=>{if(R.busy||R.done)return;const{g,l,q}=R,t=l.t,same=(a,b)=>a+''==b+'';
+ if(t=='apply'){const w=weave(q).slice(1);if(g.m.flat().includes(null))return K.say('Some threads are still empty. Tap once for red, twice for white.');const y=w.findIndex((r,i)=>!same(r,g.m[i]));if(y<0)return R.won('A perfect carpet!');return R.oops(`Row ${y+2} has ${w[y].filter((v,x)=>v!=g.m[y][x]).length} wrong. Check it with the cards.`)}
+ if(t=='rule'){if(g.r.includes(null))return K.say('Some cards still have a question mark. Tap them.');g.w=1;R.draw();const a=weave(q),b=weave({...q,rule:g.r}),y=a.findIndex((r,i)=>!same(r,b[i]));if(y<0)return R.won('Exactly the same carpet!');return R.oops(`The carpets differ from row ${y+1} on. Look at the row above it.`)}
+ if(t=='bug'){const all=q.bugs.map(String),wrong=g.m.filter(k=>!all.includes(k)).length;if(!g.m.length)return K.say('Tap the threads that do not follow the cards.');if(wrong)return R.oops(`${wrong} of your threads ${wrong==1?'is':'are'} correct after all. Check with the row just above.`);if(g.m.length<all.length)return R.oops(`Good, but ${all.length-g.m.length} more ${all.length-g.m.length==1?'mistake is':'mistakes are'} hiding.`);return R.won('You found every mistake!')}
+ if(t=='back'){g.w=1;R.draw();const a=weave(q).at(-1),b=weave(q,g.m).at(-1),n=a.filter((v,i)=>v!=b[i]).length;return n?R.oops(`${n} ${n==1?'thread':'threads'} of the last row ${n==1?'is':'are'} different.`,.5):R.won('That is how the carpet began!')}
+ const n=life(cells(q)),bad=n.flat().filter((v,i)=>v!=g.m.flat()[i]).length;return bad?R.oops(`${bad} ${bad==1?'square is':'squares are'} not right yet.`):R.won('It lives!')};
+K.begin();
+}
+</script>
+</body>
+</html>
