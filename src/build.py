@@ -1,30 +1,47 @@
-"""Puts pictures, voice clips and lines into index.html, and writes the pictures the game pages use to art/.
-   python build.py  (needs pillow). Pictures come from out/ (run toys.py first), clips from voice/."""
-import json, base64, io, os
+"""Writes the pictures to art/, puts the voice clips and lines into index.html and the list of pictures into sw.js.
+   python build.py  (needs pillow, numpy). Pictures come from out/ (run stage.py first), clips from voice/."""
+import json, base64, io, os, re
+import numpy as np
 from PIL import Image, ImageEnhance
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.environ.get('ROOT', os.path.dirname(HERE)); OUT = os.path.join(HERE, 'out')
-VOICE = os.environ.get('VOICE', os.path.join(HERE, 'voice'))
+VOICE = os.environ.get('VOICE', os.path.join(HERE, 'voice')); SCANS = os.environ.get('SCANS', os.path.join(HERE, 'assets'))
+LIGHT = {'board_cave': .8, 'board_vault': .85, 'board_bay': .92, 'board_dock': .8, 'board_ice': .85, 'board_village': .85, 'puff': 1.2, 'lamp_off': 1.7}
 def load(n):
-    im = Image.open(f'{OUT}/{n}.png').convert('RGBA')
-    if n.startswith('board_'): im = ImageEnhance.Brightness(im.convert('RGB')).enhance(.86 if n != 'board_camp' else .95).convert('RGBA')
-    return im
+    im = Image.open(f'{OUT}/{n}.png').convert('RGBA'); a = im.getchannel('A'); rgb = im.convert('RGB')
+    if n in LIGHT: rgb = ImageEnhance.Brightness(rgb).enhance(LIGHT[n])
+    if not n.startswith(('sky', 'bank', 'puff')): rgb = ImageEnhance.Color(rgb).enhance(1.14)
+    im = rgb.convert('RGBA'); im.putalpha(a); return im
 def webp(im, q=82, k=1):
     if k != 1: im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
     if im.getextrema()[3][0] == 255: im = im.convert('RGB')
-    b = io.BytesIO(); im.save(b, 'WEBP', quality=q, method=6, alpha_quality=88); return b.getvalue()
+    b = io.BytesIO(); im.save(b, 'WEBP', quality=q, method=6, alpha_quality=86); return b.getvalue()
 POSES = ['idle', 'blink', 'talk', 'wave1', 'wave2', 'walk1', 'walk2', 'cheer']
 places = ['harbour', 'lantern', 'temple', 'lighthouse', 'castle', 'ship', 'whirl', 'mill', 'volcano', 'studio', 'penguinbay', 'crane', 'workshop', 'icevillage', 'garage', 'observatory', 'icepalace']
-art = {n: webp(load(n), 84) for n in places + ['tree', 'swirl', 'blades', 'cloud1', 'cloud2', 'cloud3', 'sun', 'hill1', 'hill2', 'puff', 'fern', 'pine', 'drift', 'hill3', 'pad', 'tent', 'play', 'title', 'stone_done', 'stone_open', 'stone_shut'] + ['prize_' + p for p in places if p != 'studio']}
-art |= {f'wave{i}': webp(load(f'wave{i}'), 80) for i in (1, 2, 3)} | {f'island{i}': webp(load(f'island{i}'), 80) for i in range(14)} | {f'board_{b}': webp(load(f'board_{b}'), 74) for b in ('bay', 'cave', 'vault', 'camp', 'ice', 'dock', 'village')} | {n: webp(load(n), 84, .6) for n in ('star_on', 'star_off')}
+# ---------- the map, the trails and the camp: art/map ----------
+art = {n: webp(load(n), 82) for n in places + ['tree', 'swirl', 'blades', 'bank1', 'bank2', 'hill1', 'hill2', 'hill3', 'puff', 'fern', 'pine', 'drift', 'pad', 'tent', 'play', 'title', 'stone_done', 'stone_open', 'stone_shut', 'star_on', 'star_off'] + ['prize_' + p for p in places if p != 'studio']}
+def land(i):  # the water in a slice melts into the open sea behind it
+    im = load(f'island{i}'); a = np.asarray(im).copy(); a[:, :, 3] = (a[:, :, 3] * np.clip(np.arange(a.shape[0]) / (75 * 1.5), 0, 1)[:, None] ** 1.5).astype('uint8')
+    soft = a[:, :, 3] < 250; w = np.array([1, 3, 5]) / 6  # neighbours overlap by 3 pixels
+    for x, f in [(slice(0, 3), w)] * (i > 0) + [(slice(-3, None), 1 - w)] * (i < 13): a[:, x, 3] = np.where(soft[:, x], a[:, x, 3] * f, a[:, x, 3])
+    return Image.fromarray(a)
+art |= {f'island{i}': webp(land(i), 76) for i in range(14)} | {'sea': webp(load('sea'), 74), 'board_camp': webp(load('board_camp'), 70)}
+sky = load('sky'); h = sky.width // 2; art |= {f'sky{i}': webp(sky.crop((i * h, 0, (i + 1) * h, sky.height)), 84) for i in (0, 1)}
 f = [load('juno_' + p) for p in POSES]; w, h = f[0].size; strip = Image.new('RGBA', (w * 8, h))
 for i, im in enumerate(f): strip.paste(im, (i * w, 0))
-art['juno'] = webp(strip, 84, .85)
-os.makedirs(f'{ROOT}/art', exist_ok=True); os.makedirs(f'{ROOT}/icons', exist_ok=True)
-for n, q, k in [('boat_top', 86, .8), ('juno_cheer', 86, 1), ('star_on', 86, 1), ('star_off', 86, 1), ('board_bay', 74, 1), ('board_cave', 74, 1), ('board_vault', 74, 1), ('board_ice', 74, 1), ('board_dock', 74, 1), ('board_village', 74, 1), ('fishy', 86, .8), ('goal', 86, .8), ('hut', 86, .9)] + [(f'penguin_{h}{d}', 86, .9) for h in 'ab' for d in 'nesw'] + [(n, 84, .9) for n in ('tile_ice', 'tile_red', 'tile_yellow', 'tile_blue', 'tile_block', 'crate_wood', 'crate_blue', 'crate_red')] + [(n, 88, 1) for n in ('gate_and', 'gate_or', 'gate_xor', 'gate_not', 'gate_nand', 'lamp_on', 'lamp_off', 'switch_on', 'switch_off')]: open(f'{ROOT}/art/{n}.webp', 'wb').write(webp(load(n), q, k))
+art['juno'] = webp(strip, 84, .78)
+for n, t, k in (('sand', 'gravelly_sand', 1.25), ('snowtex', 'snow_02', 1.0)): art[n] = webp(ImageEnhance.Brightness(Image.open(f'{SCANS}/tex/{t}_diff.jpg').convert('RGB').resize((512, 512), Image.LANCZOS)).enhance(k).convert('RGBA'), 74)
+# ---------- the game pages: art ----------
+game = {n: webp(load(n), q, k) for n, q, k in [('boat_top', 86, .8), ('juno_cheer', 86, .72), ('star_on', 86, 1), ('star_off', 86, 1), ('fishy', 86, .8), ('goal', 86, .8), ('hut', 86, .8)] + [('board_' + b, 72, 1) for b in ('bay', 'cave', 'vault', 'ice', 'dock', 'village')] + [(f'penguin_{h}{d}', 86, .9) for h in 'ab' for d in 'nesw'] + [(n, 84, .9) for n in ('tile_ice', 'tile_red', 'tile_yellow', 'tile_blue', 'tile_block', 'crate_wood', 'crate_blue', 'crate_red')] + [(n, 88, 1) for n in ('gate_and', 'gate_or', 'gate_xor', 'gate_not', 'gate_nand', 'lamp_on', 'lamp_off', 'switch_on', 'switch_off')]}
+oak = Image.open(f'{SCANS}/tex/oak_wood_planks_diff.jpg').convert('RGB').resize((768, 768), Image.LANCZOS); game['panel'] = webp(Image.blend(oak, Image.new('RGB', oak.size, '#f3e6cd'), .62).convert('RGBA'), 72)
+game['wood'] = webp(ImageEnhance.Brightness(Image.open(f'{SCANS}/tex/wood_table_001_diff.jpg').convert('RGB').resize((640, 640), Image.LANCZOS)).enhance(1.9).convert('RGBA'), 70)
+os.makedirs(f'{ROOT}/art/map', exist_ok=True); os.makedirs(f'{ROOT}/icons', exist_ok=True)
+for d, s in (('art/', game), ('art/map/', art)):
+    for n, v in s.items(): open(f'{ROOT}/{d}{n}.webp', 'wb').write(v)
+sw = open(f'{ROOT}/sw.js').read(); sw = re.sub(r'const ART = .*?;\n', 'const ART = ' + json.dumps(sorted(game) + ['map/' + n for n in sorted(art)]) + ';\n', sw); open(f'{ROOT}/sw.js', 'w').write(sw)
 ic = load('icon').convert('RGB')
 for n, s in (('icon-192', 192), ('icon-512', 512), ('apple-180', 180)): ic.resize((s, s), Image.LANCZOS).save(f'{ROOT}/icons/{n}.png', optimize=False)
 m = Image.new('RGB', ic.size, ic.getpixel((8, 8))); q = ic.resize((int(ic.width * .8),) * 2, Image.LANCZOS); m.paste(q, ((ic.width - q.width) // 2, ic.height - q.height)); m.resize((512, 512), Image.LANCZOS).save(f'{ROOT}/icons/maskable-512.png')
 L = json.load(open(f'{VOICE}/lines.json')); L.pop('done', 0); L['welcome'] = 'Welcome to VJ Code Corner!'
 b64 = lambda d: '{\n' + ',\n'.join(f'{k}:"{base64.b64encode(v).decode()}"' for k, v in d.items()) + '}'
-s = open(f'{HERE}/index.src.html').read().replace('/*ART*/{}', b64(art)).replace('/*CLIPS*/{}', b64({k: open(f'{VOICE}/{k}.mp3', 'rb').read() for k in L})).replace('/*LINES*/{}', json.dumps(L, indent=1))
-open(f'{ROOT}/index.html', 'w').write(s); print('index.html', len(s) // 1024, 'KB; art', sum(len(v) for v in art.values()) // 1024, 'KB', sorted(((len(v) // 1024, k) for k, v in art.items()), reverse=True)[:14])
+s = open(f'{HERE}/index.src.html').read().replace('/*CLIPS*/{}', b64({k: open(f'{VOICE}/{k}.mp3', 'rb').read() for k in L})).replace('/*LINES*/{}', json.dumps(L, indent=1))
+open(f'{ROOT}/index.html', 'w').write(s); print('index.html', len(s) // 1024, 'KB; map', sum(len(v) for v in art.values()) // 1024, 'KB; games', sum(len(v) for v in game.values()) // 1024, 'KB', sorted(((len(v) // 1024, k) for k, v in (art | game).items()), reverse=True)[:14])

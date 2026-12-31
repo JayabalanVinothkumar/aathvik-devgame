@@ -18,7 +18,7 @@
 #stage{overflow:hidden}#board{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #board text{font-weight:800;text-anchor:middle}
 #cases{display:grid;grid-auto-flow:column;gap:3px 5px;font-size:15px;align-items:center}
-#cases{background:#fffaf0;border-radius:16px;padding:6px 10px;box-shadow:inset 0 2px 0 #3b261626}
+#cases{background:#fdf9f1f2;border-radius:14px;padding:6px 10px;box-shadow:var(--well)}
 #cases b{padding-right:6px;font-weight:700;white-space:nowrap}
 #cases button{display:grid;gap:3px;border-radius:9px;padding:3px;border:2px solid transparent}
 #cases button.now{border-color:#4a2c5e}
@@ -26,7 +26,7 @@
 #cases i.y{background:#ffd23c}#cases i.g{border:2px solid #4a2c5e}
 #cases .hd{display:grid;gap:3px;padding:5px 0}#cases .hd span{height:24px;display:grid;align-items:center;white-space:nowrap}
 #pal{display:flex;gap:8px;flex-wrap:wrap;flex:1;justify-content:center}
-#pal button{background:linear-gradient(#fffaf0,#fbe8c2);box-shadow:0 4px 0 var(--rim);border-radius:12px;padding:5px 10px;touch-action:none;display:grid;justify-items:center;font-size:14px}
+#pal button{background:var(--face);box-shadow:var(--lift);border-radius:12px;padding:5px 10px;touch-action:none;display:grid;justify-items:center;font-size:14px}
 #pal svg{width:62px;height:38px}
 #acts{display:flex;gap:8px;margin-left:auto}
 @media(max-width:700px){#cases i{width:28px;height:21px}#cases .hd span{height:21px}#cases{font-size:14px;gap:2px}#pal svg{width:50px;height:30px}#acts,#pal{width:100%}#acts #go{flex:1}}
@@ -92,15 +92,15 @@ const curve=([a,b],[c,d])=>{const k=Math.max(30,Math.abs(c-a)*.45);return`M${a} 
 const outs=()=>[...IN.slice(0,l.n),...cir.g.map(g=>g.id)],ins=()=>[...cir.g.flatMap(g=>GATE[g.t][0]>1?[[g.id,0],[g.id,1]]:[[g.id,0]]),...lampIds().map(i=>[i,0])];
 function draw(){
  const r=$('stage').getBoundingClientRect();W=r.width;H=r.height;$('board').setAttribute('viewBox',`0 0 ${W} ${H}`);
- const m={},wire=(d,on,x='')=>`<path d="${d}" fill="none" stroke="#22102e" stroke-width="12" stroke-linecap="round" opacity=".6"/><path d="${d}" fill="none" stroke="${on?'#ffd23c':'#d9b98c'}" stroke-width="${on?8:7}" stroke-linecap="round" ${x}/>`;
+ const m={},wire=(d,on,x='')=>(on?`<path d="${d}" fill="none" stroke="#ffd84a" stroke-opacity=".28" stroke-width="22" stroke-linecap="round"/>`:'')+Mat.rod(d,10,on?Mat.LIVE:Mat.CORD,x);
  let g='';
  g+=`<g transform="translate(${W/2} ${H-30})" opacity="${drag?.g?1:.35}"><rect x="-44" y="-20" width="88" height="40" rx="12" fill="${drag?.g&&overBin(drag.x,drag.y)?'#ff7a6b':'#22102e'}"/><path d="M-9-7H9M-3-7v-4h6v4M-6-7l1.500 17h9L6-7" fill="none" stroke="#fff" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"/></g>`;
  for(const w of cir.w)g+=wire(curve(outP(w.f),inP(w.t,w.p)),evalAt(w.f,sw,m));
  for(let i=0;i<l.n;i++){const y=inY(i),on=sw[i];g+=`<g transform="translate(36 ${y}) scale(${Math.min(1,H/(l.n+.4)/84)})"><use href="#i-sw${+on}"/><text x="0" y="-9" font-size="21" fill="#22102e">${IN[i]}</text></g>`}
  lampIds().forEach((id,i)=>{const on=evalAt(id,sw,m);g+=`<g transform="translate(${W-42} ${lampY(i)})">${on?'<circle r="54" cy="-4" fill="#ffe46b" opacity=".3"/><circle r="40" cy="-4" fill="#ffe46b" opacity=".35"/>':''}<use href="#i-lamp${+!!on}"/>${l.lamps?`<text y="0" font-size="22" fill="${on?'#22102e':'#fff'}">${l.lamps[i]}</text>`:''}</g>`});
  for(const q of cir.g)g+=`<g transform="translate(${gx(q)} ${gy(q)})">${drawGate(q.t)}</g>`;
- for(const id of outs()){const[x,y]=outP(id);g+=`<circle cx="${x}" cy="${y}" r="${arm==id?14:10}" fill="${evalAt(id,sw,m)?'#ffd23c':'#fff'}" stroke="#22102e" stroke-width="3"/>`}
- for(const[id,p]of ins()){const[x,y]=inP(id,p),b=bad&&bad[0]==id&&bad[1]==p;g+=`<circle cx="${x}" cy="${y}" r="9" fill="${wireTo(id,p)?'#22102e':'#fff'}" stroke="${b?'#ff7a6b':'#22102e'}" stroke-width="${b?6:3}"/>${b?`<circle cx="${x}" cy="${y}" r="20" fill="none" stroke="#ff7a6b" stroke-width="4" stroke-dasharray="6 5"/>`:''}`}
+ for(const id of outs()){const[x,y]=outP(id);g+=`<circle cx="${x}" cy="${y}" r="${arm==id?14:10}" fill="url(#${evalAt(id,sw,m)?'kGold':'kIvory'})" stroke="#1a0f22" stroke-width="2" filter="url(#kLift)"/>`}
+ for(const[id,p]of ins()){const[x,y]=inP(id,p),b=bad&&bad[0]==id&&bad[1]==p;g+=`<circle cx="${x}" cy="${y}" r="9" fill="url(#${wireTo(id,p)?'kDark':'kIvory'})" stroke="${b?'#ff7a6b':'#22102e'}" stroke-width="${b?6:3}"/>${b?`<circle cx="${x}" cy="${y}" r="20" fill="none" stroke="#ff7a6b" stroke-width="4" stroke-dasharray="6 5"/>`:''}`}
  if(drag?.f)g+=wire(curve(outP(drag.f),[drag.x,drag.y]),false,'stroke-dasharray="2 9"');
  if(drag?.t)g+=wire(curve([drag.x,drag.y],inP(...drag.t)),false,'stroke-dasharray="2 9"');
  if(drag?.new)g+=`<g transform="translate(${drag.x} ${drag.y})" opacity=".85">${drawGate(drag.new)}</g>`;

@@ -16,14 +16,14 @@
 <style>
 :root{--bar:#23628a;--stage:#4c9cc4;--board:url(art/board_ice.webp)}
 #mid{flex:1;display:flex;min-height:0}#mid #stage{overflow:hidden}
-#rules{width:clamp(270px,31vw,400px);background:var(--desk);overflow:auto;padding:8px 12px;display:flex;flex-direction:column;justify-content:safe center;gap:10px}
-.rule{display:flex;align-items:center;gap:9px;background:linear-gradient(#fffaf0,#fbe8c2);box-shadow:0 4px 0 var(--rim);border-radius:18px;padding:7px 10px;transition:transform .12s}
+#rules{width:clamp(270px,31vw,400px);background:var(--oak);box-shadow:inset 3px 0 6px #0004;overflow:auto;padding:8px 12px;display:flex;flex-direction:column;justify-content:safe center;gap:10px}
+.rule{display:flex;align-items:center;gap:9px;background:var(--face);box-shadow:var(--lift);border-radius:18px;padding:7px 10px;transition:transform .12s}
 .rule.on{transform:scale(1.04);outline:4px solid #ffc52e}.rule.bad{outline:4px solid #e2533f}
 .rule>img,.rule .see{width:clamp(50px,8vh,64px);height:clamp(50px,8vh,64px);flex:none}.see{position:relative}.see img{width:100%;height:100%}.see .cap{position:absolute;right:-12px;top:-12px}
 .see .cap{width:36px;height:36px}
 .rule>i{font-style:normal;font-weight:800;opacity:.55}
-.op{flex:1;min-width:48px;height:clamp(52px,8vh,64px);margin-left:4px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:17px;line-height:1.05;font-weight:800;border-radius:14px;background:linear-gradient(#ffa05c,#ff8a3c);box-shadow:0 4px 0 #c9531a}
-.op svg{width:32px;height:32px;flex:none}.op img{width:36px;height:36px}.op.p,.op.h{flex:0 0 58px;background:linear-gradient(#fff,#e8f4fa);box-shadow:0 4px 0 #7fb4d6}.op .cap{width:44px;height:44px}
+.op{flex:1;min-width:48px;height:clamp(52px,8vh,64px);margin-left:4px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:17px;line-height:1.05;font-weight:800;border-radius:14px;background:var(--orange);box-shadow:var(--glow)}
+.op svg{width:32px;height:32px;flex:none}.op img{width:36px;height:36px}.op.p,.op.h{flex:0 0 58px;background:linear-gradient(165deg,#fff,#dfeaf2);box-shadow:var(--lift)}.op .cap{width:44px;height:44px}
 .fix .op{background:none;box-shadow:none;flex:1}.fix .op.h{background:none;box-shadow:none}
 .tray{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}.tray button{position:relative;width:78px;height:78px;border-radius:18px;padding:7px;background:#fff8}.tray button[aria-pressed=true]{outline:5px solid #ff8a3c}.tray button:disabled{opacity:.4}
 .tray b{position:absolute;right:-6px;top:-8px;background:var(--ink);color:#fff;border-radius:12px;padding:1px 9px}
@@ -126,7 +126,7 @@ const LEVELS=[
 const K=Kit({key:'penguin-1',levels:LEVELS,load}),{$,S}=K,D=[[0,-1],[1,0],[0,1],[-1,0]],COL={r:'red',y:'yellow',b:'blue'},DIR='nesw';
 const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches,wait=ms=>new Promise(r=>setTimeout(r,ms));
 const arrow=t=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${['<path d="M12 21V4M6 10l6-6 6 6"/>','<path d="M5 21v-6a6 6 0 0 1 6-6h8M14 4l5 5-5 5"/>','<path d="M7 21V10a5 5 0 0 1 10 0v9M12 14.500l5 5 5-5"/>','<path d="M19 21v-6a6 6 0 0 0-6-6H5M10 4 5 9l5 5"/>'][t]}</svg>`;
-const HAT=h=>`<svg class="cap" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 22C5 10 10 6 16 6s11 4 11 16z" fill="${h?'#3f97e8':'#e2533f'}" stroke="#3b2616" stroke-width="2.200"/><rect x="3" y="20" width="26" height="8" rx="4" fill="#fff" stroke="#3b2616" stroke-width="2.200"/><circle cx="16" cy="5.500" r="4" fill="#fff" stroke="#3b2616" stroke-width="2.200"/></svg>`;
+const HAT=h=>`<svg class="cap" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 22C5 10 10 6 16 6s11 4 11 16z" fill="${h?'#3f97e8':'#e2533f'}" stroke="#2b1d10" stroke-width="2.200"/><rect x="3" y="20" width="26" height="8" rx="4" fill="#fff" stroke="#2b1d10" stroke-width="2.200"/><circle cx="16" cy="5.500" r="4" fill="#fff" stroke="#2b1d10" stroke-width="2.200"/></svg>`;
 const TURN=['straight on','turn right','turn back','turn left'];
 let l,R,G,runs,run=null,sel=null,bad=null;
 const keys=()=>Object.keys(l.sol),colOf=k=>k.at(-1);

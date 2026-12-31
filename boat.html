@@ -112,10 +112,10 @@ pre{margin:6px 0 0;background:var(--ink);color:#e4f1f3;border-radius:12px;paddin
 <link rel="stylesheet" href="toy.css">
 <style>
 :root{--bar:#146f88;--board:url(art/board_bay.webp)}
-#prog{background:#fffaf0;border-radius:20px;box-shadow:inset 0 3px 0 #3b261626}
-.blk{box-shadow:inset 0 2px 0 #ffffff40,inset 0 -4px 0 #00000038;min-height:46px;padding-bottom:3px;border-radius:13px}.blk .v{box-shadow:0 2px 0 #0003}
-.start{background:#8a5632}.active{background:#fff1cf;box-shadow:inset 0 0 0 3px #e7b04c}#pal{gap:8px}#ghost{box-shadow:0 12px 20px #3b261666}
-#watch{background:var(--cream);box-shadow:0 4px 0 var(--rim)}#pop{background:var(--cream);border-color:var(--rim)}.stuck{outline-color:#d43d50}.on{outline-color:#ffb51f}
+#prog{background:#fdf9f1f0;border-radius:18px;box-shadow:var(--well)}
+.blk{background-image:linear-gradient(175deg,#ffffff4d,#ffffff0d 38%,#0000 60%,#00000038);box-shadow:inset 0 1px 1px #ffffff99,inset 0 -2px 4px #0000004d,0 1px 2px #0006,0 4px 8px #00000047;min-height:46px;padding-bottom:3px;border-radius:13px}.blk .v{box-shadow:var(--well)}
+.start{background:linear-gradient(#5a361866,#2a160899),url(art/wood.webp) center/380px;box-shadow:0 2px 5px #0006}.active{background:#fff1cf;box-shadow:inset 0 0 0 3px #e7b04c}#pal{gap:8px}#ghost{box-shadow:0 12px 20px #2b1d1066}
+#watch{background:var(--cream);box-shadow:var(--lift)}#pop{background:var(--cream);border-color:var(--rim)}.stuck{outline-color:#d43d50}.on{outline-color:#ffb51f}
 @media(orientation:landscape) and (min-width:821px) and (min-height:521px){.ov.won{place-items:center end;padding-right:max(16px,calc(25vw - 235px))}}
 @media(orientation:landscape) and (min-width:821px){#pal .blk{height:46px;min-height:34px;flex:0 1 46px}}
 @media(max-width:480px){#pal .blk{min-height:42px}}
@@ -323,8 +323,9 @@ const I={f:ln('<path d="M12 20V4M5 11l7-7 7 7"/>'),b:ln('<path d="M12 4v16M5 13l
 const star=on=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l2.900 6 6.600.900-4.800 4.600 1.200 6.500L12 17.400l-5.900 3.100 1.200-6.500L2.500 9.400l6.600-.900z" fill="${on?'#ffc93c':'#ffffff55'}" stroke="${on?'#c48500':'#8ba9b2'}" stroke-width="1.300" stroke-linejoin="round"/></svg>`;
 const stars=n=>`<div class="stars" role="img" aria-label="${n}/3">${[1,2,3].map(i=>star(i<=n)).join('')}</div>`;
 // Seen from above, bow up. The paint leaves from the centre.
-const BOAT='<image href="art/boat_top.webp" x="-60" y="-110" width="120" height="220"/><circle class="paint" cy="21" r="13" stroke="#3b2616" stroke-width="3"/>';
-const buoy=(b,k)=>`<g transform="translate(${b[0]} ${b[1]}) scale(${k})"><ellipse cx="3" cy="4" rx="14" ry="13" fill="#0f3d4c" opacity=".35"/><circle r="13" fill="#fff"/>${b[2]=='red'?'<circle r="9.500" fill="#e0352b"/>':'<rect x="-8" y="-8" width="16" height="16" rx="2" fill="#168a43"/>'}</g>`;
+const BOAT='<image href="art/boat_top.webp" x="-60" y="-110" width="120" height="220"/><circle class="paint" cy="21" r="13" stroke="#2b1d10" stroke-width="3"/>';
+document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'+[['gBw','#fff','#e9eef2','#7d8d99'],['gBr','#ffb3a4','#d2301f','#6b0f08'],['gBg','#b9efc2','#1b8a41','#07401b']].map(([n,a,b,c])=>`<radialGradient id="${n}" cx=".36" cy=".28" r=".85"><stop stop-color="${a}"/><stop offset=".4" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></radialGradient>`).join('')+'</defs></svg>');
+const buoy=(b,k)=>`<g transform="translate(${b[0]} ${b[1]}) scale(${k})"><ellipse cx="3" cy="4" rx="14" ry="13" fill="#0f3d4c" opacity=".35"/><circle r="13" fill="url(#gBw)"/>${b[2]=='red'?'<circle r="9.500" fill="url(#gBr)"/>':'<rect x="-8" y="-8" width="16" height="16" rx="2" fill="url(#gBg)"/>'}</g>`;
 const path=(ss,w,col,x='')=>ss.length?`<path d="${ss.map(s=>`M${s.x0.toFixed(2)} ${s.y0.toFixed(2)}L${s.x.toFixed(2)} ${s.y.toFixed(2)}`).join('')}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" ${x}/>`:'';
 const thumb=l=>`<svg viewBox="${l.box.join(' ')}" aria-hidden="true">${l.free?'<path d="M-90 60C-40-140 40-140 0 0S60 130 110-50" fill="none" stroke="#ffd23c" stroke-width="26" stroke-linecap="round"/>':PAINT.map((c,i)=>path(l.t.filter(s=>s.c==i),13*l.k,i?c:'#fff')).join('')}</svg>`;
 
@@ -337,7 +338,7 @@ function drawBoard(){
  for(let i=-N;i<=N;i+=50)(i%100?g1:g2).push(`M${i} ${-N}V${N}M${-N} ${i}H${N}`);
  g+=`<path d="${g1.join('')}" stroke="#ffffff1c" stroke-width="${k}"/><path d="${g2.join('')}" stroke="#ffffff38" stroke-width="${1.2*k}"/>`;
  if(!l.free){
-  g+=`<g transform="translate(0 ${1.6*k})">${path(l.t,18*k,'#a9e3ee55')}</g>`+path(l.t,17*k,'#0b4a5e')+PAINT.map((c,i)=>path(l.t.filter(s=>s.c==i),4.500*k,i?c:'#fff',`stroke-dasharray="${.1*k} ${8*k}"`)).join('');
+  g+=`<g transform="translate(0 ${1.6*k})">${path(l.t,18*k,'#a9e3ee55')}</g>`+path(l.t,17*k,'#062f42c4')+PAINT.map((c,i)=>path(l.t.filter(s=>s.c==i),4.500*k,i?c:'#fff',`stroke-dasharray="${.1*k} ${8*k}"`)).join('');
   g+=(l.buoys||[]).map(b=>buoy(b,k)).join('');
  }
  g+=`<g id="p0"></g><g id="p1"></g><g id="miss"></g>`;
