@@ -37,6 +37,8 @@ button.cell:active{transform:scale(.92)}.cell.at::after{content:'';position:abso
 @media(orientation:portrait){#mid{flex-direction:column}#rules{width:auto;max-height:46%;flex:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:9px;padding:10px}.tray,.note{grid-column:1/-1}}
 @media(max-height:520px){#rules{gap:6px;padding:4px 10px;display:grid;grid-template-columns:1fr 1fr;align-content:safe center;width:clamp(270px,42vw,400px)}.rule{padding:4px 6px 5px;gap:3px}.op span{display:none}.fix .op{margin:0}.tray,.note{grid-column:1/-1}.note{font-size:13px}.rule>img,.rule .see{width:36px;height:36px}.op{height:42px;min-width:40px}.op.p,.op.h{flex:0 0 44px}.op .cap,.op img{width:32px;height:32px}.tray button{width:60px;height:60px}.see .cap{width:24px;height:24px;right:-8px;top:-8px}}
 @media(orientation:portrait) and (max-width:480px){#rules{grid-template-columns:1fr 1fr;padding:7px;gap:7px;max-height:48%}.rule{padding:5px 6px;gap:4px}.op span{display:none}.rule>img,.rule .see{width:42px;height:42px}.see .cap{width:26px;height:26px}.op.p,.op.h{flex:0 0 48px}.op{min-width:44px;font-size:13px;height:48px}.note{font-size:13px}.tray button{width:62px;height:62px}#go{min-width:110px}}
+@media(orientation:landscape){#rules{padding-right:calc(12px + var(--sr));box-sizing:content-box}}
+@media(orientation:portrait){#mid #stage{border-right-width:var(--sr)}}
 @media(prefers-reduced-motion:reduce){.pg,.got{transition:none}.pg.hop{animation:none}}
 </style>
 <link rel="stylesheet" href="toy.css">

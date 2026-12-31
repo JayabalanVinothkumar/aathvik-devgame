@@ -93,6 +93,16 @@ const Mat = { rod: (d, w, [dark, base, light], x = '') => `<g fill="none" stroke
   STEEL: ['#3a4148', '#8f9ba5', '#f2f7fb'], BRASS: ['#5e3d04', '#cf962a', '#fff0b4'], RED: ['#5c100a', '#c0392b', '#ff9d8c'], WOOD: ['#2c190b', '#7b4e2a', '#c08a55'], ORANGE: ['#7a3200', '#f07f22', '#ffd2a1'], CORD: ['#4a3a28', '#c7ae8a', '#f6ead2'], LIVE: ['#a56a00', '#ffcb2e', '#fffbd9'] };
 document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${[['kIvory', '#fff', '#f3ead9', '#a8977b'], ['kGold', '#fff6c4', '#f4bc31', '#8a5a08'], ['kRed', '#ffb3a4', '#d2402f', '#6b120b'], ['kGreen', '#c6f3c4', '#3aa14c', '#125323'], ['kBlue', '#c4e2ff', '#3b86d6', '#123f75'], ['kDark', '#7d7480', '#332a3a', '#0c0811']].map(([n, a, b, c]) => `<radialGradient id="${n}" cx=".36" cy=".28" r=".85"><stop stop-color="${a}"/><stop offset=".4" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></radialGradient>`).join('')}<pattern id="kWood" width="300" height="300" patternUnits="userSpaceOnUse"><image href="art/wood.webp" width="300" height="300"/></pattern><filter id="kLift" x="-30%" y="-30%" width="170%" height="190%"><feDropShadow dx="2" dy="5" stdDeviation="4" flood-color="#000" flood-opacity=".5"/></filter></defs></svg>`);
 
+// Something marked data-knob="step,less,more" can be dragged: every so many pixels to the right (or degrees, with "turn") the button found by "more" is pressed, to the left the one found by "less".
+// The page may draw itself anew at every step, so the stage holds the finger.
+function Knobs(stage) {
+  let d = null;
+  const at = e => { if (!d.turn) return e.clientX; const r = d.turn; return Math.atan2(e.clientY - r[1], e.clientX - r[0]) * 180 / Math.PI; };
+  stage.addEventListener('pointerdown', e => { const el = e.target.closest('[data-knob]'); if (!el || d || e.button > 0 || e.target.closest('button')) return; const [s, less, more] = el.dataset.knob.split('|'), r = el.getBoundingClientRect(); d = { p: e.pointerId, s: parseFloat(s), less, more, turn: s.includes('deg') && [r.left + r.width / 2, r.top + r.height / 2] }; d.a = at(e); try { stage.setPointerCapture(d.p); } catch {} });
+  addEventListener('pointermove', e => { if (e.pointerId != d?.p) return; for (let n = 0; n < 9; n++) { let v = at(e) - d.a; if (d.turn) v = (v + 540) % 360 - 180; if (Math.abs(v) < d.s) return; d.a += Math.sign(v) * d.s; stage.querySelector(v > 0 ? d.more : d.less)?.click(); } });
+  for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { if (e.pointerId == d?.p) d = null; });
+}
+
 // The flow of a page whose levels have several rounds: levels [{t, rounds:[q, ...], tip}], fresh(q, l) makes the state of a round, draw() shows it.
 // R.g is the state (plain data, so that Undo can keep copies), R.q the round, R.l the level. over counts what costs a star, bad counts misses.
 function Rounds({ key, levels, fresh, draw, redraw = true }) {

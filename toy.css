@@ -1,5 +1,6 @@
 /* The realistic look of the game pages: oak panels, enamel buttons, light from the top left. Loaded after a page's own styles. --bar, --edge and --board come from the page. */
-:root{--ink:#2b1d10;--cream:#f8f2e6;--wood:#e4d0ab;--desk:#e9dabf;--rim:#a88a62;--go:#ef7a22;--goedge:#a8430f;--sun:#f5b62c;
+/* --st, --sr, --sb and --sl keep clear of the round corners and the notch. Inside the map, the map sets them, because a phone would report them twice. */
+:root{--st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--ink:#2b1d10;--cream:#f8f2e6;--wood:#e4d0ab;--desk:#e9dabf;--rim:#a88a62;--go:#ef7a22;--goedge:#a8430f;--sun:#f5b62c;
 --face:linear-gradient(165deg,#fff,#f6eedf 38%,#e2d3b8);--orange:linear-gradient(175deg,#ffb877,#f58a33 30%,#e06a16 72%,#c95508);--walnut:url(art/panel.webp) center/420px,#6d4a2c;--gold:linear-gradient(170deg,#fff0b0,#f7c544 35%,#dd9a16);
 --lift:inset 0 1px 1px #fff,inset 0 -2px 3px #59401f40,0 0 0 1px #4a331a2b,0 1px 2px #0006,0 5px 11px #0000004d;--glow:inset 0 1px 1px #ffe9cf,inset 0 -3px 5px #7a2c0080,0 0 0 1px #7a320066,0 2px 3px #0006,0 8px 16px #00000059;--down:inset 0 2px 5px #00000066,0 1px 1px #0004;--well:inset 0 2px 6px #00000059,inset 0 0 0 1px #0000001f,0 1px 0 #ffffff80;
 --oak:linear-gradient(#ffffff30,#0000 14px),url(art/panel.webp) center/560px}
@@ -43,4 +44,14 @@ header h1{font-size:22px;font-weight:800;text-shadow:0 1px 3px #0009}
 .scene{display:block;max-width:100%}.scene text{text-anchor:middle;font-weight:800;pointer-events:none}.scene [role=button]{cursor:pointer;outline:none}.scene [role=button]:focus-visible{filter:drop-shadow(0 0 4px #ffc52e) drop-shadow(0 0 4px #ffc52e)}
 @media(max-height:520px){.rnd #stage{padding:6px}.rnd .col{gap:6px}.rnd .lead{padding:2px 14px;font-size:15px}.pick{min-height:40px;font-size:15px;padding:3px 10px}.rnd #rounds{font-size:14px}}
 @media(max-width:480px){.rnd #rounds{font-size:14px}.rnd #go{min-width:96px;padding:0 12px}}
-
+/* the colours of the page reach the edges of the screen, only the contents keep clear of them */
+header{padding-top:calc(var(--ht,9px) + var(--st));padding-left:calc(12px + var(--sl));padding-right:calc(12px + var(--sr))}
+#app>#say,#app>#bar{padding-left:calc(14px + var(--sl));padding-right:calc(14px + var(--sr))}#app>#bar{padding-bottom:calc(8px + var(--sb)*.6)}
+#stage{border:0 solid #0000;border-left-width:var(--sl);background-origin:border-box}#app>#stage{border-right-width:var(--sr)}
+@media(max-width:480px){header,#app>#say,#app>#bar{padding-left:9px;padding-right:9px}header{--ht:5px;padding-bottom:7px}}
+@media(max-height:520px){header{--ht:3px;padding-bottom:5px}#app>#say{min-height:42px;padding-block:2px}#app>#bar{padding-top:4px;padding-bottom:calc(4px + var(--sb)*.5)}}
+/* numbers and wheels that can be dragged */
+[data-knob]{touch-action:none;cursor:ew-resize}
+input[type=range]{-webkit-appearance:none;appearance:none;background:none;border:0;padding:0;margin:0;min-width:0;min-height:44px;width:100%;touch-action:none;cursor:ew-resize}
+input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:#d9c7a5;box-shadow:var(--well)}input[type=range]::-moz-range-track{height:12px;border-radius:6px;background:#d9c7a5}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-10px;border-radius:50%;background:var(--orange);box-shadow:var(--glow)}input[type=range]::-moz-range-thumb{width:32px;height:32px;border:0;border-radius:50%;background:var(--orange)}

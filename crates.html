@@ -37,7 +37,7 @@ button.cr:active{transform:scale(.94)}.cr.dim{opacity:.38}.cr.hot{filter:drop-sh
 .net{width:min(1000px,100%);height:min(100%,56vh);touch-action:manipulation}.net text{text-anchor:middle;font-weight:800}
 .net .d{cursor:pointer}
 #rounds{flex:1;font-size:16px;line-height:1.2}#go{min-width:150px}
-@media(max-height:520px){#stage{padding:6px}.col{gap:7px}.lead{padding:2px 14px;font-size:15px}.pans{height:130px}.stack button{height:34px;min-height:0;font-size:19px;margin-top:2px}.log span{font-size:14px;padding:1px 9px}.net{height:100%}}
+@media(max-height:520px){.track{min-height:calc(var(--w)*1.2 + 16px);padding:2px 10px 12px}.track::before{left:auto;right:6px;top:3px;font-size:14px}.yard{gap:4px}#stage{padding:6px}.col{gap:7px}.lead{padding:2px 14px;font-size:15px}.pans{height:130px}.stack button{height:34px;min-height:0;font-size:19px;margin-top:2px}.log span{font-size:14px;padding:1px 9px}.net{height:100%}}
 </style>
 <link rel="stylesheet" href="toy.css">
 </head>
@@ -86,7 +86,7 @@ function draw(){
   h=`<div class="col"><p class="lead">Juno needs crate <b>${g.T}</b>. Openings left: <b>${g.left}</b></p><div class="line" style="--w:${w}px;width:${per*(w+(W<560?6:12))}px">${Array.from({length:q},(_,i)=>i+1).map(i=>crate(g.open[i]??'',{n:i,d:`data-i="${i}"`,c:g.open[i]==g.T?'hot':i<g.lo||i>g.hi?'dim':'',a:`Crate ${i}${g.open[i]?', number '+g.open[i]:', closed'}`})).join('')}</div></div>`}
  if(t=='swap'){const w=Math.min(fit(q.length*1.6,1,130),130);h=`<div class="col"><div class="swap" style="--w:${w}px">${g.a.map((v,i)=>crate(v,{tag:'div',c:sorted(g.a)?'blue':''})+(i+1<g.a.length?`<button class="sw" data-i="${i}" aria-label="Swap ${v} and ${g.a[i+1]}">${SW}</button>`:'')).join('')}</div><p class="lead">Swaps: <b>${g.m}</b> &nbsp; Possible: <b>${inv(q)}</b></p></div>`}
  if(t=='flip')h=`<div class="col"><div class="stack">${g.a.map((v,i)=>`<button data-i="${i}" style="width:${24+v/q.length*76}%;filter:hue-rotate(${v*37-37}deg)" aria-label="Plank ${v}, flip from here"><span style="background:#f8f0e0;color:#2b1d10;border-radius:9px;padding:0 16px;box-shadow:var(--well);filter:hue-rotate(${37-v*37}deg)">${v}</span></button>`).join('')}</div><p class="lead">Flips: <b>${g.m}</b> &nbsp; Possible: <b>${flips(q)}</b></p></div>`;
- if(t=='train'){const w=Math.floor(Math.min(96,W/(q[0].length*1.15+.6),(H/(q[1]>1&&W>640?3:2+q[1])-58)/1.2)),wag=(v,d,c='')=>crate(v,{d,c,a:`Wagon ${v}`});
+ if(t=='train'){const w=Math.floor(Math.min(96,W/(q[0].length*1.15+.6),(H/(q[1]>1&&W>640?3:2+q[1])-(H<260?24:58))/1.2)),wag=(v,d,c='')=>crate(v,{d,c,a:`Wagon ${v}`});
   const sid=g.s.map((s,i)=>`<div class="track" data-t="${g.s.length>1?'Siding '+'AB'[i]:'Siding'}" ${g.in.length&&g.s.length>1?`data-to="${i}"`:''}>${s.map((v,j)=>wag(v,j==s.length-1?`data-out="${i}"`:'disabled',j==s.length-1?'red':'')).join('')}</div>`);
   h=`<div class="yard" style="--w:${w}px"><div class="track out" data-t="Leaving: ${g.out.length?'':'1 goes first'}">${g.out.map(v=>wag(v,'disabled','blue')).join('')}</div><div class="${g.s.length>1&&W>640?'two':'yard'}">${sid.join('')}</div><div class="track in" data-t="Waiting (the left one is at the front)">${g.in.map((v,i)=>wag(v,i?'disabled':'data-in="1"',i?'':'red')).join('')}</div></div>`}
  if(t=='weigh'){const k=q[0],w=Math.floor(Math.min(k>9?72:92,W/(k>9?(W>900?14:9):k)-8,H*(k>9?.2:.27)/1.2)),pw=Math.min(w*(k>9?.8:.9),W*.4/(k>9?5:3.2)),side=s=>g.at.map((v,i)=>v==s?crate('',{n:i+1,d:`data-i="${i}"`,w:pw,a:`Crate ${i+1}, on the scale`}):'').join('');
