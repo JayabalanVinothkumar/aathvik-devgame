@@ -1,3 +1,15 @@
 src/__pycache__/
 src/out/
 src/assets
+
+# secrets and signing keys
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.keystore
+*.jks
+*.pem
+*.p12
+*.key
+.dev.vars
